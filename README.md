@@ -17,7 +17,7 @@ free local models. An OpenAI or Gemini key turns on an LLM writer.
 
 ---
 
-## Results (real numbers from [`eval/results.json`](eval/results.json))
+## Results (real numbers from [`eval/results-extractive.json`](eval/results-extractive.json))
 
 The evaluation has 76 hand-written questions (66 answerable, 10 unanswerable, at least 16 per
 domain). Each question lists the document that answers it. 15 questions (20%, stratified) are
@@ -116,7 +116,7 @@ cd frontend && npm ci && cd ..
 make ingest   # build the Chroma index (downloads the 90 MB MiniLM model on first run)
 make dev      # API on http://localhost:8000 (docs at /docs), web app on http://localhost:5173
 make test     # pytest + vitest
-make eval     # writes eval/results.json
+make eval     # writes eval/results-<llm>.json
 ```
 
 No `make` on Windows? The same tasks run from the repo root with npm: `npm install`, then
@@ -196,7 +196,7 @@ builds the index at build time. (The Dockerfile has not been test-built yet.)
 ```
 app/            FastAPI backend: loader, chunking, guard, intent, retrieval, llm, citations, pipeline
 data/           sources.yaml manifest + raw/ (fetched pages and PDFs, OCR sidecars)
-eval/           questions.jsonl (+ build_questions.py), run.py, report.py, results.json
+eval/           questions.jsonl (+ build_questions.py), run.py, report.py, results-<llm>.json
 frontend/       React + Vite + TypeScript + Tailwind UI (Vitest tests)
 scripts/        fetch_sources.py, ocr_pdfs.py
 tests/          pytest: loader, chunker, guard, classifiers, retrieval filter, citations, pipeline, API

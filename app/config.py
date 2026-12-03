@@ -7,6 +7,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
+from pydantic import AliasChoices, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -35,7 +36,9 @@ class Settings(BaseSettings):
     llm_temperature: float = 0.0
 
     openai_api_key: str = ""
-    google_api_key: str = ""
+    google_api_key: str = Field(
+        "", validation_alias=AliasChoices("GOOGLE_API_KEY", "GEMINI_API_KEY")
+    )
 
     # Chunking
     chunk_size: int = 700

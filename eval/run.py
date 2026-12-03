@@ -18,6 +18,7 @@ filter and as a soft re-ranking bonus, plus the true domain as an upper bound.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import statistics
 import time
@@ -27,14 +28,71 @@ from typing import Any
 
 from app.config import Settings, get_settings
 from app.intent import EmbeddingClassifier, IntentClassifier, KeywordClassifier
-from app.llm import make_answerer
+from app.llm import Answerer, make_answerer
 from app.pipeline import Assistant
 from app.retrieval import Retriever
 from app.store import get_embeddings, get_store
 
 HERE = Path(__file__).resolve().parent
 QUESTIONS = HERE / "questions.jsonl"
-RESULTS = HERE / "results.json"
+CACHE = HERE / ".llm_cache.json"
+
+
+def results_path(settings: Settings) -> Path:
+    """One results file per answer writer, e.g. results-extractive.json, results-gemini.json."""
+    return HERE / f"results-{settings.resolved_llm_provider}.json"
+
+
+class CachedAnswerer:
+    """Disk cache + retry around an LLM answerer.
+
+    Several configurations retrieve the same passages for a question, and re-runs repeat
+    calls; the cache keeps quota use down. The original call's latency is stored, so cached
+    answers still report a realistic latency (`last_cached_ms`).
+    """
+
+    def __init__(self, inner: Answerer, path: Path = CACHE, retries: int = 6) -> None:
+        self.inner = inner
+        self.name = inner.name
+        self.path = path
+        self.retries = retries
+        self.cache: dict[str, dict[str, Any]] = (
+            json.loads(path.read_text("utf-8")) if path.exists() else {}
+        )
+        self.calls = 0
+        self.last_cached_ms = 0
+
+    def _key(self, question: str, passages: list[Any]) -> str:
+        blob = "\x1f".join([self.name, question, *(p.text for p in passages)])
+        return hashlib.sha256(blob.encode("utf-8")).hexdigest()
+
+    def answer(self, question: str, passages: list[Any]) -> str:
+        key = self._key(question, passages)
+        if key in self.cache:
+            self.last_cached_ms = int(self.cache[key]["ms"])
+            return str(self.cache[key]["answer"])
+        self.last_cached_ms = 0
+        for attempt in range(self.retries):
+            try:
+                t0 = time.perf_counter()
+                text = self.inner.answer(question, passages)
+                ms = int((time.perf_counter() - t0) * 1000)
+                break
+            except Exception as exc:  # noqa: BLE001 - rate limits / transient API errors
+                if attempt == self.retries - 1:
+                    raise
+                wait = min(60, 5 * 2**attempt)
+                print(f"\n  LLM error ({type(exc).__name__}); retrying in {wait}s", flush=True)
+                time.sleep(wait)
+        self.calls += 1
+        self.cache[key] = {"answer": text, "ms": ms}
+        self.path.write_text(json.dumps(self.cache), encoding="utf-8")
+        return text
+
+
+def make_eval_answerer(settings: Settings, emb: Any) -> Answerer:
+    inner = make_answerer(settings, emb)
+    return inner if settings.resolved_llm_provider == "extractive" else CachedAnswerer(inner)
 
 
 @dataclass
@@ -107,7 +165,7 @@ def first_hit(ids: list[str], expected: list[str]) -> int | None:
 def build(settings: Settings) -> tuple[dict[str, IntentClassifier], dict[str, Assistant], Oracle]:
     emb = get_embeddings(settings)
     retriever = Retriever(get_store(settings, emb))
-    answerer = make_answerer(settings, emb)
+    answerer = make_eval_answerer(settings, emb)
     oracle = Oracle()
     classifiers: dict[str, IntentClassifier] = {
         "keyword": KeywordClassifier(),
@@ -132,9 +190,14 @@ def evaluate(questions: list[Q], settings: Settings) -> list[Row]:
         for name in ("keyword", "embedding"):
             row.intent[name] = classifiers[name].classify(q.question)
         for cfg, (_, clf, _mode) in CONFIGS.items():
+            answerer = assistants[cfg].answerer
+            if isinstance(answerer, CachedAnswerer):
+                answerer.last_cached_ms = 0
             t0 = time.perf_counter()
             res = assistants[cfg].ask(q.question, use_filter=clf is not None)
             row.latency[cfg] = int((time.perf_counter() - t0) * 1000)
+            if isinstance(answerer, CachedAnswerer):  # count the LLM time of a cached answer
+                row.latency[cfg] += answerer.last_cached_ms
             row.rank[cfg] = first_hit([p.source_id for p in res.passages], q.expected_source_ids)
             row.top_score[cfg] = res.passages[0].score if res.passages else 0.0
             row.status[cfg] = res.status
@@ -214,13 +277,27 @@ def tune(questions: list[Q], settings: Settings) -> None:
             mrr = sum(1 / r for r in ranks if r) / len(ans)
             print(f"  {name:9} boost={boost:<5} {h1:6.1%} {hk:6.1%} {mrr:6.3f}")
 
+    # With an LLM writer, a question above the threshold can still be declined (NOT_FOUND),
+    # so ask the LLM once per dev question with no threshold and combine both signals.
+    llm_declines: dict[str, bool] = {}
+    if settings.resolved_llm_provider != "extractive":
+        print(f"\nAsking {settings.llm_model_name} each dev question once (threshold off)...")
+        s0 = settings.model_copy(update={"score_threshold": 0.0})
+        a = Assistant(s0, retriever, emb, KeywordClassifier(), make_eval_answerer(settings, emb))
+        for q in dev:
+            llm_declines[q.id] = a.ask(q.question, use_filter=False).status != "answered"
+
     print("\nRefusal threshold sweep (top similarity of retrieved chunks):")
     top = {q.id: (retriever.search(q.question, 1) or [None])[0] for q in dev}
     score = {qid: (p.score if p else 0.0) for qid, p in top.items()}
+
+    def declined(q: Q, t: float) -> bool:
+        return score[q.id] < t or llm_declines.get(q.id, False)
+
     print("  thr    kept(answerable)  refused(unanswerable)")
-    for t in [x / 100 for x in range(30, 66, 3)]:
-        kept = sum(score[q.id] >= t for q in ans) / len(ans)
-        refused = sum(score[q.id] < t for q in unans) / max(len(unans), 1)
+    for t in [x / 100 for x in range(0, 66, 3)]:
+        kept = sum(not declined(q, t) for q in ans) / len(ans)
+        refused = sum(declined(q, t) for q in unans) / max(len(unans), 1)
         print(f"  {t:.2f}   {kept:15.1%}  {refused:20.1%}")
 
 
@@ -292,9 +369,10 @@ def main() -> None:
             for r in rows
         ],
     }
-    RESULTS.write_text(json.dumps(results, indent=2), encoding="utf-8")
+    out = results_path(settings)
+    out.write_text(json.dumps(results, indent=2), encoding="utf-8")
     print_table(results)
-    print(f"\nSaved {RESULTS}")
+    print(f"\nSaved {out}")
 
 
 if __name__ == "__main__":

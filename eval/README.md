@@ -4,9 +4,9 @@
 |---|---|
 | `build_questions.py` | Source of truth for the hand-written questions. `python -m eval.build_questions` writes `questions.jsonl` |
 | `questions.jsonl` | 76 questions: `id, question, expected_domain, expected_source_ids, answerable, split` |
-| `run.py` | `python -m eval.run` runs every configuration and writes `results.json`; `--tune` runs the dev-only sweeps |
-| `report.py` | `python -m eval.report` prints the README tables from `results.json` |
-| `results.json` | Summary for `held_out_test`, `dev` and `all`, plus per-question ranks, statuses and citations |
+| `run.py` | `python -m eval.run` runs every configuration and writes `results-<llm>.json` (`extractive`, `gemini` or `openai`); LLM answers are cached in `.llm_cache.json`; `--tune` runs the dev-only sweeps |
+| `report.py` | `python -m eval.report` prints the README tables from a results file |
+| `results-<llm>.json` | Summary for `held_out_test`, `dev` and `all`, plus per-question ranks, statuses and citations |
 
 ## How the questions were written
 

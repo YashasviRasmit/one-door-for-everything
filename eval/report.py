@@ -1,14 +1,15 @@
 """Render the README results tables from eval/results.json (no numbers typed by hand).
 
-    python -m eval.report
+    python -m eval.report [extractive|gemini|openai]
 """
 
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 
-RESULTS = Path(__file__).resolve().parent / "results.json"
+HERE = Path(__file__).resolve().parent
 
 ROWS = [
     ("no_routing", "**No routing** (search all domains) - *shipped default*"),
@@ -36,7 +37,8 @@ def table(split: dict) -> str:
 
 
 def main() -> None:
-    r = json.loads(RESULTS.read_text(encoding="utf-8"))
+    name = sys.argv[1] if len(sys.argv) > 1 else "extractive"
+    r = json.loads((HERE / f"results-{name}.json").read_text(encoding="utf-8"))
     for name in ("held_out_test", "all"):
         s = r[name]
         ia = s["intent_accuracy"]
