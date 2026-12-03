@@ -88,7 +88,7 @@ class Settings(BaseSettings):
             return self.llm_model
         return {
             "openai": "gpt-4o-mini",
-            "gemini": "gemini-2.0-flash",
+            "gemini": "gemini-3.5-flash-lite",
             "extractive": "extractive (no LLM)",
         }[self.resolved_llm_provider]
 

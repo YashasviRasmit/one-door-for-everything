@@ -127,7 +127,7 @@ which quotes the most relevant sentences with citations. Free and offline, and i
 number above.
 
 **With an API key**: `cp .env.example .env` and set `OPENAI_API_KEY` (uses `gpt-4o-mini` and
-`text-embedding-3-small`) or `GOOGLE_API_KEY` (uses `gemini-2.0-flash` with local embeddings).
+`text-embedding-3-small`) or `GOOGLE_API_KEY` (uses `gemini-3.5-flash-lite` with local embeddings).
 Run `make ingest` again after switching embedding models. Each model gets its own Chroma
 collection. Everything is configurable in [`.env.example`](.env.example): `LLM_PROVIDER`,
 `LLM_MODEL`, `TOP_K`, `SCORE_THRESHOLD`, `CHUNK_SIZE`, `CLASSIFIER`, `USE_INTENT_FILTER`, …
