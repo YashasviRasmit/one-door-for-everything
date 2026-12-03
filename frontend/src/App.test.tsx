@@ -72,6 +72,13 @@ describe('Chat', () => {
     expect(screen.getByLabelText('Source 1, 2')).toBeInTheDocument()
   })
 
+  it('explains when the server cannot be reached', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')))
+    render(<App />)
+    await userEvent.type(screen.getByLabelText('Your question'), 'hi there{Enter}')
+    expect(await screen.findByRole('alert')).toHaveTextContent("Can't reach the One Door server")
+  })
+
   it('shows API errors in an alert', async () => {
     mockFetch({ detail: 'Too many requests' }, false, 429)
     render(<App />)

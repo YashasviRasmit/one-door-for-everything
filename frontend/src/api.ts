@@ -37,10 +37,19 @@ export interface Health {
 /** Base URL of the backend. Empty in dev (Vite proxies /api), set VITE_API_URL in production. */
 const BASE = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, '') ?? ''
 
+const UNREACHABLE =
+  "Can't reach the One Door server right now. Please try again in a moment." +
+  (import.meta.env.DEV ? ' (Dev: is the API running on port 8000? Start it with `npm run dev`.)' : '')
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${BASE}${path}`, init)
+  let res: Response
+  try {
+    res = await fetch(`${BASE}${path}`, init)
+  } catch {
+    throw new Error(UNREACHABLE) // network error: server down or offline
+  }
   if (!res.ok) {
-    let detail = `Request failed (${res.status})`
+    let detail = res.status >= 500 ? UNREACHABLE : `Request failed (${res.status})`
     try {
       const body = (await res.json()) as { detail?: unknown }
       if (typeof body.detail === 'string') detail = body.detail
