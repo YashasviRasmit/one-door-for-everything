@@ -60,7 +60,22 @@ class LLMAnswerer:
         return str(out.content).strip()
 
 
-_SENT = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9(•\-])|\n+")
+_SOFT_BREAK = re.compile(r"(?<!\n)\n(?!\n)")
+_SENT = re.compile(r"(?<=[.!?;:])\s+(?=[A-Z0-9(\"'])|\s*[•●▪]\s*|\n{2,}")
+_LEAD = re.compile(r"^[\s>\-–—*•]+")
+
+
+def split_sentences(text: str) -> list[str]:
+    """Sentences from PDF/web text: join hard-wrapped lines, then split on sentence ends/bullets."""
+    joined = _SOFT_BREAK.sub(" ", text)
+    out = []
+    for raw in _SENT.split(joined):
+        sent = _LEAD.sub("", " ".join(raw.split()))
+        if sent:
+            out.append(sent)
+    return out
+
+
 _WORD = re.compile(r"[a-z0-9]+")
 _STOP = set(
     "a an the of to in for on is are be can i my me do does what when where which who how will "
@@ -85,10 +100,12 @@ class ExtractiveAnswerer:
 
     def answer(self, question: str, passages: list[Passage]) -> str:
         cands: list[tuple[int, str]] = []
+        seen: set[str] = set()
         for i, p in enumerate(passages, start=1):
-            for s in _SENT.split(p.text):
-                s = " ".join(s.split())
-                if 30 <= len(s) <= 400:
+            for s in split_sentences(p.text):
+                key = s.lower()
+                if 30 <= len(s) <= 450 and key not in seen:  # skip duplicates across pages
+                    seen.add(key)
                     cands.append((i, s))
         if not cands:
             return NOT_FOUND

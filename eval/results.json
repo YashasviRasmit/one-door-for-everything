@@ -27,8 +27,8 @@
         "citation_correctness": 76.9,
         "refusal_accuracy": 0.0,
         "false_refusal_rate": 15.4,
-        "latency_ms_median": 141,
-        "latency_ms_p95": 187
+        "latency_ms_median": 161,
+        "latency_ms_p95": 240
       },
       "keyword_hard": {
         "label": "Keyword intent, hard filter",
@@ -38,8 +38,8 @@
         "citation_correctness": 76.9,
         "refusal_accuracy": 0.0,
         "false_refusal_rate": 15.4,
-        "latency_ms_median": 171,
-        "latency_ms_p95": 205
+        "latency_ms_median": 182,
+        "latency_ms_p95": 256
       },
       "embedding_hard": {
         "label": "Embedding intent, hard filter",
@@ -49,8 +49,8 @@
         "citation_correctness": 61.5,
         "refusal_accuracy": 0.0,
         "false_refusal_rate": 23.1,
-        "latency_ms_median": 188,
-        "latency_ms_p95": 224
+        "latency_ms_median": 172,
+        "latency_ms_p95": 278
       },
       "keyword_soft": {
         "label": "Keyword intent, soft boost",
@@ -60,8 +60,8 @@
         "citation_correctness": 76.9,
         "refusal_accuracy": 0.0,
         "false_refusal_rate": 15.4,
-        "latency_ms_median": 192,
-        "latency_ms_p95": 229
+        "latency_ms_median": 203,
+        "latency_ms_p95": 282
       },
       "embedding_soft": {
         "label": "Embedding intent, soft boost",
@@ -71,8 +71,8 @@
         "citation_correctness": 76.9,
         "refusal_accuracy": 0.0,
         "false_refusal_rate": 15.4,
-        "latency_ms_median": 205,
-        "latency_ms_p95": 261
+        "latency_ms_median": 199,
+        "latency_ms_p95": 320
       },
       "oracle_hard": {
         "label": "True domain, hard filter (upper bound)",
@@ -82,8 +82,8 @@
         "citation_correctness": 76.9,
         "refusal_accuracy": 0.0,
         "false_refusal_rate": 15.4,
-        "latency_ms_median": 170,
-        "latency_ms_p95": 205
+        "latency_ms_median": 174,
+        "latency_ms_p95": 271
       },
       "oracle_soft": {
         "label": "True domain, soft boost (upper bound)",
@@ -93,8 +93,8 @@
         "citation_correctness": 76.9,
         "refusal_accuracy": 0.0,
         "false_refusal_rate": 15.4,
-        "latency_ms_median": 195,
-        "latency_ms_p95": 236
+        "latency_ms_median": 202,
+        "latency_ms_p95": 293
       }
     },
     "headline_config": "keyword_soft",
@@ -120,77 +120,77 @@
         "hit_at_1": 86.8,
         "hit_at_k": 96.2,
         "mrr": 0.904,
-        "citation_correctness": 88.7,
+        "citation_correctness": 92.5,
         "refusal_accuracy": 37.5,
         "false_refusal_rate": 1.9,
-        "latency_ms_median": 163,
-        "latency_ms_p95": 226
+        "latency_ms_median": 182,
+        "latency_ms_p95": 296
       },
       "keyword_hard": {
         "label": "Keyword intent, hard filter",
         "hit_at_1": 84.9,
         "hit_at_k": 90.6,
         "mrr": 0.874,
-        "citation_correctness": 84.9,
+        "citation_correctness": 88.7,
         "refusal_accuracy": 50.0,
         "false_refusal_rate": 1.9,
-        "latency_ms_median": 181,
-        "latency_ms_p95": 244
+        "latency_ms_median": 196,
+        "latency_ms_p95": 303
       },
       "embedding_hard": {
         "label": "Embedding intent, hard filter",
         "hit_at_1": 81.1,
         "hit_at_k": 84.9,
         "mrr": 0.827,
-        "citation_correctness": 79.2,
+        "citation_correctness": 81.1,
         "refusal_accuracy": 50.0,
         "false_refusal_rate": 5.7,
-        "latency_ms_median": 195,
-        "latency_ms_p95": 258
+        "latency_ms_median": 212,
+        "latency_ms_p95": 334
       },
       "keyword_soft": {
         "label": "Keyword intent, soft boost",
         "hit_at_1": 86.8,
         "hit_at_k": 92.5,
         "mrr": 0.893,
-        "citation_correctness": 84.9,
+        "citation_correctness": 88.7,
         "refusal_accuracy": 37.5,
         "false_refusal_rate": 1.9,
-        "latency_ms_median": 197,
-        "latency_ms_p95": 272
+        "latency_ms_median": 217,
+        "latency_ms_p95": 336
       },
       "embedding_soft": {
         "label": "Embedding intent, soft boost",
         "hit_at_1": 86.8,
         "hit_at_k": 92.5,
         "mrr": 0.893,
-        "citation_correctness": 84.9,
+        "citation_correctness": 88.7,
         "refusal_accuracy": 37.5,
         "false_refusal_rate": 1.9,
-        "latency_ms_median": 218,
-        "latency_ms_p95": 273
+        "latency_ms_median": 240,
+        "latency_ms_p95": 376
       },
       "oracle_hard": {
         "label": "True domain, hard filter (upper bound)",
         "hit_at_1": 90.6,
         "hit_at_k": 96.2,
         "mrr": 0.931,
-        "citation_correctness": 90.6,
+        "citation_correctness": 94.3,
         "refusal_accuracy": 50.0,
         "false_refusal_rate": 1.9,
-        "latency_ms_median": 186,
-        "latency_ms_p95": 240
+        "latency_ms_median": 194,
+        "latency_ms_p95": 310
       },
       "oracle_soft": {
         "label": "True domain, soft boost (upper bound)",
         "hit_at_1": 86.8,
         "hit_at_k": 96.2,
         "mrr": 0.909,
-        "citation_correctness": 88.7,
+        "citation_correctness": 92.5,
         "refusal_accuracy": 37.5,
         "false_refusal_rate": 1.9,
-        "latency_ms_median": 206,
-        "latency_ms_p95": 264
+        "latency_ms_median": 227,
+        "latency_ms_p95": 327
       }
     },
     "headline_config": "keyword_soft",
@@ -216,77 +216,77 @@
         "hit_at_1": 84.8,
         "hit_at_k": 97.0,
         "mrr": 0.898,
-        "citation_correctness": 86.4,
+        "citation_correctness": 89.4,
         "refusal_accuracy": 30.0,
         "false_refusal_rate": 4.5,
-        "latency_ms_median": 160,
-        "latency_ms_p95": 222
+        "latency_ms_median": 180,
+        "latency_ms_p95": 292
       },
       "keyword_hard": {
         "label": "Keyword intent, hard filter",
         "hit_at_1": 84.8,
         "hit_at_k": 92.4,
         "mrr": 0.881,
-        "citation_correctness": 83.3,
+        "citation_correctness": 86.4,
         "refusal_accuracy": 40.0,
         "false_refusal_rate": 4.5,
-        "latency_ms_median": 178,
-        "latency_ms_p95": 242
+        "latency_ms_median": 188,
+        "latency_ms_p95": 298
       },
       "embedding_hard": {
         "label": "Embedding intent, hard filter",
         "hit_at_1": 80.3,
         "hit_at_k": 84.8,
         "mrr": 0.821,
-        "citation_correctness": 75.8,
+        "citation_correctness": 77.3,
         "refusal_accuracy": 40.0,
         "false_refusal_rate": 9.1,
-        "latency_ms_median": 192,
-        "latency_ms_p95": 249
+        "latency_ms_median": 206,
+        "latency_ms_p95": 313
       },
       "keyword_soft": {
         "label": "Keyword intent, soft boost",
         "hit_at_1": 84.8,
         "hit_at_k": 93.9,
         "mrr": 0.889,
-        "citation_correctness": 83.3,
+        "citation_correctness": 86.4,
         "refusal_accuracy": 30.0,
         "false_refusal_rate": 4.5,
-        "latency_ms_median": 195,
-        "latency_ms_p95": 265
+        "latency_ms_median": 214,
+        "latency_ms_p95": 320
       },
       "embedding_soft": {
         "label": "Embedding intent, soft boost",
         "hit_at_1": 84.8,
         "hit_at_k": 93.9,
         "mrr": 0.889,
-        "citation_correctness": 83.3,
+        "citation_correctness": 86.4,
         "refusal_accuracy": 30.0,
         "false_refusal_rate": 4.5,
-        "latency_ms_median": 216,
-        "latency_ms_p95": 271
+        "latency_ms_median": 237,
+        "latency_ms_p95": 354
       },
       "oracle_hard": {
         "label": "True domain, hard filter (upper bound)",
         "hit_at_1": 89.4,
         "hit_at_k": 97.0,
         "mrr": 0.927,
-        "citation_correctness": 87.9,
+        "citation_correctness": 90.9,
         "refusal_accuracy": 40.0,
         "false_refusal_rate": 4.5,
-        "latency_ms_median": 180,
-        "latency_ms_p95": 235
+        "latency_ms_median": 187,
+        "latency_ms_p95": 310
       },
       "oracle_soft": {
         "label": "True domain, soft boost (upper bound)",
         "hit_at_1": 84.8,
         "hit_at_k": 97.0,
         "mrr": 0.902,
-        "citation_correctness": 86.4,
+        "citation_correctness": 89.4,
         "refusal_accuracy": 30.0,
         "false_refusal_rate": 4.5,
-        "latency_ms_median": 205,
-        "latency_ms_p95": 256
+        "latency_ms_median": 218,
+        "latency_ms_p95": 327
       }
     },
     "headline_config": "keyword_soft",
@@ -294,7 +294,7 @@
       "hit_at_1": 0.0,
       "hit_at_k": -3.1,
       "mrr": -0.009,
-      "citation_correctness": -3.1,
+      "citation_correctness": -3.0,
       "refusal_accuracy": 0.0
     }
   },
@@ -328,36 +328,26 @@
       },
       "cited": {
         "no_routing": [
-          "lateral-entry-credit-transfer",
-          "lateral-entry-credit-transfer",
           "lateral-entry-credit-transfer"
         ],
         "keyword_hard": [
-          "lateral-entry-credit-transfer",
-          "lateral-entry-credit-transfer",
           "lateral-entry-credit-transfer"
         ],
         "embedding_hard": [
-          "placement-policy-2024-25"
+          "placement-policy-2024-25",
+          "internship-policy-sol-2024-25",
+          "internship-policy-sol-2024-25"
         ],
         "keyword_soft": [
-          "lateral-entry-credit-transfer",
-          "lateral-entry-credit-transfer",
           "lateral-entry-credit-transfer"
         ],
         "embedding_soft": [
-          "lateral-entry-credit-transfer",
-          "lateral-entry-credit-transfer",
           "lateral-entry-credit-transfer"
         ],
         "oracle_hard": [
-          "lateral-entry-credit-transfer",
-          "lateral-entry-credit-transfer",
           "lateral-entry-credit-transfer"
         ],
         "oracle_soft": [
-          "lateral-entry-credit-transfer",
-          "lateral-entry-credit-transfer",
           "lateral-entry-credit-transfer"
         ]
       },
@@ -475,29 +465,36 @@
       "cited": {
         "no_routing": [
           "lateral-entry-credit-transfer",
+          "lateral-entry-credit-transfer",
           "lateral-entry-credit-transfer"
         ],
         "keyword_hard": [
+          "lateral-entry-credit-transfer",
           "lateral-entry-credit-transfer",
           "lateral-entry-credit-transfer"
         ],
         "embedding_hard": [
           "lateral-entry-credit-transfer",
+          "lateral-entry-credit-transfer",
           "lateral-entry-credit-transfer"
         ],
         "keyword_soft": [
+          "lateral-entry-credit-transfer",
           "lateral-entry-credit-transfer",
           "lateral-entry-credit-transfer"
         ],
         "embedding_soft": [
           "lateral-entry-credit-transfer",
+          "lateral-entry-credit-transfer",
           "lateral-entry-credit-transfer"
         ],
         "oracle_hard": [
           "lateral-entry-credit-transfer",
+          "lateral-entry-credit-transfer",
           "lateral-entry-credit-transfer"
         ],
         "oracle_soft": [
+          "lateral-entry-credit-transfer",
           "lateral-entry-credit-transfer",
           "lateral-entry-credit-transfer"
         ]
@@ -541,31 +538,24 @@
       },
       "cited": {
         "no_routing": [
-          "examination-department",
           "examination-department"
         ],
         "keyword_hard": [
-          "examination-department",
           "examination-department"
         ],
         "embedding_hard": [
-          "examination-department",
           "examination-department"
         ],
         "keyword_soft": [
-          "examination-department",
           "examination-department"
         ],
         "embedding_soft": [
-          "examination-department",
           "examination-department"
         ],
         "oracle_hard": [
-          "examination-department",
           "examination-department"
         ],
         "oracle_soft": [
-          "examination-department",
           "examination-department"
         ]
       },
@@ -609,29 +599,36 @@
       "cited": {
         "no_routing": [
           "examination-department",
+          "examination-department",
           "examination-department"
         ],
         "keyword_hard": [
+          "examination-department",
           "examination-department",
           "examination-department"
         ],
         "embedding_hard": [
           "examination-department",
+          "examination-department",
           "examination-department"
         ],
         "keyword_soft": [
+          "examination-department",
           "examination-department",
           "examination-department"
         ],
         "embedding_soft": [
           "examination-department",
+          "examination-department",
           "examination-department"
         ],
         "oracle_hard": [
           "examination-department",
+          "examination-department",
           "examination-department"
         ],
         "oracle_soft": [
+          "examination-department",
           "examination-department",
           "examination-department"
         ]
@@ -750,31 +747,38 @@
       "cited": {
         "no_routing": [
           "library",
-          "ordinance-amendment-2019"
+          "ordinance-amendment-2019",
+          "first-ordinance-2016"
         ],
         "keyword_hard": [
           "library",
-          "ordinance-amendment-2019"
+          "ordinance-amendment-2019",
+          "first-ordinance-2016"
         ],
         "embedding_hard": [
           "library",
-          "ordinance-amendment-2019"
+          "ordinance-amendment-2019",
+          "first-ordinance-2016"
         ],
         "keyword_soft": [
           "library",
-          "ordinance-amendment-2019"
+          "ordinance-amendment-2019",
+          "first-ordinance-2016"
         ],
         "embedding_soft": [
           "library",
-          "ordinance-amendment-2019"
+          "ordinance-amendment-2019",
+          "first-ordinance-2016"
         ],
         "oracle_hard": [
           "library",
-          "ordinance-amendment-2019"
+          "ordinance-amendment-2019",
+          "first-ordinance-2016"
         ],
         "oracle_soft": [
           "library",
-          "ordinance-amendment-2019"
+          "ordinance-amendment-2019",
+          "first-ordinance-2016"
         ]
       },
       "top_score": {
@@ -1391,38 +1395,24 @@
       },
       "cited": {
         "no_routing": [
-          "examination-manual-2024-25",
-          "examination-manual-2024-25",
           "examination-manual-2024-25"
         ],
         "keyword_hard": [
-          "examination-manual-2024-25",
-          "examination-manual-2024-25",
           "examination-manual-2024-25"
         ],
         "embedding_hard": [
-          "examination-manual-2024-25",
-          "examination-manual-2024-25",
           "examination-manual-2024-25"
         ],
         "keyword_soft": [
-          "examination-manual-2024-25",
-          "examination-manual-2024-25",
           "examination-manual-2024-25"
         ],
         "embedding_soft": [
-          "examination-manual-2024-25",
-          "examination-manual-2024-25",
           "examination-manual-2024-25"
         ],
         "oracle_hard": [
-          "examination-manual-2024-25",
-          "examination-manual-2024-25",
           "examination-manual-2024-25"
         ],
         "oracle_soft": [
-          "examination-manual-2024-25",
-          "examination-manual-2024-25",
           "examination-manual-2024-25"
         ]
       },
@@ -1465,38 +1455,38 @@
       },
       "cited": {
         "no_routing": [
-          "examination-manual-2024-25",
           "exam-general-instructions",
+          "examination-manual-2024-25",
           "exam-general-instructions"
         ],
         "keyword_hard": [
-          "examination-manual-2024-25",
           "exam-general-instructions",
+          "examination-manual-2024-25",
           "exam-general-instructions"
         ],
         "embedding_hard": [
-          "examination-manual-2024-25",
           "exam-general-instructions",
+          "examination-manual-2024-25",
           "exam-general-instructions"
         ],
         "keyword_soft": [
-          "examination-manual-2024-25",
           "exam-general-instructions",
+          "examination-manual-2024-25",
           "exam-general-instructions"
         ],
         "embedding_soft": [
-          "examination-manual-2024-25",
           "exam-general-instructions",
+          "examination-manual-2024-25",
           "exam-general-instructions"
         ],
         "oracle_hard": [
-          "examination-manual-2024-25",
           "exam-general-instructions",
+          "examination-manual-2024-25",
           "exam-general-instructions"
         ],
         "oracle_soft": [
-          "examination-manual-2024-25",
           "exam-general-instructions",
+          "examination-manual-2024-25",
           "exam-general-instructions"
         ]
       },
@@ -1540,31 +1530,38 @@
       "cited": {
         "no_routing": [
           "examination-manual-2024-25",
-          "examination-manual-2024-25"
+          "exam-general-instructions",
+          "exam-general-instructions"
         ],
         "keyword_hard": [
           "examination-manual-2024-25",
-          "examination-manual-2024-25"
+          "exam-general-instructions",
+          "exam-general-instructions"
         ],
         "embedding_hard": [
           "examination-manual-2024-25",
-          "examination-manual-2024-25"
+          "exam-general-instructions",
+          "exam-general-instructions"
         ],
         "keyword_soft": [
           "examination-manual-2024-25",
-          "examination-manual-2024-25"
+          "exam-general-instructions",
+          "exam-general-instructions"
         ],
         "embedding_soft": [
           "examination-manual-2024-25",
-          "examination-manual-2024-25"
+          "exam-general-instructions",
+          "exam-general-instructions"
         ],
         "oracle_hard": [
           "examination-manual-2024-25",
-          "examination-manual-2024-25"
+          "exam-general-instructions",
+          "exam-general-instructions"
         ],
         "oracle_soft": [
           "examination-manual-2024-25",
-          "examination-manual-2024-25"
+          "exam-general-instructions",
+          "exam-general-instructions"
         ]
       },
       "top_score": {
@@ -1801,38 +1798,38 @@
       "cited": {
         "no_routing": [
           "residential-facilities-overview",
-          "ac-hostel-blocks",
-          "residential-facilities-overview"
+          "residential-facilities-overview",
+          "ac-hostel-blocks"
         ],
         "keyword_hard": [
           "residential-facilities-overview",
-          "ac-hostel-blocks",
-          "residential-facilities-overview"
+          "residential-facilities-overview",
+          "ac-hostel-blocks"
         ],
         "embedding_hard": [
           "residential-facilities-overview",
-          "ac-hostel-blocks",
-          "residential-facilities-overview"
+          "residential-facilities-overview",
+          "ac-hostel-blocks"
         ],
         "keyword_soft": [
           "residential-facilities-overview",
-          "ac-hostel-blocks",
-          "residential-facilities-overview"
+          "residential-facilities-overview",
+          "ac-hostel-blocks"
         ],
         "embedding_soft": [
           "residential-facilities-overview",
-          "ac-hostel-blocks",
-          "residential-facilities-overview"
+          "residential-facilities-overview",
+          "ac-hostel-blocks"
         ],
         "oracle_hard": [
           "residential-facilities-overview",
-          "ac-hostel-blocks",
-          "residential-facilities-overview"
+          "residential-facilities-overview",
+          "ac-hostel-blocks"
         ],
         "oracle_soft": [
           "residential-facilities-overview",
-          "ac-hostel-blocks",
-          "residential-facilities-overview"
+          "residential-facilities-overview",
+          "ac-hostel-blocks"
         ]
       },
       "top_score": {
@@ -2429,28 +2426,32 @@
       "cited": {
         "no_routing": [
           "hostel-policy-2026-27",
+          "hostel-advance-fee-notice",
           "fee-refund-policy-2026-27"
         ],
         "keyword_hard": [
-          "hostel-policy-2026-27"
+          "hostel-policy-2026-27",
+          "hostel-advance-fee-notice"
         ],
         "embedding_hard": [
-          "hostel-policy-2026-27"
+          "hostel-policy-2026-27",
+          "hostel-advance-fee-notice"
         ],
         "keyword_soft": [
           "hostel-policy-2026-27",
-          "fee-refund-policy-2026-27"
+          "hostel-advance-fee-notice"
         ],
         "embedding_soft": [
           "hostel-policy-2026-27",
-          "fee-refund-policy-2026-27"
+          "hostel-advance-fee-notice"
         ],
         "oracle_hard": [
-          "hostel-policy-2026-27"
+          "hostel-policy-2026-27",
+          "hostel-advance-fee-notice"
         ],
         "oracle_soft": [
           "hostel-policy-2026-27",
-          "fee-refund-policy-2026-27"
+          "hostel-advance-fee-notice"
         ]
       },
       "top_score": {
@@ -2673,35 +2674,31 @@
       "cited": {
         "no_routing": [
           "fee-structure-2026-27",
-          "fee-structure-2026-27",
           "fee-structure-2026-27"
         ],
         "keyword_hard": [
-          "hostel-advance-fee-notice",
-          "hostel-policy-2026-27"
+          "hostel-policy-2026-27",
+          "hostel-advance-fee-notice"
         ],
         "embedding_hard": [
-          "hostel-advance-fee-notice",
-          "hostel-policy-2026-27"
+          "hostel-policy-2026-27",
+          "hostel-advance-fee-notice"
         ],
         "keyword_soft": [
           "fee-structure-2026-27",
-          "hostel-advance-fee-notice",
-          "fee-structure-2026-27"
+          "hostel-advance-fee-notice"
         ],
         "embedding_soft": [
           "fee-structure-2026-27",
-          "hostel-advance-fee-notice",
-          "fee-structure-2026-27"
+          "hostel-advance-fee-notice"
         ],
         "oracle_hard": [
-          "hostel-advance-fee-notice",
-          "hostel-policy-2026-27"
+          "hostel-policy-2026-27",
+          "hostel-advance-fee-notice"
         ],
         "oracle_soft": [
           "fee-structure-2026-27",
-          "hostel-advance-fee-notice",
-          "fee-structure-2026-27"
+          "hostel-advance-fee-notice"
         ]
       },
       "top_score": {
@@ -2881,9 +2878,11 @@
       },
       "cited": {
         "no_routing": [
+          "examination-manual-2024-25",
           "scholarships"
         ],
         "keyword_hard": [
+          "examination-manual-2024-25",
           "scholarships"
         ],
         "embedding_hard": [
@@ -2891,17 +2890,20 @@
           "examination-manual-2024-25"
         ],
         "keyword_soft": [
+          "examination-manual-2024-25",
           "scholarships"
         ],
         "embedding_soft": [
-          "scholarships",
           "examination-manual-2024-25",
-          "examination-manual-2024-25"
+          "scholarships"
         ],
         "oracle_hard": [
-          "placement-policy-2024-25"
+          "internship-policy-2024-25",
+          "placement-policy-2024-25",
+          "internship-policy-sol-2024-25"
         ],
         "oracle_soft": [
+          "examination-manual-2024-25",
           "scholarships"
         ]
       },
@@ -3124,32 +3126,25 @@
       },
       "cited": {
         "no_routing": [
-          "placement-policy-2024-25",
-          "internship-policy-2024-25"
+          "placement-policy-2024-25"
         ],
         "keyword_hard": [
-          "placement-policy-2024-25",
-          "internship-policy-2024-25"
+          "placement-policy-2024-25"
         ],
         "embedding_hard": [
-          "placement-policy-2024-25",
-          "internship-policy-2024-25"
+          "placement-policy-2024-25"
         ],
         "keyword_soft": [
-          "placement-policy-2024-25",
-          "internship-policy-2024-25"
+          "placement-policy-2024-25"
         ],
         "embedding_soft": [
-          "placement-policy-2024-25",
-          "internship-policy-2024-25"
+          "placement-policy-2024-25"
         ],
         "oracle_hard": [
-          "placement-policy-2024-25",
-          "internship-policy-2024-25"
+          "placement-policy-2024-25"
         ],
         "oracle_soft": [
-          "placement-policy-2024-25",
-          "internship-policy-2024-25"
+          "placement-policy-2024-25"
         ]
       },
       "top_score": {
@@ -3191,24 +3186,30 @@
       },
       "cited": {
         "no_routing": [
+          "placement-policy-2024-25",
           "internship-policy-sol-2024-25"
         ],
         "keyword_hard": [
+          "placement-policy-2024-25",
           "internship-policy-sol-2024-25",
           "internship-policy-sol-2024-25"
         ],
         "embedding_hard": [],
         "keyword_soft": [
+          "placement-policy-2024-25",
           "internship-policy-sol-2024-25"
         ],
         "embedding_soft": [
+          "placement-policy-2024-25",
           "internship-policy-sol-2024-25"
         ],
         "oracle_hard": [
+          "placement-policy-2024-25",
           "internship-policy-sol-2024-25",
           "internship-policy-sol-2024-25"
         ],
         "oracle_soft": [
+          "placement-policy-2024-25",
           "internship-policy-sol-2024-25"
         ]
       },
@@ -3254,12 +3255,12 @@
           "placement-policy-2024-25"
         ],
         "keyword_hard": [
-          "placement-policy-2024-25",
-          "internship-policy-2024-25"
+          "internship-policy-2024-25",
+          "placement-policy-2024-25"
         ],
         "embedding_hard": [
-          "placement-policy-2024-25",
-          "internship-policy-2024-25"
+          "internship-policy-2024-25",
+          "placement-policy-2024-25"
         ],
         "keyword_soft": [
           "placement-policy-2024-25"
@@ -3268,8 +3269,8 @@
           "placement-policy-2024-25"
         ],
         "oracle_hard": [
-          "placement-policy-2024-25",
-          "internship-policy-2024-25"
+          "internship-policy-2024-25",
+          "placement-policy-2024-25"
         ],
         "oracle_soft": [
           "placement-policy-2024-25"
@@ -3428,29 +3429,36 @@
       "cited": {
         "no_routing": [
           "placement-policy-2024-25",
+          "placement-policy-2024-25",
           "placement-policy-2024-25"
         ],
         "keyword_hard": [
+          "placement-policy-2024-25",
           "placement-policy-2024-25",
           "placement-policy-2024-25"
         ],
         "embedding_hard": [
           "placement-policy-2024-25",
+          "placement-policy-2024-25",
           "placement-policy-2024-25"
         ],
         "keyword_soft": [
+          "placement-policy-2024-25",
           "placement-policy-2024-25",
           "placement-policy-2024-25"
         ],
         "embedding_soft": [
           "placement-policy-2024-25",
+          "placement-policy-2024-25",
           "placement-policy-2024-25"
         ],
         "oracle_hard": [
           "placement-policy-2024-25",
+          "placement-policy-2024-25",
           "placement-policy-2024-25"
         ],
         "oracle_soft": [
+          "placement-policy-2024-25",
           "placement-policy-2024-25",
           "placement-policy-2024-25"
         ]
@@ -3494,32 +3502,25 @@
       },
       "cited": {
         "no_routing": [
-          "internship-policy-2024-25",
-          "internship-policy-sol-2024-25"
+          "internship-policy-2024-25"
         ],
         "keyword_hard": [
-          "internship-policy-2024-25",
-          "internship-policy-sol-2024-25"
+          "internship-policy-2024-25"
         ],
         "embedding_hard": [
-          "internship-policy-2024-25",
-          "internship-policy-sol-2024-25"
+          "internship-policy-2024-25"
         ],
         "keyword_soft": [
-          "internship-policy-2024-25",
-          "internship-policy-sol-2024-25"
+          "internship-policy-2024-25"
         ],
         "embedding_soft": [
-          "internship-policy-2024-25",
-          "internship-policy-sol-2024-25"
+          "internship-policy-2024-25"
         ],
         "oracle_hard": [
-          "internship-policy-2024-25",
-          "internship-policy-sol-2024-25"
+          "internship-policy-2024-25"
         ],
         "oracle_soft": [
-          "internship-policy-2024-25",
-          "internship-policy-sol-2024-25"
+          "internship-policy-2024-25"
         ]
       },
       "top_score": {
@@ -3561,31 +3562,24 @@
       },
       "cited": {
         "no_routing": [
-          "internship-policy-2024-25",
           "internship-policy-2024-25"
         ],
         "keyword_hard": [
-          "internship-policy-2024-25",
           "internship-policy-2024-25"
         ],
         "embedding_hard": [
-          "internship-policy-2024-25",
           "internship-policy-2024-25"
         ],
         "keyword_soft": [
-          "internship-policy-2024-25",
           "internship-policy-2024-25"
         ],
         "embedding_soft": [
-          "internship-policy-2024-25",
           "internship-policy-2024-25"
         ],
         "oracle_hard": [
-          "internship-policy-2024-25",
           "internship-policy-2024-25"
         ],
         "oracle_soft": [
-          "internship-policy-2024-25",
           "internship-policy-2024-25"
         ]
       },
@@ -3822,30 +3816,20 @@
       },
       "cited": {
         "no_routing": [
-          "fee-structure-2026-27",
-          "fee-structure-2026-27",
           "fee-structure-2026-27"
         ],
         "keyword_hard": [],
         "embedding_hard": [
-          "transportation",
-          "hostel-advance-fee-notice",
-          "hostel-advance-fee-notice"
+          "transportation"
         ],
         "keyword_soft": [
-          "fee-structure-2026-27",
-          "fee-structure-2026-27",
           "fee-structure-2026-27"
         ],
         "embedding_soft": [
-          "fee-structure-2026-27",
-          "fee-structure-2026-27",
           "fee-structure-2026-27"
         ],
         "oracle_hard": [],
         "oracle_soft": [
-          "fee-structure-2026-27",
-          "fee-structure-2026-27",
           "fee-structure-2026-27"
         ]
       },
@@ -3889,30 +3873,37 @@
       "cited": {
         "no_routing": [
           "internship-policy-sol-2024-25",
+          "internship-policy-2024-25",
           "internship-policy-2024-25"
         ],
         "keyword_hard": [
           "internship-policy-sol-2024-25",
+          "internship-policy-2024-25",
           "internship-policy-2024-25"
         ],
         "embedding_hard": [
           "internship-policy-sol-2024-25",
+          "internship-policy-2024-25",
           "internship-policy-2024-25"
         ],
         "keyword_soft": [
           "internship-policy-sol-2024-25",
+          "internship-policy-2024-25",
           "internship-policy-2024-25"
         ],
         "embedding_soft": [
           "internship-policy-sol-2024-25",
+          "internship-policy-2024-25",
           "internship-policy-2024-25"
         ],
         "oracle_hard": [
           "internship-policy-sol-2024-25",
+          "internship-policy-2024-25",
           "internship-policy-2024-25"
         ],
         "oracle_soft": [
           "internship-policy-sol-2024-25",
+          "internship-policy-2024-25",
           "internship-policy-2024-25"
         ]
       },
@@ -3955,7 +3946,8 @@
       },
       "cited": {
         "no_routing": [
-          "fee-refund-policy-2026-27"
+          "fee-refund-policy-2026-27",
+          "first-ordinance-2016"
         ],
         "keyword_hard": [
           "fee-refund-policy-2026-27"
@@ -3964,16 +3956,19 @@
           "fee-refund-policy-2026-27"
         ],
         "keyword_soft": [
-          "fee-refund-policy-2026-27"
+          "fee-refund-policy-2026-27",
+          "first-ordinance-2016"
         ],
         "embedding_soft": [
-          "fee-refund-policy-2026-27"
+          "fee-refund-policy-2026-27",
+          "first-ordinance-2016"
         ],
         "oracle_hard": [
           "fee-refund-policy-2026-27"
         ],
         "oracle_soft": [
-          "fee-refund-policy-2026-27"
+          "fee-refund-policy-2026-27",
+          "first-ordinance-2016"
         ]
       },
       "top_score": {
@@ -4061,9 +4056,8 @@
       },
       "cited": {
         "no_routing": [
-          "examination-manual-2024-25",
-          "examination-manual-2024-25",
-          "fee-structure-2026-27"
+          "fee-structure-2026-27",
+          "examination-manual-2024-25"
         ],
         "keyword_hard": [
           "examination-manual-2024-25",
@@ -4083,13 +4077,10 @@
         ],
         "oracle_hard": [
           "fee-structure-2026-27",
-          "fee-structure-2026-27",
           "fee-structure-2026-27"
         ],
         "oracle_soft": [
-          "fee-structure-2026-27",
-          "fee-structure-2026-27",
-          "examination-manual-2024-25"
+          "fee-structure-2026-27"
         ]
       },
       "top_score": {
@@ -4195,9 +4186,7 @@
       },
       "cited": {
         "no_routing": [
-          "fee-structure-2026-27",
-          "fee-structure-2026-27",
-          "hostel-advance-fee-notice"
+          "fee-structure-2026-27"
         ],
         "keyword_hard": [
           "hostel-advance-fee-notice",
@@ -4217,13 +4206,10 @@
         ],
         "oracle_hard": [
           "fee-structure-2026-27",
-          "fee-structure-2026-27",
           "fee-structure-2026-27"
         ],
         "oracle_soft": [
-          "fee-structure-2026-27",
-          "fee-structure-2026-27",
-          "hostel-advance-fee-notice"
+          "fee-structure-2026-27"
         ]
       },
       "top_score": {
@@ -4325,32 +4311,32 @@
       },
       "cited": {
         "no_routing": [
-          "first-ordinance-2016",
-          "ordinance-amendment-2019"
+          "ordinance-amendment-2019",
+          "first-ordinance-2016"
         ],
         "keyword_hard": [
           "ombudsman",
           "privacy-policy"
         ],
         "embedding_hard": [
-          "first-ordinance-2016",
-          "ordinance-amendment-2019"
+          "ordinance-amendment-2019",
+          "first-ordinance-2016"
         ],
         "keyword_soft": [
-          "first-ordinance-2016",
-          "ordinance-amendment-2019"
+          "ordinance-amendment-2019",
+          "first-ordinance-2016"
         ],
         "embedding_soft": [
-          "first-ordinance-2016",
-          "ordinance-amendment-2019"
+          "ordinance-amendment-2019",
+          "first-ordinance-2016"
         ],
         "oracle_hard": [
           "ombudsman",
           "privacy-policy"
         ],
         "oracle_soft": [
-          "first-ordinance-2016",
-          "ordinance-amendment-2019"
+          "ordinance-amendment-2019",
+          "first-ordinance-2016"
         ]
       },
       "top_score": {
@@ -4460,8 +4446,8 @@
           "scholarships"
         ],
         "embedding_hard": [
-          "lateral-entry-credit-transfer",
           "examination-manual-2024-25",
+          "lateral-entry-credit-transfer",
           "lateral-entry-credit-transfer"
         ],
         "keyword_soft": [
@@ -4654,38 +4640,24 @@
       },
       "cited": {
         "no_routing": [
-          "scholarships",
-          "scholarships",
           "scholarships"
         ],
         "keyword_hard": [
-          "scholarships",
-          "scholarships",
           "scholarships"
         ],
         "embedding_hard": [
-          "scholarships",
-          "scholarships",
           "scholarships"
         ],
         "keyword_soft": [
-          "scholarships",
-          "scholarships",
           "scholarships"
         ],
         "embedding_soft": [
-          "scholarships",
-          "scholarships",
           "scholarships"
         ],
         "oracle_hard": [
-          "scholarships",
-          "scholarships",
           "scholarships"
         ],
         "oracle_soft": [
-          "scholarships",
-          "scholarships",
           "scholarships"
         ]
       },
@@ -4729,26 +4701,32 @@
       "cited": {
         "no_routing": [
           "privacy-policy",
+          "privacy-policy",
           "privacy-policy"
         ],
         "keyword_hard": [
+          "privacy-policy",
           "privacy-policy",
           "privacy-policy"
         ],
         "embedding_hard": [],
         "keyword_soft": [
           "privacy-policy",
+          "privacy-policy",
           "privacy-policy"
         ],
         "embedding_soft": [
+          "privacy-policy",
           "privacy-policy",
           "privacy-policy"
         ],
         "oracle_hard": [
           "privacy-policy",
+          "privacy-policy",
           "privacy-policy"
         ],
         "oracle_soft": [
+          "privacy-policy",
           "privacy-policy",
           "privacy-policy"
         ]
@@ -4912,32 +4890,24 @@
       },
       "cited": {
         "no_routing": [
-          "first-ordinance-2016",
-          "fee-refund-policy-2026-27",
           "fee-refund-policy-2026-27"
         ],
         "keyword_hard": [
-          "fee-refund-policy-2026-27",
           "fee-refund-policy-2026-27"
         ],
         "embedding_hard": [
-          "fee-refund-policy-2026-27",
           "fee-refund-policy-2026-27"
         ],
         "keyword_soft": [
-          "fee-refund-policy-2026-27",
           "fee-refund-policy-2026-27"
         ],
         "embedding_soft": [
-          "fee-refund-policy-2026-27",
           "fee-refund-policy-2026-27"
         ],
         "oracle_hard": [
-          "fee-refund-policy-2026-27",
           "fee-refund-policy-2026-27"
         ],
         "oracle_soft": [
-          "fee-refund-policy-2026-27",
           "fee-refund-policy-2026-27"
         ]
       },
@@ -4984,11 +4954,9 @@
           "first-ordinance-2016"
         ],
         "keyword_hard": [
-          "fee-refund-policy-2026-27",
           "fee-refund-policy-2026-27"
         ],
         "embedding_hard": [
-          "fee-refund-policy-2026-27",
           "fee-refund-policy-2026-27"
         ],
         "keyword_soft": [
@@ -5000,7 +4968,6 @@
           "first-ordinance-2016"
         ],
         "oracle_hard": [
-          "fee-refund-policy-2026-27",
           "fee-refund-policy-2026-27"
         ],
         "oracle_soft": [
@@ -5051,11 +5018,9 @@
         ],
         "keyword_hard": [
           "fee-refund-policy-2026-27",
-          "fee-refund-policy-2026-27",
           "fee-structure-2026-27"
         ],
         "embedding_hard": [
-          "fee-refund-policy-2026-27",
           "fee-refund-policy-2026-27",
           "fee-structure-2026-27"
         ],
@@ -5068,7 +5033,6 @@
           "fee-refund-policy-2026-27"
         ],
         "oracle_hard": [
-          "fee-refund-policy-2026-27",
           "fee-refund-policy-2026-27",
           "fee-structure-2026-27"
         ],

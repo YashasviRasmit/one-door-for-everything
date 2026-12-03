@@ -1,0 +1,206 @@
+# One Door for Everything
+
+**An AI assistant that answers Bennett University students' questions about academics, hostel,
+placements and policies, using only official university documents and citing the exact page.**
+
+Students hunt through dozens of PDFs and web pages for answers like *"what attendance do I need?"* or
+*"do I get my fee back if I withdraw?"*. One Door indexes 34 public university documents (exam
+manual, ordinances, placement and internship policies, hostel notices, fee and refund policies),
+retrieves the relevant passages, and answers in a sentence or two with clickable citations. When
+the documents don't cover a question, it says so instead of guessing. It runs fully offline with
+free local models. An OpenAI or Gemini key turns on an LLM writer.
+
+![Chat screenshot](docs/screenshot-chat.jpg)
+
+> Unofficial student project. Not affiliated with or endorsed by Bennett University. Every
+> document is a public page or PDF from bennett.edu.in, fetched with `robots.txt` respected.
+
+---
+
+## Results (real numbers from [`eval/results.json`](eval/results.json))
+
+The evaluation has 76 hand-written questions (66 answerable, 10 unanswerable, at least 16 per
+domain). Each question lists the document that answers it. 15 questions (20%, stratified) are
+**held out**: every setting (threshold, boost, classifier) was tuned on the other 61 (the *dev* split).
+
+**Configuration:** local `all-MiniLM-L6-v2` embeddings, the extractive answerer (no LLM), k = 4,
+threshold 0.48.
+
+**Held-out test (15 questions: 13 answerable, 2 unanswerable)**
+Intent accuracy: keyword **93.3%**, embedding **80.0%**
+
+| Configuration | hit@1 | hit@4 | MRR | Citation correct | Refusal acc. | False refusals |
+|---|---:|---:|---:|---:|---:|---:|
+| **No routing** (search all domains): *shipped default* | 76.9% | 100.0% | 0.872 | 76.9% | 0.0% | 15.4% |
+| Keyword intent → hard domain filter | 84.6% | 100.0% | 0.910 | 76.9% | 0.0% | 15.4% |
+| Embedding intent → hard domain filter | 76.9% | 84.6% | 0.795 | 61.5% | 0.0% | 23.1% |
+| Keyword intent → soft boost | 76.9% | 100.0% | 0.872 | 76.9% | 0.0% | 15.4% |
+
+**All 76 questions** (larger sample; includes the dev questions used for tuning)
+Intent accuracy: keyword **84.2%**, embedding **81.6%**
+
+| Configuration | hit@1 | hit@4 | MRR | Citation correct | Refusal acc. | False refusals | p50 / p95 latency |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| **No routing** (search all domains): *shipped default* | 84.8% | **97.0%** | **0.898** | **89.4%** | 30.0% | 4.5% | 180 / 292 ms |
+| Keyword intent → hard domain filter | 84.8% | 92.4% | 0.881 | 86.4% | 40.0% | 4.5% | 188 / 298 ms |
+| Embedding intent → hard domain filter | 80.3% | 84.8% | 0.821 | 77.3% | 40.0% | 9.1% | 206 / 313 ms |
+| Keyword intent → soft boost (+0.02) | 84.8% | 93.9% | 0.889 | 86.4% | 30.0% | 4.5% | 214 / 320 ms |
+| *True domain → hard filter (upper bound)* | *89.4%* | *97.0%* | *0.927* | *90.9%* | *40.0%* | *4.5%* | 187 / 310 ms |
+
+### What the ablation shows
+
+* **Routing by a predicted intent did not help on this corpus.** On all 76 questions, filtering to
+  the keyword classifier's domain *lowers* hit@4 from 97.0% to 92.4% (−4.6 pp) and citation
+  correctness from 89.4% to 86.4% (−3.0 pp). On the held-out split it raises hit@1 from 76.9% to
+  84.6%, but that is **one question** out of 13, so it is too small to call a win.
+* **Routing can work in principle.** Filtering by the *true* domain raises hit@1 from 84.8% to 89.4%
+  (+4.6 pp). The classifiers lose that gain because they are 82–84% accurate and the four domains
+  overlap. For example, *"What is the hostel fee?"* is a hostel question, but the answer is on the
+  fee-structure page, which is filed under policy.
+* **So the shipped default searches every domain.** The intent classifier still runs: it labels each
+  answer in the UI and can be switched on with `USE_INTENT_FILTER=true`.
+* **Refusal is the weak spot without an LLM.** A similarity threshold refuses only 30% of
+  unanswerable questions while keeping false refusals at 4.5%, because unanswerable questions score
+  about as high as answerable ones. An LLM's "not in the passages" judgement is the expected fix (see
+  Limitations); it has not been measured yet.
+
+Reproduce: `make ingest && make eval` (about 2 minutes on a laptop CPU). `python -m eval.report`
+prints these tables from the JSON.
+
+---
+
+## Architecture
+
+```mermaid
+flowchart LR
+    Q[Student question] --> G{Guard<br/>empty · abuse ·<br/>prompt injection · off-topic}
+    G -- rejected --> R1[Polite refusal]
+    G -- ok --> I[Intent classifier<br/>keyword or embedding<br/>academics · hostel · placements · policy · other]
+    I --> S[(ChromaDB<br/>1,475 chunks<br/>34 documents)]
+    S -->|top-k = 4<br/>optional domain filter / boost| T{Top similarity<br/>≥ threshold?}
+    T -- no --> R2["I couldn't find this in<br/>the official documents"]
+    T -- yes --> A[Answer writer<br/>LLM: OpenAI / Gemini<br/>or extractive fallback]
+    A --> C[Answer + inline citations 1, 2<br/>→ title · page · URL]
+```
+
+| Step | Where | What it does |
+|---|---|---|
+| Fetch | [`scripts/fetch_sources.py`](scripts/fetch_sources.py) | Downloads 34 public pages/PDFs and checks `robots.txt` before each one. Writes [`data/sources.yaml`](data/sources.yaml) |
+| OCR | [`scripts/ocr_pdfs.py`](scripts/ocr_pdfs.py) | 3 PDFs are scanned images. They are OCR'd locally (RapidOCR) into `*.ocr.json` sidecars, so page numbers are kept |
+| Load | [`app/loader.py`](app/loader.py) | PDF (per page), HTML (main content only), Markdown. Strips repeated letterheads and site menus |
+| Chunk | [`app/chunking.py`](app/chunking.py) | Recursive splitter, 700 chars / 120 overlap; each chunk is prefixed with its document title |
+| Guard | [`app/guard.py`](app/guard.py) | Rule-based checks for empty, abusive, prompt-injection and off-topic questions. Runs before any model call |
+| Intent | [`app/intent.py`](app/intent.py) | `keyword` (weighted rules) and `embedding` (kNN over hand-written seed questions) behind one interface |
+| Retrieve | [`app/retrieval.py`](app/retrieval.py) | Chroma cosine search. Routing is optional: a *hard* domain filter or a *soft* score boost |
+| Answer | [`app/llm.py`](app/llm.py) | OpenAI / Gemini via LangChain, instructed to answer only from the passages, with citations. Offline fallback: an extractive answerer |
+| Cite | [`app/citations.py`](app/citations.py) | Maps `[n]` to title, page and URL, and drops citation numbers that point at no passage |
+| API | [`app/main.py`](app/main.py) | FastAPI: `/api/ask`, `/api/health`, `/api/domains`, `/api/sources`, docs at `/docs`. Per-IP rate limit, body-size limit |
+| UI | [`frontend/`](frontend/) | React + Vite + TypeScript + Tailwind: chat, citation chips, intent tag, Sources page |
+
+`POST /api/ask` → `{"answer", "citations": [{"id","title","url","page","snippet","source_id"}], "intent", "latency_ms", "status"}`
+
+---
+
+## Run it locally
+
+Requirements: Python 3.11–3.13, Node 20+. The index is built from the committed documents, so no
+scraping is needed.
+
+```bash
+python -m venv .venv
+# Windows: .venv\Scripts\activate    macOS/Linux: source .venv/bin/activate
+pip install torch --index-url https://download.pytorch.org/whl/cpu   # small CPU-only build
+pip install -r requirements-dev.txt
+cd frontend && npm ci && cd ..
+
+make ingest   # build the Chroma index (downloads the 90 MB MiniLM model on first run)
+make dev      # API on http://localhost:8000 (docs at /docs), web app on http://localhost:5173
+make test     # pytest + vitest
+make eval     # writes eval/results.json
+```
+
+No `make` on Windows? The same tasks run from the repo root with npm: `npm install`, then
+`npm run ingest`, `npm run dev`, `npm run test`, `npm run eval`.
+
+**Without an API key** (default): local `all-MiniLM-L6-v2` embeddings plus the extractive answerer,
+which quotes the most relevant sentences with citations. Free and offline, and it produced every
+number above.
+
+**With an API key**: `cp .env.example .env` and set `OPENAI_API_KEY` (uses `gpt-4o-mini` and
+`text-embedding-3-small`) or `GOOGLE_API_KEY` (uses `gemini-2.0-flash` with local embeddings).
+Run `make ingest` again after switching embedding models. Each model gets its own Chroma
+collection. Everything is configurable in [`.env.example`](.env.example): `LLM_PROVIDER`,
+`LLM_MODEL`, `TOP_K`, `SCORE_THRESHOLD`, `CHUNK_SIZE`, `CLASSIFIER`, `USE_INTENT_FILTER`, …
+
+**Docker (backend):** `docker build -t one-door . && docker run -p 8000:8000 one-door`. The image
+builds the index at build time. (The Dockerfile has not been test-built yet.)
+**Deploy:** [`render.yaml`](render.yaml) for the API (Render/Railway via the Dockerfile) and
+[`frontend/vercel.json`](frontend/vercel.json) for the UI (set `VITE_API_URL` to the API's URL and
+`CORS_ORIGINS` to the UI's URL). Nothing is deployed yet.
+
+**Refresh the documents:** `make fetch`, then `python scripts/ocr_pdfs.py` (needs
+`pip install -r requirements-ocr.txt`), then `make ingest`.
+
+---
+
+## Design decisions and trade-offs
+
+* **Chunk size 700 / overlap 120.** University policies are written as numbered clauses of
+  roughly 2–6 sentences. 700 characters holds a whole clause and the 120 overlap keeps clauses that
+  straddle a boundary. Both are configurable; I did not sweep them because the eval set is small.
+* **Title prefix on every chunk.** Short pages lost to long PDFs: *"Who is the Ombudsman?"* missed
+  the Ombudsman page even with the right domain. Prepending the document title to each chunk before
+  embedding fixed that class of miss (dev hit@4 with no routing rose from 92.5% to 96.2%).
+* **k = 4.** That fits a cheap LLM's context comfortably. On this corpus hit@4 is already 97%, so a
+  larger k mostly adds distractors.
+* **Threshold 0.48, tuned on dev.** It is the highest value that keeps at least 98% of answerable
+  dev questions, and it refuses 37.5% of unanswerable dev questions. On the held-out split it
+  falsely refused 2 of 13. A raw similarity score is a weak signal for "is this answerable?"
+* **Why domain routing was built, and why it's off by default.** The hypothesis was that searching
+  only the predicted domain removes distractors (a hostel question shouldn't match exam rules).
+  Routing comes in two flavours: hard filter and soft boost. The ablation above shows the hypothesis
+  holds with a perfect classifier but not with mine. The trade-off is explained in the results, and
+  routing stays a single flag. It should help more as the corpus grows and the domains separate.
+* **Keyword vs embedding classifier.** They tied on dev (82% each). The keyword classifier was
+  chosen as the default because it runs in about 0 ms and its mistakes are easy to explain. The
+  embedding classifier uses kNN over 55 hand-written seed questions
+  ([`app/intent_seeds.py`](app/intent_seeds.py)), which beat a single centroid per domain.
+* **Guard before models.** Prompt-injection and abuse checks are regexes. They are cheap and
+  testable, they cost no API calls, and the LLM prompt separately tells the model to treat
+  passages as data, not instructions.
+* **Extractive fallback.** It lets the system run, and be evaluated, with no key and no cost. It
+  never makes anything up, but its answers are quotes, not summaries.
+
+## Limitations and next steps
+
+* **Small eval set.** The held-out split has 13 answerable questions, so one question moves a metric
+  by 7.7 pp. Read the all-questions table for trends and the held-out table for honesty.
+* **Refusals.** At 30% refusal accuracy, the no-LLM mode answers most unanswerable questions with
+  the nearest (cited) quote. Next: run the eval with an LLM writer, whose `NOT_FOUND` judgement
+  should raise refusal accuracy and remove false refusals caused by the threshold.
+* **Embedding model.** MiniLM gives 0.41–0.46 similarity for paraphrases like *"Is it compulsory to
+  accept the first job offer?"*, below the threshold, even though the right page is retrieved. Next:
+  compare `text-embedding-3-small` or a stronger local model (e.g. `bge-small`) and add hybrid
+  BM25 + vector search.
+* **Routing.** Possible improvements: an LLM classifier with a fixed label set, multi-label intents
+  (fees belong to both hostel and policy), or routing only when the classifier is confident.
+* **Coverage.** Thin public pages (the grievance portal, the ICC page) contain little text, and the
+  hostel rules exist only as two notices. Anything behind the student login (ERP, LMS) is out of
+  scope by design.
+* **OCR noise.** Some words in the scanned PDFs run together (`AttendanceRequirements`).
+* **Freshness.** Documents are dated by `fetched_at` in the manifest. Re-run `make fetch` each
+  semester.
+
+## Project layout
+
+```
+app/            FastAPI backend: loader, chunking, guard, intent, retrieval, llm, citations, pipeline
+data/           sources.yaml manifest + raw/ (fetched pages and PDFs, OCR sidecars)
+eval/           questions.jsonl (+ build_questions.py), run.py, report.py, results.json
+frontend/       React + Vite + TypeScript + Tailwind UI (Vitest tests)
+scripts/        fetch_sources.py, ocr_pdfs.py
+tests/          pytest: loader, chunker, guard, classifiers, retrieval filter, citations, pipeline, API
+```
+
+Built with FastAPI, LangChain, ChromaDB, sentence-transformers, React and Tailwind. Licensed MIT
+for the code. The university documents remain the property of Bennett University.

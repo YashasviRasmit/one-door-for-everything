@@ -140,3 +140,22 @@ def test_without_filter_searches_everything(settings, store, embeddings) -> None
     assert all(p.domain == "hostel" for p in filtered)
     unfiltered = a.retrieve("refund for hostel rooms", "hostel", use_filter=False)
     assert {p.domain for p in unfiltered} != {"hostel"}
+
+
+def test_split_sentences_joins_wrapped_lines_and_bullets() -> None:
+    from app.llm import split_sentences
+
+    text = "A student must have 75% attendance in a\ncourse. Below that\nthe grade is DB.\n\n> Hostels • Free laundry"
+    assert split_sentences(text) == [
+        "A student must have 75% attendance in a course.",
+        "Below that the grade is DB.",
+        "Hostels",
+        "Free laundry",
+    ]
+
+
+def test_extractive_answer_dedupes_repeated_sentences(embeddings) -> None:
+    same = "The hostels can accommodate up to 10,000 students in triple rooms."
+    passages = [Passage(same, f"s{i}", "T", "u", 0, "hostel", 0.9) for i in (1, 2)]
+    out = ExtractiveAnswerer(embeddings).answer("How many students can hostels hold?", passages)
+    assert out.count("10,000") == 1 and out.endswith("[1]")

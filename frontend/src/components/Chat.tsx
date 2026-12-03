@@ -10,7 +10,7 @@ type Message =
 export const EXAMPLES: Array<{ domain: string; question: string }> = [
   { domain: 'Academics', question: 'What is the minimum attendance needed to sit the end-term exam?' },
   { domain: 'Hostel', question: 'Are hostel rooms air-conditioned, and how many students share a room?' },
-  { domain: 'Placements', question: 'Can I apply to another company after I accept a placement offer?' },
+  { domain: 'Placements', question: 'What is the dress code for placement days?' },
   { domain: 'Policies', question: 'How much of my fee is refunded if I withdraw before classes start?' },
 ]
 
@@ -138,7 +138,7 @@ export function Chat() {
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={onKeyDown}
-            placeholder="Ask about exams, hostel, placements, fees…"
+            placeholder="Ask about exams, hostel, fees…"
             className="max-h-40 min-h-11 flex-1 resize-none rounded-xl border border-line bg-white px-3.5 py-2.5 text-[15px] placeholder:text-muted/70 focus:border-accent focus:outline-none"
           />
           <button
