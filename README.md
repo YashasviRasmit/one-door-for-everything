@@ -17,7 +17,7 @@ free local models. An OpenAI or Gemini key turns on an LLM writer.
 
 ---
 
-## Results (real numbers from [`eval/results-extractive.json`](eval/results-extractive.json))
+## Results (real numbers from [`eval/results-extractive.json`](eval/results-extractive.json) and [`eval/results-gemini.json`](eval/results-gemini.json))
 
 The evaluation has 76 hand-written questions (66 answerable, 10 unanswerable, at least 16 per
 domain). Each question lists the document that answers it. 15 questions (20%, stratified) are
@@ -61,11 +61,37 @@ Intent accuracy: keyword **84.2%**, embedding **81.6%**
   answer in the UI and can be switched on with `USE_INTENT_FILTER=true`.
 * **Refusal is the weak spot without an LLM.** A similarity threshold refuses only 30% of
   unanswerable questions while keeping false refusals at 4.5%, because unanswerable questions score
-  about as high as answerable ones. An LLM's "not in the passages" judgement is the expected fix (see
-  Limitations); it has not been measured yet.
+  about as high as answerable ones. The LLM run below fixes this.
 
-Reproduce: `make ingest && make eval` (about 2 minutes on a laptop CPU). `python -m eval.report`
-prints these tables from the JSON.
+### With an LLM writer: extractive vs Gemini
+
+Same retrieval (no routing, k = 4, threshold 0.48), so hit@k is unchanged. Only the answer writer
+differs. Gemini is `gemini-3.5-flash-lite` at temperature 0, on the free tier. It may reply
+`NOT_FOUND` when the passages don't answer the question.
+
+| Answer writer | Split | Citation correct | Refusal acc. | False refusals | p50 / p95 latency |
+|---|---|---:|---:|---:|---:|
+| Extractive (no LLM) | held-out (15) | 76.9% | 0.0% | 15.4% | (local) |
+| **Gemini** | held-out (15) | 76.9% | **100.0%** | 23.1% | 956 / 1547 ms |
+| Extractive (no LLM) | all (76) | **89.4%** | 30.0% | **4.5%** | 180 / 292 ms |
+| **Gemini** | all (76) | 80.3% | **100.0%** | 16.7% | 1003 / 5390 ms |
+
+* **Gemini refuses every unanswerable question** (10 of 10; 2 of 2 held out), compared with 30%
+  for the threshold alone. It no longer quotes the nearest but irrelevant passage.
+* **Gemini's citations are almost always right when it answers:** 53 of the 55 answered questions
+  cite the expected document.
+* **The cost is over-caution.** Gemini declines 11 of 66 answerable questions (16.7%), compared
+  with 3 for the extractive writer. That is also why "citation correct" (counted over all
+  answerable questions) is lower. Each held-out row is 13 questions, so one question there is
+  7.7 pp.
+* **Latency:** about 1 s median per answer, against 0.2 s locally.
+* **What I tuned:** the threshold (0.48) and the prompt wording were chosen on the dev split
+  only. With Gemini, the dev-split sweep showed 0.45 and 0.48 differ by one question either way.
+  One real bug turned up and was fixed: Gemini writes grouped citations like `[1, 2]`, which the
+  parser originally dropped.
+
+Reproduce: `make ingest && make eval` (about 2 minutes on a laptop CPU without a key).
+`python -m eval.report [extractive|gemini]` prints these tables from the JSON.
 
 ---
 
@@ -155,7 +181,10 @@ builds the index at build time. (The Dockerfile has not been test-built yet.)
   larger k mostly adds distractors.
 * **Threshold 0.48, tuned on dev.** It is the highest value that keeps at least 98% of answerable
   dev questions, and it refuses 37.5% of unanswerable dev questions. On the held-out split it
-  falsely refused 2 of 13. A raw similarity score is a weak signal for "is this answerable?"
+  falsely refused 2 of 13. A raw similarity score is a weak signal for "is this answerable?", so
+  with an LLM the threshold only filters obvious misses, and the model's `NOT_FOUND` does the rest.
+* **`gemini-3.5-flash-lite` as the Gemini default.** It answered in about 1–2 s.
+  `gemini-3.8-flash` took 10–26 s per call, too slow for chat. `gemini-2.0-flash` has been retired.
 * **Why domain routing was built, and why it's off by default.** The hypothesis was that searching
   only the predicted domain removes distractors (a hostel question shouldn't match exam rules).
   Routing comes in two flavours: hard filter and soft boost. The ablation above shows the hypothesis
@@ -175,9 +204,11 @@ builds the index at build time. (The Dockerfile has not been test-built yet.)
 
 * **Small eval set.** The held-out split has 13 answerable questions, so one question moves a metric
   by 7.7 pp. Read the all-questions table for trends and the held-out table for honesty.
-* **Refusals.** At 30% refusal accuracy, the no-LLM mode answers most unanswerable questions with
-  the nearest (cited) quote. Next: run the eval with an LLM writer, whose `NOT_FOUND` judgement
-  should raise refusal accuracy and remove false refusals caused by the threshold.
+* **Refusals vs over-caution.** Without an LLM, only 30% of unanswerable questions are refused.
+  With Gemini, refusals reach 100%, but 16.7% of answerable questions are declined too. Next: look
+  at those declines on the dev split (paraphrase vs missing detail). Possibly let the model answer
+  when the top passage scores high and only flag low-score ones, then measure on 10 more
+  unanswerable questions (10 is a small sample for a 100%).
 * **Embedding model.** MiniLM gives 0.41–0.46 similarity for paraphrases like *"Is it compulsory to
   accept the first job offer?"*, below the threshold, even though the right page is retrieved. Next:
   compare `text-embedding-3-small` or a stronger local model (e.g. `bge-small`) and add hybrid

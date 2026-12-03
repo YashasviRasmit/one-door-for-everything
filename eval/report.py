@@ -1,4 +1,4 @@
-"""Render the README results tables from eval/results.json (no numbers typed by hand).
+"""Render the README results tables from eval/results-<writer>.json (no numbers typed by hand).
 
     python -m eval.report [extractive|gemini|openai]
 """

@@ -1,4 +1,4 @@
-"""Evaluate the assistant on eval/questions.jsonl and write eval/results.json.
+"""Evaluate the assistant on eval/questions.jsonl and write eval/results-<writer>.json.
 
     python -m eval.run            # full evaluation (held-out test, dev, and all)
     python -m eval.run --tune     # sweep routing boost and refusal threshold on the DEV split only

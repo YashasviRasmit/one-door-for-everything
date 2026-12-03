@@ -36,5 +36,5 @@ format:
 	$(PY) -m ruff check --fix app eval tests scripts
 	$(PY) -m black app eval tests scripts
 
-eval:             ## run the evaluation and write eval/results.json
+eval:             ## run the evaluation and write eval/results-<writer>.json
 	$(PY) -m eval.run
