@@ -69,7 +69,9 @@ def main() -> int:
         if sidecar.exists() or not needs_ocr(pdf):
             continue
         print(f"OCR {pdf.name}")
-        sidecar.write_text(json.dumps({"pages": ocr_pdf(pdf)}, ensure_ascii=False), encoding="utf-8")
+        sidecar.write_text(
+            json.dumps({"pages": ocr_pdf(pdf)}, ensure_ascii=False), encoding="utf-8"
+        )
     return 0
 
 

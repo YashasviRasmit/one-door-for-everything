@@ -40,7 +40,9 @@ def get_store(settings: Settings, embeddings: Embeddings | None = None) -> Chrom
         embedding_function=embeddings or get_embeddings(settings),
         persist_directory=str(settings.chroma_dir),
         client_settings=chromadb.config.Settings(
-            anonymized_telemetry=False, is_persistent=True, persist_directory=str(settings.chroma_dir)
+            anonymized_telemetry=False,
+            is_persistent=True,
+            persist_directory=str(settings.chroma_dir),
         ),
         collection_metadata={"hnsw:space": "cosine"},
     )

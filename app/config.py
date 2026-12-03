@@ -43,9 +43,14 @@ class Settings(BaseSettings):
 
     # Retrieval
     top_k: int = 4
-    score_threshold: float = 0.30  # cosine similarity in [0,1]; below -> "not found"
-    classifier: Literal["keyword", "embedding"] = "embedding"
-    use_intent_filter: bool = True
+    # Tuned on the dev split only (python -m eval.run --tune); see README "Design decisions".
+    score_threshold: float = 0.48  # top cosine similarity below this -> "not found"
+    classifier: Literal["keyword", "embedding"] = "keyword"
+    # Routing on/off. Off by default: on the dev split every routing variant lowered retrieval
+    # quality slightly (eval/results.json). The intent is still predicted and shown in the UI.
+    use_intent_filter: bool = False
+    routing_mode: Literal["hard", "soft"] = "soft"
+    domain_boost: float = 0.02  # soft routing: similarity bonus for the predicted domain
 
     # API
     max_question_chars: int = 500

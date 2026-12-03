@@ -3,7 +3,7 @@
 Two implementations share one interface so they can be compared in the evaluation:
 
 * KeywordClassifier   - weighted keyword rules, no model, ~0 ms.
-* EmbeddingClassifier - nearest centroid over a small set of hand-written seed questions
+* EmbeddingClassifier - k-nearest seed questions from a small hand-written set
                         (app/intent_seeds.py), embedded with the same model as the index.
 
 Neither was fitted on the evaluation questions (see eval/README.md).
@@ -99,22 +99,36 @@ def _dot(a: list[float], b: list[float]) -> float:
 
 
 class EmbeddingClassifier:
-    """Nearest centroid over seed questions. Returns 'other' when nothing is close enough."""
+    """k-nearest seed questions per label (mean of the top-3 similarities).
+
+    Returns 'other' when nothing is close enough. kNN beat a single centroid per label on the
+    dev split: domains like "policy" mix unrelated topics (fees, ragging, privacy), so their
+    centroid sits far from every individual topic.
+    """
 
     name = "embedding"
 
-    def __init__(self, embeddings: Embeddings, min_similarity: float = 0.25) -> None:
+    def __init__(self, embeddings: Embeddings, min_similarity: float = 0.25, top: int = 3) -> None:
         self.embeddings = embeddings
         self.min_similarity = min_similarity
-        self.centroids: dict[str, list[float]] = {}
-        for label, examples in SEEDS.items():
-            vecs = [_norm(v) for v in embeddings.embed_documents(examples)]
-            mean = [sum(col) / len(vecs) for col in zip(*vecs, strict=True)]
-            self.centroids[label] = _norm(mean)
+        self.top = top
+        self.examples: dict[str, list[list[float]]] = {
+            label: [_norm(v) for v in embeddings.embed_documents(seeds)]
+            for label, seeds in SEEDS.items()
+        }
+        # kept for inspection / tests
+        self.centroids: dict[str, list[float]] = {
+            label: _norm([sum(col) / len(vecs) for col in zip(*vecs, strict=True)])
+            for label, vecs in self.examples.items()
+        }
 
     def scores(self, question: str) -> dict[str, float]:
         q = _norm(self.embeddings.embed_query(question))
-        return {label: _dot(q, c) for label, c in self.centroids.items()}
+        out = {}
+        for label, vecs in self.examples.items():
+            sims = sorted((_dot(q, v) for v in vecs), reverse=True)[: self.top]
+            out[label] = sum(sims) / len(sims)
+        return out
 
     def classify(self, question: str) -> str:
         scores = self.scores(question)

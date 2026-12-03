@@ -78,7 +78,9 @@ def test_load_html_document_metadata(tmp_path: Path) -> None:
 
 def test_load_pdf_keeps_page_numbers(tmp_path: Path) -> None:
     (tmp_path / "doc.pdf").write_bytes(
-        _minimal_pdf(["Attendance must be at least seventy five percent", "Grades are on a ten point scale"])
+        _minimal_pdf(
+            ["Attendance must be at least seventy five percent", "Grades are on a ten point scale"]
+        )
     )
     docs = load_document(_src("doc.pdf", "academics"), tmp_path)
     assert [d.metadata["page"] for d in docs] == [1, 2]
@@ -131,17 +133,28 @@ def test_chunker_respects_size_overlap_and_metadata() -> None:
     sentence = "Students must carry their identity card to every examination. "
     doc = Document(
         page_content=sentence * 60,
-        metadata={"source_id": "exam", "title": "Exam", "domain": "academics", "url": "u", "page": 3},
+        metadata={
+            "source_id": "exam",
+            "title": "Exam",
+            "domain": "academics",
+            "url": "u",
+            "page": 3,
+        },
     )
     chunks = split_documents([doc], chunk_size=300, chunk_overlap=60)
     assert len(chunks) > 5
-    assert all(len(c.page_content) <= 300 for c in chunks)
+    header = "Exam (page 3)\n---\n"
+    assert all(c.page_content.startswith(header) for c in chunks)
+    assert all(len(c.page_content) - len(header) <= 300 for c in chunks)
     assert all(c.metadata["page"] == 3 and c.metadata["domain"] == "academics" for c in chunks)
     ids = [c.metadata["chunk_id"] for c in chunks]
     assert len(set(ids)) == len(ids)
     assert ids[0] == "exam:p3:c0"
     # consecutive chunks overlap
     assert chunks[0].page_content[-30:].strip()[:20] in chunks[1].page_content
+    from app.chunking import strip_header
+
+    assert strip_header(chunks[0].page_content).startswith("Students must carry")
 
 
 def test_chunker_rejects_bad_overlap() -> None:
@@ -154,7 +167,10 @@ def test_strip_repeated_lines_removes_letterheads() -> None:
 
     head = "THE TIMES GROUP\nAddress: Plot No. 8-11, Greater Noida"
     docs = [
-        Document(page_content=f"{head}\nUnique body text number {i} about placements.", metadata={"page": i})
+        Document(
+            page_content=f"{head}\nUnique body text number {i} about placements.",
+            metadata={"page": i},
+        )
         for i in range(1, 6)
     ]
     out = strip_repeated_lines(docs, min_share=0.5)

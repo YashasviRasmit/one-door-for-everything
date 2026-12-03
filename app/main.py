@@ -4,7 +4,6 @@ No `from __future__ import annotations` here: slowapi wraps the route, and FastA
 resolve the real annotation objects to see that `body` is a JSON body.
 """
 
-
 import json
 import logging
 from contextlib import asynccontextmanager
@@ -30,7 +29,9 @@ log = logging.getLogger("onedoor")
 
 # ---------- schemas ---------------------------------------------------------------
 class AskRequest(BaseModel):
-    question: str = Field(..., min_length=1, max_length=2000, examples=["What is the fee refund policy?"])
+    question: str = Field(
+        ..., min_length=1, max_length=2000, examples=["What is the fee refund policy?"]
+    )
 
 
 class CitationOut(BaseModel):
@@ -164,6 +165,6 @@ def _rate_limit() -> str:
 
 @app.post("/api/ask", response_model=AskResponse)
 @limiter.limit(_rate_limit)
-def ask(request: Request, body: AskRequest) -> AskResponse:  # noqa: ARG001 - request used by limiter
+def ask(request: Request, body: AskRequest) -> AskResponse:  # noqa: ARG001 (slowapi needs it)
     result = get_assistant().ask(body.question)
     return AskResponse(**result.to_dict())

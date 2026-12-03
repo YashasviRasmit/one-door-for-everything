@@ -54,8 +54,13 @@ class Assistant:
         self.answerer = answerer or make_answerer(settings, embeddings)
 
     def retrieve(self, question: str, intent: str, use_filter: bool) -> list[Passage]:
-        domain = intent if use_filter else None
-        return self.retriever.search(question, k=self.settings.top_k, domain=domain)
+        return self.retriever.search(
+            question,
+            k=self.settings.top_k,
+            domain=intent if use_filter else None,
+            mode=self.settings.routing_mode,
+            boost=self.settings.domain_boost,
+        )
 
     def ask(self, question: str, use_filter: bool | None = None) -> AskResult:
         start = time.perf_counter()
