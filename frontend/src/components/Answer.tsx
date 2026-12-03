@@ -1,11 +1,16 @@
+import { useState } from 'react'
 import { type AskResponse, type Citation, DOMAIN_LABEL, splitCitations } from '../api'
+import { DOMAIN_STYLE } from '../theme'
+import { CheckIcon, CopyIcon, ExternalIcon, InfoIcon, ShieldIcon } from './Icons'
 
 export function IntentTag({ intent }: { intent: AskResponse['intent'] }) {
+  const style = DOMAIN_STYLE[intent]
   return (
     <span
-      className="inline-flex items-center rounded-full border border-line bg-white px-2 py-0.5 text-xs font-medium text-muted"
-      title="Detected topic — the search was limited to documents in this area"
+      className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-2.5 py-0.5 text-xs font-medium text-ink"
+      title="Detected topic of your question"
     >
+      <span aria-hidden className={`h-1.5 w-1.5 rounded-full ${style.dot}`} />
       <span className="sr-only">Detected topic: </span>
       {DOMAIN_LABEL[intent]}
     </span>
@@ -16,23 +21,47 @@ function pageLabel(c: Citation) {
   return c.page ? `p. ${c.page}` : 'web page'
 }
 
-export function CitationChip({ citation }: { citation: Citation }) {
-  const href = citation.page ? `${citation.url}#page=${citation.page}` : citation.url
+function citationHref(c: Citation) {
+  return c.page ? `${c.url}#page=${c.page}` : c.url
+}
+
+/** One card per distinct page: citations of two chunks from the same page share a card. */
+function groupByPage(citations: Citation[]): Array<{ citation: Citation; ids: number[] }> {
+  const groups = new Map<string, { citation: Citation; ids: number[] }>()
+  for (const c of citations) {
+    const key = citationHref(c)
+    const g = groups.get(key)
+    if (g) g.ids.push(c.id)
+    else groups.set(key, { citation: c, ids: [c.id] })
+  }
+  return [...groups.values()]
+}
+
+export function CitationChip({ citation, ids = [citation.id] }: { citation: Citation; ids?: number[] }) {
   return (
     <a
-      href={href}
+      href={citationHref(citation)}
       target="_blank"
       rel="noopener noreferrer"
       title={citation.snippet}
-      className="group inline-flex max-w-full items-center gap-2 rounded-lg border border-line bg-white px-2.5 py-1.5 text-left text-xs text-ink transition hover:border-accent hover:bg-accent-soft"
+      className="group flex h-full min-w-0 items-start gap-2.5 rounded-xl border border-line bg-paper/60 px-3 py-2.5 text-left text-xs text-ink transition hover:border-accent/50 hover:bg-accent-soft/60"
     >
-      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded bg-accent text-[11px] font-semibold text-white">
-        {citation.id}
+      <span className="mt-px flex shrink-0 gap-0.5" aria-label={`Source ${ids.join(', ')}`}>
+        {ids.map((id) => (
+          <span
+            key={id}
+            aria-hidden
+            className="flex h-5 min-w-5 items-center justify-center rounded-md bg-accent px-1 text-[11px] font-semibold text-white"
+          >
+            {id}
+          </span>
+        ))}
       </span>
-      <span className="truncate">
-        {citation.title}
-        <span className="text-muted"> · {pageLabel(citation)}</span>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate font-medium">{citation.title}</span>
+        <span className="mt-0.5 block text-muted">{pageLabel(citation)}</span>
       </span>
+      <ExternalIcon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted opacity-0 transition group-hover:opacity-100" />
       <span className="sr-only">(opens in a new tab)</span>
     </a>
   )
@@ -41,7 +70,7 @@ export function CitationChip({ citation }: { citation: Citation }) {
 export function AnswerBody({ response }: { response: AskResponse }) {
   const byId = new Map(response.citations.map((c) => [c.id, c]))
   return (
-    <p className="whitespace-pre-line leading-relaxed">
+    <p className="whitespace-pre-line text-[15px] leading-7">
       {splitCitations(response.answer).map((part, i) => {
         if (typeof part === 'string') return <span key={i}>{part}</span>
         const c = byId.get(part)
@@ -49,13 +78,14 @@ export function AnswerBody({ response }: { response: AskResponse }) {
         return (
           <a
             key={i}
-            href={c.page ? `${c.url}#page=${c.page}` : c.url}
+            href={citationHref(c)}
             target="_blank"
             rel="noopener noreferrer"
-            className="mx-0.5 align-super text-[11px] font-semibold text-accent underline-offset-2 hover:underline"
+            title={c.snippet}
+            className="relative -top-1.5 mx-0.5 inline-flex h-4 min-w-4 items-center justify-center rounded bg-accent-soft px-1 text-[10px] font-semibold text-accent no-underline transition hover:bg-accent hover:text-white"
             aria-label={`Source ${part}: ${c.title}`}
           >
-            [{part}]
+            {part}
           </a>
         )
       })}
@@ -63,24 +93,67 @@ export function AnswerBody({ response }: { response: AskResponse }) {
   )
 }
 
-export function AssistantMessage({ response }: { response: AskResponse }) {
-  const muted = response.status !== 'answered'
+function CopyButton({ text }: { text: string }) {
+  const [copied, setCopied] = useState(false)
+  if (!navigator.clipboard) return null
   return (
-    <div className="space-y-3">
+    <button
+      type="button"
+      onClick={() => {
+        void navigator.clipboard.writeText(text).then(() => {
+          setCopied(true)
+          setTimeout(() => setCopied(false), 1500)
+        })
+      }}
+      className="ml-auto inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-xs text-muted transition hover:bg-stone-100 hover:text-ink"
+    >
+      {copied ? <CheckIcon className="h-3.5 w-3.5" /> : <CopyIcon className="h-3.5 w-3.5" />}
+      {copied ? 'Copied' : 'Copy'}
+    </button>
+  )
+}
+
+export function AssistantMessage({ response }: { response: AskResponse }) {
+  const plain = response.answer.replace(/\s*\[\d{1,2}\]/g, '')
+
+  if (response.status !== 'answered') {
+    const refused = response.status === 'refused'
+    const Icon = refused ? ShieldIcon : InfoIcon
+    return (
+      <div className="flex gap-3">
+        <Icon className={`mt-0.5 h-5 w-5 shrink-0 ${refused ? 'text-muted' : 'text-amber-600'}`} />
+        <div className="space-y-1">
+          <p className="text-sm font-semibold">
+            {refused ? "I can't help with that one" : 'Not in the official documents'}
+          </p>
+          <p className="text-sm leading-6 text-muted">{response.answer}</p>
+          {!refused && (
+            <p className="pt-1 text-xs text-muted">
+              Topic: {DOMAIN_LABEL[response.intent]} · {(response.latency_ms / 1000).toFixed(1)}s
+            </p>
+          )}
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
-        {response.status !== 'refused' && <IntentTag intent={response.intent} />}
+        <IntentTag intent={response.intent} />
         <span className="text-xs text-muted">{(response.latency_ms / 1000).toFixed(1)}s</span>
+        <CopyButton text={plain} />
       </div>
-      <div className={muted ? 'text-muted' : ''}>
-        <AnswerBody response={response} />
-      </div>
+      <AnswerBody response={response} />
       {response.citations.length > 0 && (
-        <div>
-          <h3 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-muted">Sources</h3>
-          <ul className="flex flex-col gap-1.5 sm:flex-row sm:flex-wrap">
-            {response.citations.map((c) => (
-              <li key={c.id} className="min-w-0">
-                <CitationChip citation={c} />
+        <div className="border-t border-line pt-3">
+          <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted">
+            Sources
+          </h3>
+          <ul className="grid gap-2 sm:grid-cols-2">
+            {groupByPage(response.citations).map((g) => (
+              <li key={g.ids[0]} className="min-w-0">
+                <CitationChip citation={g.citation} ids={g.ids} />
               </li>
             ))}
           </ul>

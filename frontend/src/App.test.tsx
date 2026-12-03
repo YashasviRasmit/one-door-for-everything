@@ -58,6 +58,20 @@ describe('Chat', () => {
     expect(screen.getByRole('link', { name: 'Source 2: First Ordinance' })).toBeInTheDocument()
   })
 
+  it('merges citations of the same page into one source card', async () => {
+    const page = { title: 'Residential Facilities', url: 'https://example.edu/hostel/', page: null, snippet: 's', source_id: 'h' }
+    mockFetch({
+      ...answer,
+      answer: 'Rooms are air conditioned [1][2].',
+      citations: [{ id: 1, ...page }, { id: 2, ...page }],
+    })
+    render(<App />)
+    await userEvent.type(screen.getByLabelText('Your question'), 'AC rooms?{Enter}')
+    await screen.findByRole('article')
+    expect(screen.getAllByText('Residential Facilities')).toHaveLength(1)
+    expect(screen.getByLabelText('Source 1, 2')).toBeInTheDocument()
+  })
+
   it('shows API errors in an alert', async () => {
     mockFetch({ detail: 'Too many requests' }, false, 429)
     render(<App />)
