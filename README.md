@@ -41,11 +41,11 @@ Intent accuracy: keyword **84.2%**, embedding **81.6%**
 
 | Configuration | hit@1 | hit@4 | MRR | Citation correct | Refusal acc. | False refusals | p50 / p95 latency |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| **No routing** (search all domains): *shipped default* | 84.8% | **97.0%** | **0.898** | **89.4%** | 30.0% | 4.5% | 180 / 292 ms |
-| Keyword intent → hard domain filter | 84.8% | 92.4% | 0.881 | 86.4% | 40.0% | 4.5% | 188 / 298 ms |
-| Embedding intent → hard domain filter | 80.3% | 84.8% | 0.821 | 77.3% | 40.0% | 9.1% | 206 / 313 ms |
-| Keyword intent → soft boost (+0.02) | 84.8% | 93.9% | 0.889 | 86.4% | 30.0% | 4.5% | 214 / 320 ms |
-| *True domain → hard filter (upper bound)* | *89.4%* | *97.0%* | *0.927* | *90.9%* | *40.0%* | *4.5%* | 187 / 310 ms |
+| **No routing** (search all domains): *shipped default* | 84.8% | **97.0%** | **0.898** | **89.4%** | 30.0% | 4.5% | 214 / 546 ms |
+| Keyword intent → hard domain filter | 84.8% | 92.4% | 0.881 | 86.4% | 40.0% | 4.5% | 206 / 532 ms |
+| Embedding intent → hard domain filter | 80.3% | 84.8% | 0.821 | 77.3% | 40.0% | 9.1% | 234 / 562 ms |
+| Keyword intent → soft boost (+0.02) | 84.8% | 93.9% | 0.889 | 86.4% | 30.0% | 4.5% | 240 / 585 ms |
+| *True domain → hard filter (upper bound)* | *89.4%* | *97.0%* | *0.927* | *90.9%* | *40.0%* | *4.5%* | 205 / 550 ms |
 
 ### What the ablation shows
 
@@ -67,28 +67,34 @@ Intent accuracy: keyword **84.2%**, embedding **81.6%**
 
 Same retrieval (no routing, k = 4, threshold 0.48), so hit@k is unchanged. Only the answer writer
 differs. Gemini is `gemini-3.5-flash-lite` at temperature 0, on the free tier. It may reply
-`NOT_FOUND` when the passages don't answer the question.
+`NOT_FOUND` when the passages don't answer the question. Each passage it sees is extended with the
+next chunk of the same document (`NEIGHBOR_CHUNKS=1`).
 
 | Answer writer | Split | Citation correct | Refusal acc. | False refusals | p50 / p95 latency |
 |---|---|---:|---:|---:|---:|
-| Extractive (no LLM) | held-out (15) | 76.9% | 0.0% | 15.4% | (local) |
-| **Gemini** | held-out (15) | 76.9% | **100.0%** | 23.1% | 956 / 1547 ms |
-| Extractive (no LLM) | all (76) | **89.4%** | 30.0% | **4.5%** | 180 / 292 ms |
-| **Gemini** | all (76) | 80.3% | **100.0%** | 16.7% | 1003 / 5390 ms |
+| Extractive (no LLM) | held-out (15) | 76.9% | 0.0% | 15.4% | 170 / 549 ms |
+| **Gemini** | held-out (15) | **84.6%** | **100.0%** | 15.4% | 1221 / 3269 ms |
+| Extractive (no LLM) | all (76) | **89.4%** | 30.0% | **4.5%** | 214 / 546 ms |
+| **Gemini** | all (76) | 84.8% | **100.0%** | 10.6% | 1632 / 7451 ms |
 
 * **Gemini refuses every unanswerable question** (10 of 10; 2 of 2 held out), compared with 30%
   for the threshold alone. It no longer quotes the nearest but irrelevant passage.
-* **Gemini's citations are almost always right when it answers:** 53 of the 55 answered questions
-  cite the expected document.
-* **The cost is over-caution.** Gemini declines 11 of 66 answerable questions (16.7%), compared
-  with 3 for the extractive writer. That is also why "citation correct" (counted over all
-  answerable questions) is lower. Each held-out row is 13 questions, so one question there is
-  7.7 pp.
-* **Latency:** about 1 s median per answer, against 0.2 s locally.
-* **What I tuned:** the threshold (0.48) and the prompt wording were chosen on the dev split
-  only. With Gemini, the dev-split sweep showed 0.45 and 0.48 differ by one question either way.
-  One real bug turned up and was fixed: Gemini writes grouped citations like `[1, 2]`, which the
-  parser originally dropped.
+* **Its citations are right when it answers:** 56 of the 59 answered questions cite the expected
+  document (11 of 11 held out).
+* **The cost is some over-caution.** Gemini declines 7 of 66 answerable questions (10.6%),
+  compared with 3 for the extractive writer.
+* **Why it declined, and the fix.** On the dev split, I read each decline. Most were not Gemini
+  being strict: the chunk it got really did not contain the answer. It was cut mid-sentence just
+  before the amount, it was a bare section heading, or it came from the right document but the
+  wrong part of it. Two were genuinely over-strict ("disabled" students vs "visually impaired").
+  Appending each passage's next chunk fixed 3 of the 8 dev declines and cost no refusals. Over
+  all 76 questions, false refusals fell from 16.7% to 10.6%, and from 23.1% to 15.4% held out.
+  The rest are retrieval misses (the placement policy is never retrieved for a CGPA question),
+  which a better retriever has to fix, not the writer.
+* **Latency:** about 1.2–1.6 s median per answer on the free tier, against 0.2 s locally.
+* **What I tuned:** the threshold (0.48), the prompt wording and `NEIGHBOR_CHUNKS` were chosen on
+  the dev split only. One real bug turned up and was fixed: Gemini writes grouped citations like
+  `[1, 2]`, which the parser originally dropped.
 
 Reproduce: `make ingest && make eval` (about 2 minutes on a laptop CPU without a key).
 `python -m eval.report [extractive|gemini]` prints these tables from the JSON.
@@ -205,10 +211,10 @@ builds the index at build time. (The Dockerfile has not been test-built yet.)
 * **Small eval set.** The held-out split has 13 answerable questions, so one question moves a metric
   by 7.7 pp. Read the all-questions table for trends and the held-out table for honesty.
 * **Refusals vs over-caution.** Without an LLM, only 30% of unanswerable questions are refused.
-  With Gemini, refusals reach 100%, but 16.7% of answerable questions are declined too. Next: look
-  at those declines on the dev split (paraphrase vs missing detail). Possibly let the model answer
-  when the top passage scores high and only flag low-score ones, then measure on 10 more
-  unanswerable questions (10 is a small sample for a 100%).
+  With Gemini, refusals reach 100% and 10.6% of answerable questions are declined. Most remaining
+  declines are retrieval misses, not writer strictness. Also, 10 unanswerable questions is a
+  small sample for a 100%. Next: add 10–20 more unanswerable questions and a hybrid retriever
+  (below).
 * **Embedding model.** MiniLM gives 0.41–0.46 similarity for paraphrases like *"Is it compulsory to
   accept the first job offer?"*, below the threshold, even though the right page is retrieved. Next:
   compare `text-embedding-3-small` or a stronger local model (e.g. `bge-small`) and add hybrid

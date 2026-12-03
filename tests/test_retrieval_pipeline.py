@@ -167,3 +167,42 @@ def test_extractive_answer_dedupes_repeated_sentences(embeddings) -> None:
     passages = [Passage(same, f"s{i}", "T", "u", 0, "hostel", 0.9) for i in (1, 2)]
     out = ExtractiveAnswerer(embeddings).answer("How many students can hostels hold?", passages)
     assert out.count("10,000") == 1 and out.endswith("[1]")
+
+
+# ---- neighbour expansion -------------------------------------------------------------------
+def test_merge_overlap_drops_shared_text() -> None:
+    from app.retrieval import merge_overlap
+
+    assert merge_overlap("refund after deduction of a", "deduction of a processing fee.") == (
+        "refund after deduction of a processing fee."
+    )
+    assert merge_overlap("First clause.", "Second clause.") == "First clause.\nSecond clause."
+
+
+def test_expand_appends_next_chunk(settings, embeddings) -> None:
+    from langchain_core.documents import Document
+
+    from app.store import get_store
+
+    settings.collection = "expand_test"
+    store = get_store(settings, embeddings)
+    meta = {"source_id": "pol", "title": "Policy", "domain": "policy", "url": "u"}
+    texts = {
+        "pol:p1:c0": "Requests after 30 September are refunded after deduction of a",
+        "pol:p1:c1": "deduction of a processing fee of Rs. 1000.",
+        "pol:p2:c0": "Page two starts here.",
+    }
+    store.add_documents(
+        [Document(page_content=t, metadata={**meta, "chunk_id": cid}) for cid, t in texts.items()],
+        ids=list(texts),
+    )
+    r = Retriever(store)
+    p0 = Passage(texts["pol:p1:c0"], "pol", "Policy", "u", 1, "policy", 0.7, "pol:p1:c0")
+    p1 = Passage(texts["pol:p1:c1"], "pol", "Policy", "u", 1, "policy", 0.6, "pol:p1:c1")
+    (one,) = r.expand([p0], 1)
+    assert one.text.endswith("deduction of a processing fee of Rs. 1000.")
+    assert one.text.count("deduction of a") == 1 and one.score == 0.7
+    (two,) = r.expand([p0], 2)  # continues onto the next page
+    assert two.text.endswith("Page two starts here.")
+    first, _ = r.expand([p0, p1], 1)  # next chunk already retrieved: not repeated
+    assert first.text == p0.text

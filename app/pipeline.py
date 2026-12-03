@@ -80,6 +80,8 @@ class Assistant:
         if not passages or passages[0].score < self.settings.score_threshold:
             return done(NOT_FOUND_MESSAGE, "not_found", intent, passages=passages)
 
+        if self.settings.neighbor_chunks > 0:
+            passages = self.retriever.expand(passages, self.settings.neighbor_chunks)
         raw = self.answerer.answer(question, passages)
         if not raw or NOT_FOUND in raw:
             return done(NOT_FOUND_MESSAGE, "not_found", intent, passages=passages)

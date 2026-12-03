@@ -10,7 +10,8 @@ Two routing modes:
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+import re
+from dataclasses import dataclass, replace
 
 from langchain_chroma import Chroma
 
@@ -53,6 +54,17 @@ def rerank(passages: list[Passage], domain: str | None, boost: float, k: int) ->
     return sorted(unique, key=ranked, reverse=True)[:k]
 
 
+_CHUNK_ID = re.compile(r"(.+):p(\d+):c(\d+)")
+
+
+def merge_overlap(a: str, b: str, max_overlap: int = 400) -> str:
+    """Join two consecutive chunks, dropping the text they share (the splitter's overlap)."""
+    for size in range(min(len(a), len(b), max_overlap), 9, -1):
+        if a.endswith(b[:size]):
+            return a + b[size:]
+    return a + "\n" + b
+
+
 class Retriever:
     def __init__(self, store: Chroma) -> None:
         self.store = store
@@ -75,6 +87,35 @@ class Retriever:
                 )
             )
         return out
+
+    def expand(self, passages: list[Passage], n: int = 1) -> list[Passage]:
+        """Append the next `n` chunks of the same document to each passage (text only; ranking,
+        scores and citation targets are unchanged). Chunks already retrieved are not repeated."""
+        have = {p.chunk_id for p in passages}
+        out: list[Passage] = []
+        for p in passages:
+            text, cid = p.text, p.chunk_id
+            for _ in range(n):
+                nxt = self._next_chunk(cid)
+                if nxt is None or nxt[0] in have:
+                    break
+                cid = nxt[0]
+                text = merge_overlap(text, nxt[1])
+            out.append(replace(p, text=text))
+        return out
+
+    def _next_chunk(self, chunk_id: str) -> tuple[str, str] | None:
+        m = _CHUNK_ID.fullmatch(chunk_id)
+        if not m:
+            return None
+        src, page, n = m.group(1), int(m.group(2)), int(m.group(3))
+        candidates = [f"{src}:p{page}:c{n + 1}"] + ([f"{src}:p{page + 1}:c0"] if page else [])
+        got = self.store.get(ids=candidates, include=["documents"])
+        found = dict(zip(got["ids"], got["documents"], strict=True))
+        for cid in candidates:
+            if cid in found:
+                return cid, strip_header(found[cid])
+        return None
 
     def search(
         self,

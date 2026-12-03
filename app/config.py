@@ -54,6 +54,9 @@ class Settings(BaseSettings):
     use_intent_filter: bool = False
     routing_mode: Literal["hard", "soft"] = "soft"
     domain_boost: float = 0.02  # soft routing: similarity bonus for the predicted domain
+    # Append the next N chunks of the same document to each retrieved passage before answering,
+    # so a clause cut at a chunk boundary (or a bare heading chunk) reaches the writer whole.
+    neighbor_chunks: int = 1  # dev split, Gemini: 45 -> 48 of 53 answerable answered
 
     # API
     max_question_chars: int = 500
