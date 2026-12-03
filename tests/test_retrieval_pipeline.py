@@ -74,6 +74,14 @@ def test_invalid_markers_are_removed() -> None:
     assert [c.id for c in build_citations(cleaned, passages)] == [1]
 
 
+def test_grouped_markers_are_split() -> None:
+    passages = [_p(1), _p(2), _p(3)]
+    cleaned = strip_invalid_markers("Rooms have AC [2, 3]. Laundry [1;9].", len(passages))
+    assert cleaned == "Rooms have AC [2][3]. Laundry [1]."
+    assert [c.id for c in build_citations(cleaned, passages)] == [2, 3, 1]
+    assert strip_invalid_markers("Year [2024] stays [1].", 3) == "Year [2024] stays [1]."
+
+
 def test_snippet_truncates_on_word_boundary() -> None:
     s = snippet("word " * 100, limit=50)
     assert len(s) <= 50 and s.endswith("…")

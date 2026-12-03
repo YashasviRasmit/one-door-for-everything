@@ -8,6 +8,7 @@ from dataclasses import asdict, dataclass
 from app.retrieval import Passage
 
 _MARK = re.compile(r"\[(\d{1,2})\]")
+_GROUP = re.compile(r"\[(\d{1,2}(?:\s*[,;]\s*\d{1,2})+)\]")
 
 
 @dataclass(frozen=True)
@@ -37,8 +38,17 @@ def cited_numbers(answer: str) -> list[int]:
     return seen
 
 
+def split_grouped_markers(answer: str) -> str:
+    """Rewrite grouped citations like [1, 2] (some LLMs write them) as [1][2]."""
+    return _GROUP.sub(lambda m: "".join(f"[{n}]" for n in re.findall(r"\d+", m.group(1))), answer)
+
+
 def strip_invalid_markers(answer: str, n_passages: int) -> str:
-    """Remove [n] markers that do not point at a real passage (hallucinated citations)."""
+    """Remove [n] markers that do not point at a real passage (hallucinated citations).
+
+    Grouped markers such as [1, 2] are first split into [1][2].
+    """
+    answer = split_grouped_markers(answer)
     return _MARK.sub(lambda m: m.group(0) if 1 <= int(m.group(1)) <= n_passages else "", answer)
 
 
