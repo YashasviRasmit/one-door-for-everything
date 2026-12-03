@@ -1,0 +1,102 @@
+"""Runtime configuration, read from environment variables / `.env`."""
+
+from __future__ import annotations
+
+import os
+from functools import lru_cache
+from pathlib import Path
+from typing import Literal
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+ROOT = Path(__file__).resolve().parents[1]
+
+DOMAINS: tuple[str, ...] = ("academics", "hostel", "placements", "policy")
+INTENTS: tuple[str, ...] = (*DOMAINS, "other")
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=ROOT / ".env", extra="ignore")
+
+    # Paths
+    data_dir: Path = ROOT / "data"
+    manifest_path: Path = ROOT / "data" / "sources.yaml"
+    chroma_dir: Path = ROOT / ".chroma"
+    collection: str = "bennett_docs"
+
+    # Embeddings: "auto" -> OpenAI if OPENAI_API_KEY is set, else local sentence-transformers
+    embedding_provider: Literal["auto", "openai", "local"] = "auto"
+    openai_embedding_model: str = "text-embedding-3-small"
+    local_embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
+
+    # LLM: "auto" -> openai if key, else gemini if key, else the extractive (no-LLM) fallback
+    llm_provider: Literal["auto", "openai", "gemini", "extractive"] = "auto"
+    llm_model: str = ""  # empty -> provider default
+    llm_temperature: float = 0.0
+
+    openai_api_key: str = ""
+    google_api_key: str = ""
+
+    # Chunking
+    chunk_size: int = 700
+    chunk_overlap: int = 120
+
+    # Retrieval
+    top_k: int = 4
+    score_threshold: float = 0.30  # cosine similarity in [0,1]; below -> "not found"
+    classifier: Literal["keyword", "embedding"] = "embedding"
+    use_intent_filter: bool = True
+
+    # API
+    max_question_chars: int = 500
+    rate_limit: str = "20/minute"
+    cors_origins: str = "http://localhost:5173"
+
+    @property
+    def resolved_embedding_provider(self) -> str:
+        if self.embedding_provider != "auto":
+            return self.embedding_provider
+        return "openai" if self.openai_key else "local"
+
+    @property
+    def resolved_llm_provider(self) -> str:
+        if self.llm_provider != "auto":
+            return self.llm_provider
+        if self.openai_key:
+            return "openai"
+        if self.google_key:
+            return "gemini"
+        return "extractive"
+
+    @property
+    def embedding_model_name(self) -> str:
+        if self.resolved_embedding_provider == "openai":
+            return self.openai_embedding_model
+        return self.local_embedding_model
+
+    @property
+    def llm_model_name(self) -> str:
+        if self.llm_model:
+            return self.llm_model
+        return {
+            "openai": "gpt-4o-mini",
+            "gemini": "gemini-2.0-flash",
+            "extractive": "extractive (no LLM)",
+        }[self.resolved_llm_provider]
+
+    @property
+    def openai_key(self) -> str:
+        return self.openai_api_key or os.environ.get("OPENAI_API_KEY", "")
+
+    @property
+    def google_key(self) -> str:
+        return (
+            self.google_api_key
+            or os.environ.get("GOOGLE_API_KEY", "")
+            or os.environ.get("GEMINI_API_KEY", "")
+        )
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()

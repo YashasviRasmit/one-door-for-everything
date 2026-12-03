@@ -1,0 +1,9 @@
+.venv
+.chroma
+.env
+frontend
+node_modules
+eval
+tests
+.git
+**/__pycache__

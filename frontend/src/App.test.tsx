@@ -1,0 +1,81 @@
+import { render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { type AskResponse, splitCitations } from './api'
+import App from './App'
+
+const answer: AskResponse = {
+  answer: 'Students need 75% attendance [1]. Make-up exams need approval [2].',
+  citations: [
+    { id: 1, title: 'Examination Manual 2024-25', url: 'https://example.edu/manual.pdf', page: 12, snippet: 'attendance 75%', source_id: 'exam' },
+    { id: 2, title: 'First Ordinance', url: 'https://example.edu/ord.pdf', page: null, snippet: 'make-up', source_id: 'ord' },
+  ],
+  intent: 'academics',
+  latency_ms: 840,
+  status: 'answered',
+}
+
+function mockFetch(body: unknown, ok = true, status = 200) {
+  const fn = vi.fn().mockResolvedValue({ ok, status, json: () => Promise.resolve(body) })
+  vi.stubGlobal('fetch', fn)
+  return fn
+}
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+  window.location.hash = ''
+})
+
+describe('splitCitations', () => {
+  it('separates text and citation markers', () => {
+    expect(splitCitations('A [1] and B [12].')).toEqual(['A ', 1, ' and B ', 12, '.'])
+  })
+  it('returns plain text unchanged', () => {
+    expect(splitCitations('no citations')).toEqual(['no citations'])
+  })
+})
+
+describe('Chat', () => {
+  it('shows one example question per domain in the empty state', () => {
+    render(<App />)
+    for (const d of ['Academics', 'Hostel', 'Placements', 'Policies']) {
+      expect(screen.getByText(d)).toBeInTheDocument()
+    }
+  })
+
+  it('sends a question and renders the answer, intent tag and citation chips', async () => {
+    const fetchMock = mockFetch(answer)
+    render(<App />)
+    await userEvent.type(screen.getByLabelText('Your question'), 'What is the attendance rule?{Enter}')
+
+    const article = await screen.findByRole('article')
+    expect(article).toHaveTextContent('Detected topic: Academics')
+    expect(fetchMock).toHaveBeenCalledWith('/api/ask', expect.objectContaining({ method: 'POST' }))
+    const chip = screen.getByText('Examination Manual 2024-25').closest('a')!
+    expect(chip).toHaveTextContent('p. 12')
+    expect(chip).toHaveAttribute('href', 'https://example.edu/manual.pdf#page=12')
+    expect(chip).toHaveAttribute('target', '_blank')
+    expect(screen.getByRole('link', { name: 'Source 2: First Ordinance' })).toBeInTheDocument()
+  })
+
+  it('shows API errors in an alert', async () => {
+    mockFetch({ detail: 'Too many requests' }, false, 429)
+    render(<App />)
+    await userEvent.type(screen.getByLabelText('Your question'), 'hi there{Enter}')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Too many requests')
+  })
+})
+
+describe('Sources page', () => {
+  it('lists sources grouped by domain', async () => {
+    mockFetch([
+      { id: 'a', title: 'Placement Policy', domain: 'placements', url: 'https://x/p.pdf', fetched_at: '2026-12-04T00:00:00Z' },
+      { id: 'b', title: 'Laundry', domain: 'hostel', url: 'https://x/l/', fetched_at: '2026-12-04T00:00:00Z' },
+    ])
+    window.location.hash = '#/sources'
+    render(<App />)
+    await waitFor(() => expect(screen.getByText('Placement Policy')).toBeInTheDocument())
+    expect(screen.getByRole('heading', { name: /Placements/ })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /Hostel & campus/ })).toBeInTheDocument()
+  })
+})

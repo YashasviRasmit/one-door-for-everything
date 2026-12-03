@@ -1,0 +1,87 @@
+export type Intent = 'academics' | 'hostel' | 'placements' | 'policy' | 'other'
+
+export interface Citation {
+  id: number
+  title: string
+  url: string
+  page: number | null
+  snippet: string
+  source_id: string
+}
+
+export interface AskResponse {
+  answer: string
+  citations: Citation[]
+  intent: Intent
+  latency_ms: number
+  status: 'answered' | 'not_found' | 'refused'
+}
+
+export interface Source {
+  id: string
+  title: string
+  domain: Exclude<Intent, 'other'>
+  url: string
+  fetched_at: string
+}
+
+export interface Health {
+  status: string
+  documents: number
+  chunks: number
+  embedding_model: string
+  llm: string
+  classifier: string
+}
+
+/** Base URL of the backend. Empty in dev (Vite proxies /api), set VITE_API_URL in production. */
+const BASE = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, '') ?? ''
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(`${BASE}${path}`, init)
+  if (!res.ok) {
+    let detail = `Request failed (${res.status})`
+    try {
+      const body = (await res.json()) as { detail?: unknown }
+      if (typeof body.detail === 'string') detail = body.detail
+    } catch {
+      /* keep the generic message */
+    }
+    throw new Error(detail)
+  }
+  return (await res.json()) as T
+}
+
+export const api = {
+  ask: (question: string) =>
+    request<AskResponse>('/api/ask', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ question }),
+    }),
+  sources: () => request<Source[]>('/api/sources'),
+  health: () => request<Health>('/api/health'),
+}
+
+export const DOMAIN_LABEL: Record<Intent, string> = {
+  academics: 'Academics',
+  hostel: 'Hostel & campus',
+  placements: 'Placements',
+  policy: 'Policies',
+  other: 'General',
+}
+
+/** Split an answer into text and [n] citation markers. */
+export function splitCitations(answer: string): Array<string | number> {
+  const parts: Array<string | number> = []
+  const re = /\[(\d{1,2})\]/g
+  let last = 0
+  let m: RegExpExecArray | null
+  while ((m = re.exec(answer)) !== null) {
+    if (m.index > last) parts.push(answer.slice(last, m.index))
+    parts.push(Number(m[1]))
+    last = m.index + m[0].length
+  }
+  if (last < answer.length) parts.push(answer.slice(last))
+  return parts
+}
