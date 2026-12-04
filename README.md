@@ -152,11 +152,31 @@ make test     # pytest + vitest
 make eval     # writes eval/results-<llm>.json
 ```
 
-No `make` on Windows? The same tasks run from the repo root with npm: `npm install`, then
-`npm run ingest`, `npm run dev`, `npm run test`, `npm run eval`. `npm run dev` starts the API
-without auto-reload: on Windows, uvicorn's reloader sends Ctrl+C to the whole console, which
-stopped both servers. For auto-reload, run `npm run api:watch` and `npm run web` in separate
-terminals. The API needs about 30 s to load its models; the UI waits for it.
+No `make` on Windows? The same tasks run from the repo root with npm. Set up once with
+`npm install`, `npm run install:all` (Python and frontend packages) and `npm run ingest`. After
+that use `npm run dev`, `npm run test` and `npm run eval`.
+
+### Start and stop the servers
+
+| To | Run (from the repo root) |
+| --- | --- |
+| Start the API (port 8000) and the web app (port 5173) together | `npm run dev` |
+| Start only the API | `npm run api` |
+| Start only the web app | `npm run web` |
+| Start the API with auto-reload on code changes | `npm run api:watch` (with `npm run web` in another terminal) |
+| Check the API | `curl http://127.0.0.1:8000/api/health` should print `{"status":"ok",...}` |
+| Check the web app | `curl -I http://localhost:5173` should print `200 OK` |
+| Stop | **Ctrl+C** in the terminal that runs it (answer **Y** if Windows asks *Terminate batch job*), or close that terminal |
+
+- **Wait for the API.** It needs about 30 s to load its models. Open http://localhost:5173 when
+  the API prints `Application startup complete.` The UI also shows *Waiting for the server…*
+  and connects once the API is up.
+- **One copy at a time.** `npm run dev` first checks whether One Door is already running. If it
+  is, `npm run dev` says so and exits instead of failing with port or Vite-lock errors. Use the
+  copy that is already running, or stop it before starting a new one.
+- **Why `npm run dev` has no auto-reload.** On Windows, uvicorn's reloader sends Ctrl+C to the
+  whole console, which stopped both servers. `api:watch` therefore runs in its own terminal,
+  never inside `npm run dev`.
 
 **Without an API key** (default): local `all-MiniLM-L6-v2` embeddings plus the extractive answerer,
 which quotes the most relevant sentences with citations. Free and offline, and it produced every
