@@ -9,3 +9,6 @@ node_modules/
 frontend/dist/
 *.log
 eval/.llm_cache.json
+data/.cache/
+.claude/
+CLAUDE.md
