@@ -4,11 +4,15 @@
 placements and policies, using only official university documents and citing the exact page.**
 
 Students hunt through dozens of PDFs and web pages for answers like *"what attendance do I need?"* or
-*"do I get my fee back if I withdraw?"*. One Door indexes 34 public university documents (exam
-manual, ordinances, placement and internship policies, hostel notices, fee and refund policies),
-retrieves the relevant passages, and answers in a sentence or two with citations. A PDF citation
-opens the document inside the app, at the cited page, with the supporting sentence highlighted.
-When the documents don't cover a question, it says so instead of guessing. It runs fully offline
+*"do I get my fee back if I withdraw?"*. One Door indexes 86 public university documents: the exam
+manual, ordinances, exam forms and date sheet, placement and internship policies, hostel notices,
+fee and refund policies, committee orders, all 9 schools, the university leadership, campus dining,
+and a directory of 420 faculty built from their official profile pages. It retrieves the relevant
+passages and answers in a sentence or two with citations. A PDF citation opens the document inside
+the app, at the cited page, with the supporting sentence highlighted. When an answer cites a web
+page that links to an official PDF (a form, a manual, an office order), the PDF is offered next to
+the answer and opens in the same viewer. When the documents don't cover a question, it says so
+instead of guessing. It runs fully offline
 with free local models. An OpenAI or Gemini key turns on an LLM writer.
 
 ![Chat screenshot](docs/screenshot-chat.jpg)
@@ -20,7 +24,7 @@ with free local models. An OpenAI or Gemini key turns on an LLM writer.
 
 ## Results (real numbers from [`eval/results-extractive.json`](eval/results-extractive.json) and [`eval/results-gemini.json`](eval/results-gemini.json))
 
-The evaluation has 76 hand-written questions (66 answerable, 10 unanswerable, at least 16 per
+The evaluation has 76 hand-written questions (67 answerable, 9 unanswerable, at least 16 per
 domain). Each question lists the document that answers it. 15 questions (20%, stratified) are
 **held out**: every setting (threshold, boost, classifier) was tuned on the other 61 (the *dev* split).
 
@@ -32,36 +36,36 @@ Intent accuracy: keyword **93.3%**, embedding **80.0%**
 
 | Configuration | hit@1 | hit@4 | MRR | Citation correct | Refusal acc. | False refusals |
 |---|---:|---:|---:|---:|---:|---:|
-| **No routing** (search all domains): *shipped default* | 76.9% | 100.0% | 0.872 | 76.9% | 0.0% | 15.4% |
+| **No routing** (search all domains): *shipped default* | 69.2% | 92.3% | 0.795 | 76.9% | 0.0% | 15.4% |
 | Keyword intent → hard domain filter | 84.6% | 100.0% | 0.910 | 76.9% | 0.0% | 15.4% |
-| Embedding intent → hard domain filter | 76.9% | 84.6% | 0.795 | 61.5% | 0.0% | 23.1% |
-| Keyword intent → soft boost | 76.9% | 100.0% | 0.872 | 76.9% | 0.0% | 15.4% |
+| Embedding intent → hard domain filter | 76.9% | 84.6% | 0.795 | 61.5% | 0.0% | 15.4% |
+| Keyword intent → soft boost | 69.2% | 92.3% | 0.795 | 76.9% | 0.0% | 15.4% |
 
 **All 76 questions** (larger sample; includes the dev questions used for tuning)
 Intent accuracy: keyword **84.2%**, embedding **81.6%**
 
 | Configuration | hit@1 | hit@4 | MRR | Citation correct | Refusal acc. | False refusals | p50 / p95 latency |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| **No routing** (search all domains): *shipped default* | 84.8% | **97.0%** | **0.898** | **89.4%** | 30.0% | 4.5% | 214 / 546 ms |
-| Keyword intent → hard domain filter | 84.8% | 92.4% | 0.881 | 86.4% | 40.0% | 4.5% | 206 / 532 ms |
-| Embedding intent → hard domain filter | 80.3% | 84.8% | 0.821 | 77.3% | 40.0% | 9.1% | 234 / 562 ms |
-| Keyword intent → soft boost (+0.02) | 84.8% | 93.9% | 0.889 | 86.4% | 30.0% | 4.5% | 240 / 585 ms |
-| *True domain → hard filter (upper bound)* | *89.4%* | *97.0%* | *0.927* | *90.9%* | *40.0%* | *4.5%* | 205 / 550 ms |
+| **No routing** (search all domains): *shipped default* | 80.6% | **95.5%** | 0.867 | **89.6%** | 33.3% | 4.5% | 155 / 329 ms |
+| Keyword intent → hard domain filter | 82.1% | 92.5% | 0.866 | 85.1% | 44.4% | 4.5% | 157 / 319 ms |
+| Embedding intent → hard domain filter | 77.6% | 85.1% | 0.806 | 77.6% | 44.4% | 7.5% | 172 / 345 ms |
+| Keyword intent → soft boost (+0.02) | 80.6% | 92.5% | 0.858 | 86.6% | 33.3% | 4.5% | 178 / 329 ms |
+| *True domain → hard filter (upper bound)* | *86.6%* | *97.0%* | *0.910* | *89.6%* | *44.4%* | *4.5%* | 155 / 324 ms |
 
 ### What the ablation shows
 
-* **Routing by a predicted intent did not help on this corpus.** On all 76 questions, filtering to
-  the keyword classifier's domain *lowers* hit@4 from 97.0% to 92.4% (−4.6 pp) and citation
-  correctness from 89.4% to 86.4% (−3.0 pp). On the held-out split it raises hit@1 from 76.9% to
-  84.6%, but that is **one question** out of 13, so it is too small to call a win.
-* **Routing can work in principle.** Filtering by the *true* domain raises hit@1 from 84.8% to 89.4%
-  (+4.6 pp). The classifiers lose that gain because they are 82–84% accurate and the four domains
+* **Routing by a predicted intent did not help overall.** On all 76 questions, filtering to the
+  keyword classifier's domain *lowers* hit@4 from 95.5% to 92.5% (−3.0 pp) and citation
+  correctness from 89.6% to 85.1% (−4.5 pp). On the held-out split it raises hit@1 from 69.2% to
+  84.6%, but that is **two questions** out of 13, and it does not change citation correctness.
+* **Routing can work in principle.** Filtering by the *true* domain raises hit@1 from 80.6% to 86.6%
+  (+6.0 pp). The classifiers lose that gain because they are 82–84% accurate and the four domains
   overlap. For example, *"What is the hostel fee?"* is a hostel question, but the answer is on the
   fee-structure page, which is filed under policy.
 * **So the shipped default searches every domain.** The intent classifier still runs: it labels each
   answer in the UI and can be switched on with `USE_INTENT_FILTER=true`.
-* **Refusal is the weak spot without an LLM.** A similarity threshold refuses only 30% of
-  unanswerable questions while keeping false refusals at 4.5%, because unanswerable questions score
+* **Refusal is the weak spot without an LLM.** A similarity threshold refuses only 33% of
+  unanswerable questions (3 of 9) while keeping false refusals at 4.5%, because unanswerable questions score
   about as high as answerable ones. The LLM run below fixes this.
 
 ### With an LLM writer: extractive vs Gemini
@@ -73,18 +77,19 @@ next chunk of the same document (`NEIGHBOR_CHUNKS=1`).
 
 | Answer writer | Split | Citation correct | Refusal acc. | False refusals | p50 / p95 latency |
 |---|---|---:|---:|---:|---:|
-| Extractive (no LLM) | held-out (15) | 76.9% | 0.0% | 15.4% | 170 / 549 ms |
-| **Gemini** | held-out (15) | **84.6%** | **100.0%** | 15.4% | 1221 / 3269 ms |
-| Extractive (no LLM) | all (76) | **89.4%** | 30.0% | **4.5%** | 214 / 546 ms |
-| **Gemini** | all (76) | 84.8% | **100.0%** | 10.6% | 1632 / 7451 ms |
+| Extractive (no LLM) | held-out (15) | 76.9% | 0.0% | **15.4%** | 124 / 364 ms |
+| **Gemini** | held-out (15) | 76.9% | **100.0%** | 23.1% | 1219 / 4412 ms |
+| Extractive (no LLM) | all (76) | **89.6%** | 33.3% | **4.5%** | 155 / 329 ms |
+| **Gemini** | all (76) | 83.6% | **100.0%** | 11.9% | 1520 / 7258 ms |
 
-* **Gemini refuses every unanswerable question** (10 of 10; 2 of 2 held out), compared with 30%
+* **Gemini refuses every unanswerable question** (9 of 9; 2 of 2 held out), compared with 33%
   for the threshold alone. It no longer quotes the nearest but irrelevant passage.
 * **Its citations are right when it answers:** 56 of the 59 answered questions cite the expected
-  document (11 of 11 held out).
-* **The cost is some over-caution.** Gemini declines 7 of 66 answerable questions (10.6%),
+  document (10 of 10 held out).
+* **The cost is some over-caution.** Gemini declines 8 of 67 answerable questions (11.9%),
   compared with 3 for the extractive writer.
-* **Why it declined, and the fix.** On the dev split, I read each decline. Most were not Gemini
+* **Why it declined, and the fix** (measured on the earlier 34-document index). On the dev split,
+  I read each decline. Most were not Gemini
   being strict: the chunk it got really did not contain the answer. It was cut mid-sentence just
   before the amount, it was a bare section heading, or it came from the right document but the
   wrong part of it. Two were genuinely over-strict ("disabled" students vs "visually impaired").
@@ -92,10 +97,36 @@ next chunk of the same document (`NEIGHBOR_CHUNKS=1`).
   all 76 questions, false refusals fell from 16.7% to 10.6%, and from 23.1% to 15.4% held out.
   The rest are retrieval misses (the placement policy is never retrieved for a CGPA question),
   which a better retriever has to fix, not the writer.
-* **Latency:** about 1.2–1.6 s median per answer on the free tier, against 0.2 s locally.
+* **Latency:** about 1.2–1.5 s median per answer on the free tier, against 0.15 s locally.
 * **What I tuned:** the threshold (0.48), the prompt wording and `NEIGHBOR_CHUNKS` were chosen on
   the dev split only. One real bug turned up and was fixed: Gemini writes grouped citations like
   `[1, 2]`, which the parser originally dropped.
+
+### Growing the index from 34 to 86 documents
+
+The second data pass added the 9 school pages, the leadership pages, a faculty directory per
+school, campus dining pages, exam forms and the April–May 2026 date sheet, and the anti-ragging and
+ICC office orders. The same 76 questions were re-run. What changed, all of it reported:
+
+* **One retrieval regression, on the held-out split.** For *"Whom should I contact for engineering
+  placements?"* the engineering school's faculty directory now outranks the placement-cell contact
+  page. The extractive writer still answers it but cites the wrong document. Gemini declines it.
+  That one question accounts for every held-out drop: hit@1 76.9% → 69.2%, hit@4 100% → 92.3%,
+  and Gemini's held-out false refusals 15.4% → 23.1% (its held-out citation correctness 84.6% →
+  76.9%). It was not tuned away, because it is a held-out question.
+* **Three labels updated, because the new documents answer them.** *"Who is the current Dean of
+  Academic Affairs?"* was an unanswerable question and is now answered by the leadership pages, so
+  it is now answerable (hence 67 answerable and 9 unanswerable). The new Re-evaluation Form PDF and
+  the Hangout Joints page were added as accepted sources for the re-evaluation and food-outlet
+  questions. The diff is in [`eval/questions.jsonl`](eval/questions.jsonl).
+* **One bug found and fixed.** Site menus are stripped from web pages when a line repeats on 30%
+  of them. With 55 pages instead of 23, the residential-services menu (on about 15 pages) fell
+  under that share and leaked into the laundry and transport chunks, which made three questions
+  fall below the threshold. The share is now capped at 7 pages (the old threshold). The original
+  documents produce the same text as before, apart from four single-word lines.
+* **Not measured:** the eval has no questions about faculty, leadership or schools yet, so the new
+  coverage is shown only by spot checks (for example, *"Who is the HOD of mathematics?"* and *"Who
+  teaches cryptography?"* now answer with the right people and cite the faculty directories).
 
 Reproduce: `make ingest && make eval` (about 2 minutes on a laptop CPU without a key).
 `python -m eval.report [extractive|gemini]` prints these tables from the JSON.
@@ -109,28 +140,30 @@ flowchart LR
     Q[Student question] --> G{Guard<br/>empty · abuse ·<br/>prompt injection · off-topic}
     G -- rejected --> R1[Polite refusal]
     G -- ok --> I[Intent classifier<br/>keyword or embedding<br/>academics · hostel · placements · policy · other]
-    I --> S[(ChromaDB<br/>1,475 chunks<br/>34 documents)]
+    I --> S[(ChromaDB<br/>2,235 chunks<br/>86 documents)]
     S -->|top-k = 4<br/>optional domain filter / boost| T{Top similarity<br/>≥ threshold?}
     T -- no --> R2["I couldn't find this in<br/>the official documents"]
     T -- yes --> A[Answer writer<br/>LLM: OpenAI / Gemini<br/>or extractive fallback]
-    A --> C[Answer + inline citations 1, 2<br/>→ title · page · URL]
+    A --> C[Answer + inline citations 1, 2<br/>→ title · page · URL<br/>+ official PDFs the cited pages link to]
 ```
 
 | Step | Where | What it does |
 |---|---|---|
-| Fetch | [`scripts/fetch_sources.py`](scripts/fetch_sources.py) | Downloads 34 public pages/PDFs and checks `robots.txt` before each one. Writes [`data/sources.yaml`](data/sources.yaml) |
-| OCR | [`scripts/ocr_pdfs.py`](scripts/ocr_pdfs.py) | 3 PDFs are scanned images. They are OCR'd locally (RapidOCR) into `*.ocr.json` sidecars, so page numbers are kept |
-| Load | [`app/loader.py`](app/loader.py) | PDF (per page), HTML (main content only), Markdown. Strips repeated letterheads and site menus |
+| Fetch | [`scripts/fetch_sources.py`](scripts/fetch_sources.py) | Downloads 77 public pages/PDFs and checks `robots.txt` before each one. Writes [`data/sources.yaml`](data/sources.yaml). `--only-missing` fetches new entries and leaves the rest untouched |
+| Faculty | [`scripts/fetch_people.py`](scripts/fetch_people.py) | Reads the site's faculty sitemap, fetches all 420 profile pages (`robots.txt` checked, one request a second, cached) and writes one Markdown directory per school: name, designation, department, research areas and profile link, with deans and HoDs listed first. Personal emails are left out |
+| OCR | [`scripts/ocr_pdfs.py`](scripts/ocr_pdfs.py) | 7 PDFs are scanned images. They are OCR'd locally (RapidOCR) into `*.ocr.json` sidecars, so page numbers are kept |
+| Load | [`app/loader.py`](app/loader.py) | PDF (per page), HTML (main content only; the whole page when `<main>` is a stub), Markdown. Strips repeated letterheads and site menus |
 | Chunk | [`app/chunking.py`](app/chunking.py) | Recursive splitter, 700 chars / 120 overlap; each chunk is prefixed with its document title |
 | Guard | [`app/guard.py`](app/guard.py) | Rule-based checks for empty, abusive, prompt-injection and off-topic questions. Runs before any model call |
 | Intent | [`app/intent.py`](app/intent.py) | `keyword` (weighted rules) and `embedding` (kNN over hand-written seed questions) behind one interface |
 | Retrieve | [`app/retrieval.py`](app/retrieval.py) | Chroma cosine search. Routing is optional: a *hard* domain filter or a *soft* score boost |
 | Answer | [`app/llm.py`](app/llm.py) | OpenAI / Gemini via LangChain, instructed to answer only from the passages, with citations. Offline fallback: an extractive answerer |
 | Cite | [`app/citations.py`](app/citations.py) | Maps `[n]` to title, page and URL, drops citation numbers that point at no passage, and uses the passage sentence that best supports each cited claim as the snippet (shown on hover and highlighted in the viewer) |
+| Official PDFs | [`app/related.py`](app/related.py) | For a cited web page, lists the indexed PDFs linked from its content (not the site footer), ranked by overlap with the question, so the answer offers the official form or notice instead of only a web link |
 | API | [`app/main.py`](app/main.py) | FastAPI: `/api/ask`, `/api/health`, `/api/domains`, `/api/sources`, `/api/sources/{id}/pdf` (stored copy of a PDF, for the viewer), docs at `/docs`. Per-IP rate limit, body-size limit |
 | UI | [`frontend/`](frontend/) | React + Vite + TypeScript + Tailwind: chat, citation chips, intent tag, Sources page, and a built-in pdf.js viewer that opens a citation at its page with the supporting sentence highlighted |
 
-`POST /api/ask` → `{"answer", "citations": [{"id","title","url","page","snippet","source_id"}], "intent", "latency_ms", "status"}`
+`POST /api/ask` → `{"answer", "citations": [{"id","title","url","page","snippet","source_id","official_pdfs"}], "intent", "latency_ms", "status"}`
 
 ---
 
@@ -194,8 +227,10 @@ builds the index at build time. (The Dockerfile has not been test-built yet.)
 [`frontend/vercel.json`](frontend/vercel.json) for the UI (set `VITE_API_URL` to the API's URL and
 `CORS_ORIGINS` to the UI's URL). Nothing is deployed yet.
 
-**Refresh the documents:** `make fetch`, then `python scripts/ocr_pdfs.py` (needs
-`pip install -r requirements-ocr.txt`), then `make ingest`.
+**Refresh the documents:** `make fetch` (or `python scripts/fetch_sources.py --only-missing` to
+fetch only new entries), `python scripts/fetch_people.py` for the faculty directories (about 8
+minutes the first time; `--offline` rebuilds from its cache), then `python scripts/ocr_pdfs.py`
+(needs `pip install -r requirements-ocr.txt`), then `make ingest`.
 
 ---
 
@@ -207,10 +242,10 @@ builds the index at build time. (The Dockerfile has not been test-built yet.)
 * **Title prefix on every chunk.** Short pages lost to long PDFs: *"Who is the Ombudsman?"* missed
   the Ombudsman page even with the right domain. Prepending the document title to each chunk before
   embedding fixed that class of miss (dev hit@4 with no routing rose from 92.5% to 96.2%).
-* **k = 4.** That fits a cheap LLM's context comfortably. On this corpus hit@4 is already 97%, so a
+* **k = 4.** That fits a cheap LLM's context comfortably. On this corpus hit@4 is already 95.5%, so a
   larger k mostly adds distractors.
 * **Threshold 0.48, tuned on dev.** It is the highest value that keeps at least 98% of answerable
-  dev questions, and it refuses 37.5% of unanswerable dev questions. On the held-out split it
+  dev questions, and when it was tuned it refused 37.5% of unanswerable dev questions. On the held-out split it
   falsely refused 2 of 13. A raw similarity score is a weak signal for "is this answerable?", so
   with an LLM the threshold only filters obvious misses, and the model's `NOT_FOUND` does the rest.
 * **`gemini-3.5-flash-lite` as the Gemini default.** It answered in about 1–2 s.
@@ -234,9 +269,9 @@ builds the index at build time. (The Dockerfile has not been test-built yet.)
 
 * **Small eval set.** The held-out split has 13 answerable questions, so one question moves a metric
   by 7.7 pp. Read the all-questions table for trends and the held-out table for honesty.
-* **Refusals vs over-caution.** Without an LLM, only 30% of unanswerable questions are refused.
-  With Gemini, refusals reach 100% and 10.6% of answerable questions are declined. Most remaining
-  declines are retrieval misses, not writer strictness. Also, 10 unanswerable questions is a
+* **Refusals vs over-caution.** Without an LLM, only 33% of unanswerable questions are refused.
+  With Gemini, refusals reach 100% and 11.9% of answerable questions are declined. Most remaining
+  declines are retrieval misses, not writer strictness. Also, 9 unanswerable questions is a
   small sample for a 100%. Next: add 10–20 more unanswerable questions and a hybrid retriever
   (below).
 * **Embedding model.** MiniLM gives 0.41–0.46 similarity for paraphrases like *"Is it compulsory to
@@ -245,9 +280,19 @@ builds the index at build time. (The Dockerfile has not been test-built yet.)
   BM25 + vector search.
 * **Routing.** Possible improvements: an LLM classifier with a fixed label set, multi-label intents
   (fees belong to both hostel and policy), or routing only when the classifier is confident.
-* **Coverage.** Thin public pages (the grievance portal, the ICC page) contain little text, and the
-  hostel rules exist only as two notices. Anything behind the student login (ERP, LMS) is out of
-  scope by design.
+* **Coverage.** Thin public pages (the grievance portal) contain little text, and the hostel rules
+  exist only as two notices. Anything behind the student login (ERP, LMS) is out of scope by design.
+* **No food menus.** The university publishes no menus or price lists for the dining hall or the
+  outlets (Domino's, Southern Stories, Maggi Point, Snap Eats), only which outlets exist. Menus on
+  review sites are anecdotal and unofficial, so they are not indexed. A menu PDF from the dining
+  office can be added to `data/sources.yaml` like any other document.
+* **Faculty directories are compiled, not published.** The university has no single directory, so
+  [`scripts/fetch_people.py`](scripts/fetch_people.py) builds one from the official profile pages.
+  It is only as current as those pages: 9 people sit outside the 9 schools (a centre, staff, or no
+  school given), and departments are often blank.
+* **Bigger index, new distractors.** The faculty directories are long lists that can outrank a
+  short page (the engineering-placements question above). Next: add eval questions for the new
+  content and a hybrid BM25 + vector retriever.
 * **OCR noise.** Some words in the scanned PDFs run together (`AttendanceRequirements`).
 * **Freshness.** Documents are dated by `fetched_at` in the manifest. Re-run `make fetch` each
   semester.
@@ -259,7 +304,7 @@ app/            FastAPI backend: loader, chunking, guard, intent, retrieval, llm
 data/           sources.yaml manifest + raw/ (fetched pages and PDFs, OCR sidecars)
 eval/           questions.jsonl (+ build_questions.py), run.py, report.py, results-<llm>.json
 frontend/       React + Vite + TypeScript + Tailwind UI (Vitest tests)
-scripts/        fetch_sources.py, ocr_pdfs.py
+scripts/        fetch_sources.py, fetch_people.py, ocr_pdfs.py
 tests/          pytest: loader, chunker, guard, classifiers, retrieval filter, citations, pipeline, API
 ```
 
