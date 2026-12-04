@@ -72,6 +72,12 @@ describe('Chat', () => {
     expect(screen.getByLabelText('Source 1, 2')).toBeInTheDocument()
   })
 
+  it('shows a connecting notice while the server is not up yet', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')))
+    render(<App />)
+    expect(await screen.findByRole('status')).toHaveTextContent('Connecting to the server')
+  })
+
   it('explains when the server cannot be reached', async () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')))
     render(<App />)

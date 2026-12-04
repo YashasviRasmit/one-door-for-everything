@@ -1,5 +1,5 @@
 import { type FormEvent, type KeyboardEvent, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { type AskResponse, type Health, type Intent, api } from '../api'
+import { type AskResponse, type Health, type Intent, ServerUnreachableError, api } from '../api'
 import { DOMAIN_STYLE } from '../theme'
 import { AssistantMessage } from './Answer'
 import { DoorIcon, PlusIcon, SendIcon } from './Icons'
@@ -29,19 +29,42 @@ function Avatar() {
   )
 }
 
+/** How long a question waits for a server that is still starting (the API needs ~30 s to load). */
+const RETRY_MS = import.meta.env.MODE === 'test' ? 0 : 60_000
+const RETRY_EVERY_MS = 2_000
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
+
+type ServerState = 'checking' | 'up' | 'down'
+
+/** Poll /api/health until the server answers, so a page opened before the API is ready recovers. */
 function useHealth() {
   const [health, setHealth] = useState<Health | null>(null)
+  const [state, setState] = useState<ServerState>('checking')
   useEffect(() => {
     let alive = true
-    api.health().then(
-      (h) => alive && typeof h?.documents === 'number' && setHealth(h),
-      () => undefined,
-    )
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const check = () => {
+      api.health().then(
+        (h) => {
+          if (!alive) return
+          setState('up')
+          if (typeof h?.documents === 'number') setHealth(h)
+        },
+        () => {
+          if (!alive) return
+          setState('down')
+          timer = setTimeout(check, RETRY_EVERY_MS)
+        },
+      )
+    }
+    check()
     return () => {
       alive = false
+      clearTimeout(timer)
     }
   }, [])
-  return health
+  return { health, state, markUp: () => setState('up') }
 }
 
 function EmptyState({ onPick, health }: { onPick: (q: string) => void; health: Health | null }) {
@@ -102,7 +125,8 @@ export function Chat() {
   const nextId = useRef(0)
   const endRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
-  const health = useHealth()
+  const { health, state: server, markUp } = useHealth()
+  const [waiting, setWaiting] = useState(false)
 
   useEffect(() => {
     if (messages.length === 0) return // keep the welcome screen at the top
@@ -124,13 +148,27 @@ export function Chat() {
     setMessages((m) => [...m, { id: nextId.current++, role: 'user', text: q }])
     setPending(true)
     try {
-      const response = await api.ask(q)
+      // If the server is still starting, keep the question and retry for a while.
+      const deadline = Date.now() + RETRY_MS
+      let response: AskResponse
+      for (;;) {
+        try {
+          response = await api.ask(q)
+          break
+        } catch (err) {
+          if (!(err instanceof ServerUnreachableError) || Date.now() >= deadline) throw err
+          setWaiting(true)
+          await sleep(RETRY_EVERY_MS)
+        }
+      }
+      markUp()
       setMessages((m) => [...m, { id: nextId.current++, role: 'assistant', response }])
     } catch (err) {
       const text = err instanceof Error ? err.message : 'Something went wrong.'
       setMessages((m) => [...m, { id: nextId.current++, role: 'error', text }])
     } finally {
       setPending(false)
+      setWaiting(false)
       inputRef.current?.focus()
     }
   }
@@ -218,7 +256,9 @@ export function Chat() {
                       <span className="dot h-1.5 w-1.5 rounded-full bg-accent" />
                       <span className="dot h-1.5 w-1.5 rounded-full bg-accent" />
                       <span className="dot h-1.5 w-1.5 rounded-full bg-accent" />
-                      <span className="ml-2 text-sm">Searching official documents…</span>
+                      <span className="ml-2 text-sm">
+                        {waiting ? 'Waiting for the server to start…' : 'Searching official documents…'}
+                      </span>
                     </div>
                   </li>
                 )}
@@ -231,6 +271,16 @@ export function Chat() {
 
       <form onSubmit={onSubmit} className="bg-gradient-to-t from-paper via-paper to-paper/0 pt-2">
         <div className="mx-auto max-w-3xl px-4 sm:px-6">
+          {server === 'down' && !pending && (
+            <p
+              role="status"
+              className="mb-2 flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900"
+            >
+              <span aria-hidden className="dot h-1.5 w-1.5 rounded-full bg-amber-500" />
+              Connecting to the server… it can take about 30 seconds after it starts. You can type
+              your question now; it will be sent once the server is ready.
+            </p>
+          )}
           <div className="flex items-end gap-2 rounded-2xl border border-line bg-white p-1.5 pl-4 shadow-card transition focus-within:border-accent/60 focus-within:shadow-lift">
             <label htmlFor="question" className="sr-only">
               Your question

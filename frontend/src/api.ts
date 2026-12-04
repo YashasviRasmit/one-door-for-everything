@@ -41,22 +41,32 @@ const UNREACHABLE =
   "Can't reach the One Door server right now. Please try again in a moment." +
   (import.meta.env.DEV ? ' (Dev: is the API running on port 8000? Start it with `npm run dev`.)' : '')
 
+/** The API could not be reached (down, still starting, or offline): worth retrying. */
+export class ServerUnreachableError extends Error {
+  constructor() {
+    super(UNREACHABLE)
+    this.name = 'ServerUnreachableError'
+  }
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response
   try {
     res = await fetch(`${BASE}${path}`, init)
   } catch {
-    throw new Error(UNREACHABLE) // network error: server down or offline
+    throw new ServerUnreachableError() // network error: server down or offline
   }
   if (!res.ok) {
-    let detail = res.status >= 500 ? UNREACHABLE : `Request failed (${res.status})`
+    let detail: string | null = null
     try {
       const body = (await res.json()) as { detail?: unknown }
       if (typeof body.detail === 'string') detail = body.detail
     } catch {
-      /* keep the generic message */
+      /* no JSON body */
     }
-    throw new Error(detail)
+    // A 5xx without an API error body comes from the dev proxy or a gateway: the API is not up.
+    if (detail === null && res.status >= 500) throw new ServerUnreachableError()
+    throw new Error(detail ?? `Request failed (${res.status})`)
   }
   return (await res.json()) as T
 }

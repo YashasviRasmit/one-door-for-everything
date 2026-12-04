@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 import re
 from functools import lru_cache
 
@@ -11,6 +12,10 @@ from langchain_core.documents import Document
 from langchain_core.embeddings import Embeddings
 
 from app.config import Settings
+
+# Telemetry is off (anonymized_telemetry=False), but chromadb still logs "Failed to send telemetry
+# event" because of a posthog version mismatch. Silence that harmless noise.
+logging.getLogger("chromadb.telemetry.product.posthog").setLevel(logging.CRITICAL)
 
 
 @lru_cache(maxsize=4)
