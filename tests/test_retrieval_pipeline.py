@@ -221,3 +221,15 @@ def test_expand_appends_next_chunk(settings, embeddings) -> None:
     assert two.text.endswith("Page two starts here.")
     first, _ = r.expand([p0, p1], 1)  # next chunk already retrieved: not repeated
     assert first.text == p0.text
+
+
+def test_message_text_joins_list_replies() -> None:
+    from app.llm import message_text
+
+    assert message_text("Fees are due [1].") == "Fees are due [1]."
+    parts = [{"type": "text", "text": "Fees are due "}, {"type": "text", "text": "[1]."}]
+    assert message_text(parts) == "Fees are due [1]."
+    assert (
+        message_text(["a", {"type": "thinking", "thinking": "x"}, {"type": "text", "text": "b"}])
+        == "ab"
+    )
