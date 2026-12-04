@@ -82,6 +82,21 @@ def test_grouped_markers_are_split() -> None:
     assert strip_invalid_markers("Year [2024] stays [1].", 3) == "Year [2024] stays [1]."
 
 
+def test_snippet_shows_the_supporting_sentence() -> None:
+    from app.citations import best_snippet, claims_for
+
+    passage = (
+        "Corporate entities view the student as an ambassador of the University. "
+        "All participating students must be present in formal attire on placement days. "
+        "Lunch is served in the main mess between noon and two."
+    )
+    answer = "Students wear formal attire on placement days [1]. Lunch is at noon [2]."
+    assert claims_for(answer, 1) == "Students wear formal attire on placement days [1]."
+    assert best_snippet(passage, claims_for(answer, 1)).startswith("All participating students")
+    # No real overlap: fall back to the start of the passage.
+    assert best_snippet(passage, "Hostel curfew [1]").startswith("Corporate entities")
+
+
 def test_snippet_truncates_on_word_boundary() -> None:
     s = snippet("word " * 100, limit=50)
     assert len(s) <= 50 and s.endswith("…")

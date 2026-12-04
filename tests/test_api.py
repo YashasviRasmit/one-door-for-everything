@@ -75,3 +75,23 @@ def test_rate_limit(client, settings) -> None:
     ]
     assert codes[:3] == [200, 200, 200]
     assert codes[3] == 429
+
+
+def test_sources_flag_pdfs(client) -> None:
+    by_id = {s["id"]: s for s in client.get("/api/sources").json()}
+    assert by_id["examination-manual-2024-25"]["pdf"] is True
+    assert by_id["library"]["pdf"] is False  # web page
+
+
+def test_source_pdf_serves_stored_file(client) -> None:
+    res = client.get("/api/sources/examination-manual-2024-25/pdf")
+    assert res.status_code == 200
+    assert res.headers["content-type"] == "application/pdf"
+    assert res.headers["content-disposition"].startswith("inline")
+    assert res.content[:5] == b"%PDF-"
+
+
+def test_source_pdf_404s(client) -> None:
+    assert client.get("/api/sources/library/pdf").status_code == 404  # not a PDF
+    assert client.get("/api/sources/nope/pdf").status_code == 404
+    assert client.get("/api/sources/..%2F..%2Fapp%2Fmain.py/pdf").status_code == 404

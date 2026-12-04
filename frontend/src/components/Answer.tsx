@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { type MouseEvent, useState } from 'react'
 import { type AskResponse, type Citation, DOMAIN_LABEL, splitCitations } from '../api'
 import { DOMAIN_STYLE } from '../theme'
+import { isPdfUrl, useOpenViewer } from '../viewer-context'
 import { CheckIcon, CopyIcon, ExternalIcon, InfoIcon, ShieldIcon } from './Icons'
 
 export function IntentTag({ intent }: { intent: AskResponse['intent'] }) {
@@ -25,6 +26,16 @@ function citationHref(c: Citation) {
   return c.page ? `${c.url}#page=${c.page}` : c.url
 }
 
+/** Click handler that opens PDF citations in the built-in viewer (Ctrl/Cmd-click still opens a tab). */
+function useCitationClick() {
+  const open = useOpenViewer()
+  return (c: Citation) => (e: MouseEvent<HTMLAnchorElement>) => {
+    if (!isPdfUrl(c.url) || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return
+    e.preventDefault()
+    open({ sourceId: c.source_id, title: c.title, url: c.url, page: c.page, snippet: c.snippet })
+  }
+}
+
 /** One card per distinct page: citations of two chunks from the same page share a card. */
 function groupByPage(citations: Citation[]): Array<{ citation: Citation; ids: number[] }> {
   const groups = new Map<string, { citation: Citation; ids: number[] }>()
@@ -38,9 +49,12 @@ function groupByPage(citations: Citation[]): Array<{ citation: Citation; ids: nu
 }
 
 export function CitationChip({ citation, ids = [citation.id] }: { citation: Citation; ids?: number[] }) {
+  const onClick = useCitationClick()
+  const pdf = isPdfUrl(citation.url)
   return (
     <a
       href={citationHref(citation)}
+      onClick={onClick(citation)}
       target="_blank"
       rel="noopener noreferrer"
       title={citation.snippet}
@@ -59,16 +73,20 @@ export function CitationChip({ citation, ids = [citation.id] }: { citation: Cita
       </span>
       <span className="min-w-0 flex-1">
         <span className="block truncate font-medium">{citation.title}</span>
-        <span className="mt-0.5 block text-muted">{pageLabel(citation)}</span>
+        <span className="mt-0.5 block text-muted">
+          {pageLabel(citation)}
+          {pdf && <span className="text-accent"> · view in app</span>}
+        </span>
       </span>
       <ExternalIcon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted opacity-0 transition group-hover:opacity-100" />
-      <span className="sr-only">(opens in a new tab)</span>
+      <span className="sr-only">{pdf ? '(opens the PDF viewer)' : '(opens in a new tab)'}</span>
     </a>
   )
 }
 
 export function AnswerBody({ response }: { response: AskResponse }) {
   const byId = new Map(response.citations.map((c) => [c.id, c]))
+  const onClick = useCitationClick()
   return (
     <p className="whitespace-pre-line text-[15px] leading-7">
       {splitCitations(response.answer).map((part, i) => {
@@ -79,6 +97,7 @@ export function AnswerBody({ response }: { response: AskResponse }) {
           <a
             key={i}
             href={citationHref(c)}
+            onClick={onClick(c)}
             target="_blank"
             rel="noopener noreferrer"
             title={c.snippet}

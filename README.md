@@ -6,9 +6,10 @@ placements and policies, using only official university documents and citing the
 Students hunt through dozens of PDFs and web pages for answers like *"what attendance do I need?"* or
 *"do I get my fee back if I withdraw?"*. One Door indexes 34 public university documents (exam
 manual, ordinances, placement and internship policies, hostel notices, fee and refund policies),
-retrieves the relevant passages, and answers in a sentence or two with clickable citations. When
-the documents don't cover a question, it says so instead of guessing. It runs fully offline with
-free local models. An OpenAI or Gemini key turns on an LLM writer.
+retrieves the relevant passages, and answers in a sentence or two with citations. A PDF citation
+opens the document inside the app, at the cited page, with the supporting sentence highlighted.
+When the documents don't cover a question, it says so instead of guessing. It runs fully offline
+with free local models. An OpenAI or Gemini key turns on an LLM writer.
 
 ![Chat screenshot](docs/screenshot-chat.jpg)
 
@@ -125,9 +126,9 @@ flowchart LR
 | Intent | [`app/intent.py`](app/intent.py) | `keyword` (weighted rules) and `embedding` (kNN over hand-written seed questions) behind one interface |
 | Retrieve | [`app/retrieval.py`](app/retrieval.py) | Chroma cosine search. Routing is optional: a *hard* domain filter or a *soft* score boost |
 | Answer | [`app/llm.py`](app/llm.py) | OpenAI / Gemini via LangChain, instructed to answer only from the passages, with citations. Offline fallback: an extractive answerer |
-| Cite | [`app/citations.py`](app/citations.py) | Maps `[n]` to title, page and URL, and drops citation numbers that point at no passage |
-| API | [`app/main.py`](app/main.py) | FastAPI: `/api/ask`, `/api/health`, `/api/domains`, `/api/sources`, docs at `/docs`. Per-IP rate limit, body-size limit |
-| UI | [`frontend/`](frontend/) | React + Vite + TypeScript + Tailwind: chat, citation chips, intent tag, Sources page |
+| Cite | [`app/citations.py`](app/citations.py) | Maps `[n]` to title, page and URL, drops citation numbers that point at no passage, and uses the passage sentence that best supports each cited claim as the snippet (shown on hover and highlighted in the viewer) |
+| API | [`app/main.py`](app/main.py) | FastAPI: `/api/ask`, `/api/health`, `/api/domains`, `/api/sources`, `/api/sources/{id}/pdf` (stored copy of a PDF, for the viewer), docs at `/docs`. Per-IP rate limit, body-size limit |
+| UI | [`frontend/`](frontend/) | React + Vite + TypeScript + Tailwind: chat, citation chips, intent tag, Sources page, and a built-in pdf.js viewer that opens a citation at its page with the supporting sentence highlighted |
 
 `POST /api/ask` → `{"answer", "citations": [{"id","title","url","page","snippet","source_id"}], "intent", "latency_ms", "status"}`
 
@@ -152,7 +153,10 @@ make eval     # writes eval/results-<llm>.json
 ```
 
 No `make` on Windows? The same tasks run from the repo root with npm: `npm install`, then
-`npm run ingest`, `npm run dev`, `npm run test`, `npm run eval`.
+`npm run ingest`, `npm run dev`, `npm run test`, `npm run eval`. `npm run dev` starts the API
+without auto-reload: on Windows, uvicorn's reloader sends Ctrl+C to the whole console, which
+stopped both servers. For auto-reload, run `npm run api:watch` and `npm run web` in separate
+terminals. The API needs about 30 s to load its models; the UI waits for it.
 
 **Without an API key** (default): local `all-MiniLM-L6-v2` embeddings plus the extractive answerer,
 which quotes the most relevant sentences with citations. Free and offline, and it produced every

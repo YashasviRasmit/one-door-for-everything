@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 from dataclasses import asdict, dataclass
 
+from app.llm import split_sentences
 from app.retrieval import Passage
 
 _MARK = re.compile(r"\[(\d{1,2})\]")
@@ -27,6 +28,44 @@ class Citation:
 def snippet(text: str, limit: int = 240) -> str:
     text = " ".join(text.split())
     return text if len(text) <= limit else text[: limit - 1].rsplit(" ", 1)[0] + "…"
+
+
+_TOKEN = re.compile(r"[a-z0-9]+")
+_ANSWER_SENT = re.compile(r"(?<=[.!?])\s+")
+_STOP = set(
+    "the and for are was were with that this from have has had not any can will shall may per "
+    "also their they them its into than then there these those such which who what when where "
+    "your you our all one".split()
+)
+
+
+def _terms(text: str) -> set[str]:
+    return {
+        w for w in _TOKEN.findall(_MARK.sub(" ", text.lower())) if len(w) > 2 and w not in _STOP
+    }
+
+
+def claims_for(answer: str, n: int) -> str:
+    """The answer sentences that cite passage n (the whole answer if none can be isolated)."""
+    parts = [s for s in _ANSWER_SENT.split(answer) if f"[{n}]" in s]
+    return " ".join(parts) or answer
+
+
+def best_snippet(passage: str, claim: str, limit: int = 240) -> str:
+    """The passage sentence(s) that best support `claim`, so the snippet (and the viewer's
+    highlight) shows the evidence rather than the start of the chunk. Falls back to the start."""
+    sentences = [x for x in split_sentences(passage) if len(x) >= 20]
+    want = _terms(claim)
+    if not sentences or not want:
+        return snippet(passage, limit)
+    scored = [(len(want & _terms(x)), -len(x), i) for i, x in enumerate(sentences)]
+    overlap, _, i = max(scored)
+    if overlap < 2:
+        return snippet(passage, limit)
+    text = sentences[i]
+    if len(text) < 120 and i + 1 < len(sentences):
+        text = f"{text} {sentences[i + 1]}"
+    return snippet(text, limit)
 
 
 def cited_numbers(answer: str) -> list[int]:
@@ -63,7 +102,7 @@ def build_citations(answer: str, passages: list[Passage]) -> list[Citation]:
                     title=p.title,
                     url=p.url,
                     page=p.page or None,
-                    snippet=snippet(p.text),
+                    snippet=best_snippet(p.text, claims_for(answer, n)),
                     source_id=p.source_id,
                 )
             )

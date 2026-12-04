@@ -23,6 +23,7 @@ export interface Source {
   domain: Exclude<Intent, 'other'>
   url: string
   fetched_at: string
+  pdf: boolean
 }
 
 export interface Health {
@@ -81,6 +82,9 @@ export const api = {
   sources: () => request<Source[]>('/api/sources'),
   health: () => request<Health>('/api/health'),
 }
+
+/** URL of the stored copy of a PDF source, served by the API for the built-in viewer. */
+export const pdfUrl = (sourceId: string) => `${BASE}/api/sources/${encodeURIComponent(sourceId)}/pdf`
 
 export const DOMAIN_LABEL: Record<Intent, string> = {
   academics: 'Academics',

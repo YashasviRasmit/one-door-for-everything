@@ -8,18 +8,19 @@ import json
 import logging
 from contextlib import asynccontextmanager
 from functools import lru_cache
+from pathlib import Path
 from typing import Annotated, Literal
 
-from fastapi import Depends, FastAPI, Request
+from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field
 from slowapi import Limiter
 from slowapi.errors import RateLimitExceeded
 from slowapi.util import get_remote_address
 
 from app.config import DOMAINS, Settings, get_settings
-from app.loader import load_manifest
+from app.loader import SourceDoc, load_manifest
 from app.pipeline import Assistant
 from app.retrieval import Retriever
 from app.store import get_embeddings, get_store
@@ -66,6 +67,7 @@ class SourceOut(BaseModel):
     domain: str
     url: str
     fetched_at: str
+    pdf: bool = Field(description="True if the document can be opened in the built-in PDF viewer")
 
 
 # ---------- dependencies ------------------------------------------------------------
@@ -150,12 +152,49 @@ def domains() -> list[str]:
     return list(DOMAINS)
 
 
+def _local_pdf(doc: SourceDoc, settings: Settings) -> Path | None:
+    """The stored copy of a PDF source, only if it lives inside the data directory."""
+    if not doc.file.lower().endswith(".pdf"):
+        return None
+    root = settings.data_dir.resolve()
+    path = (root / doc.file).resolve()
+    return path if path.is_relative_to(root) and path.is_file() else None
+
+
 @app.get("/api/sources", response_model=list[SourceOut])
 def sources(settings: SettingsDep) -> list[SourceOut]:
     return [
-        SourceOut(id=s.id, title=s.title, domain=s.domain, url=s.url, fetched_at=s.fetched_at)
+        SourceOut(
+            id=s.id,
+            title=s.title,
+            domain=s.domain,
+            url=s.url,
+            fetched_at=s.fetched_at,
+            pdf=_local_pdf(s, settings) is not None,
+        )
         for s in load_manifest(settings.manifest_path)
     ]
+
+
+@app.get(
+    "/api/sources/{source_id}/pdf",
+    response_class=FileResponse,
+    responses={200: {"content": {"application/pdf": {}}}, 404: {"description": "No such PDF"}},
+)
+def source_pdf(source_id: str, settings: SettingsDep) -> FileResponse:
+    """The stored copy of an indexed PDF, for the built-in viewer (same file the answers cite)."""
+    doc = next((d for d in load_manifest(settings.manifest_path) if d.id == source_id), None)
+    path = _local_pdf(doc, settings) if doc else None
+    if path is None:
+        raise HTTPException(status_code=404, detail="No PDF for this source")
+    return FileResponse(
+        path,
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f'inline; filename="{path.name}"',
+            "Cache-Control": "public, max-age=86400",
+        },
+    )
 
 
 def _rate_limit() -> str:

@@ -3,6 +3,22 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { type AskResponse, splitCitations } from './api'
 import App from './App'
+import type { ViewerDoc } from './viewer-context'
+
+// pdf.js needs a real browser (canvas, workers); stand in for the viewer in jsdom.
+vi.mock('./components/PdfViewer', () => ({
+  default: ({ doc, onClose }: { doc: ViewerDoc; onClose: () => void }) => (
+    <div role="dialog" aria-label="PDF viewer">
+      <p>
+        {doc.sourceId} page {String(doc.page ?? 'none')}
+      </p>
+      <p>{doc.snippet ?? 'no snippet'}</p>
+      <button type="button" onClick={onClose}>
+        Close viewer
+      </button>
+    </div>
+  ),
+}))
 
 const answer: AskResponse = {
   answer: 'Students need 75% attendance [1]. Make-up exams need approval [2].',
@@ -90,6 +106,33 @@ describe('Chat', () => {
     render(<App />)
     await userEvent.type(screen.getByLabelText('Your question'), 'hi there{Enter}')
     expect(await screen.findByRole('alert')).toHaveTextContent('Too many requests')
+  })
+})
+
+describe('PDF viewer', () => {
+  it('opens a PDF citation in the built-in viewer at the cited page', async () => {
+    mockFetch(answer)
+    render(<App />)
+    await userEvent.type(screen.getByLabelText('Your question'), 'attendance?{Enter}')
+    await screen.findByRole('article')
+    await userEvent.click(screen.getByText('Examination Manual 2024-25'))
+    const viewer = await screen.findByRole('dialog', { name: 'PDF viewer' })
+    expect(viewer).toHaveTextContent('exam page 12')
+    expect(viewer).toHaveTextContent('attendance 75%')
+    await userEvent.click(screen.getByRole('button', { name: 'Close viewer' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('opens a PDF from the Sources page; web pages stay external links', async () => {
+    mockFetch([
+      { id: 'pp', title: 'Placement Policy', domain: 'placements', url: 'https://x/p.pdf', fetched_at: '2026-12-04', pdf: true },
+      { id: 'l', title: 'Laundry', domain: 'hostel', url: 'https://x/l/', fetched_at: '2026-12-04', pdf: false },
+    ])
+    window.location.hash = '#/sources'
+    render(<App />)
+    await userEvent.click(await screen.findByText('Placement Policy'))
+    expect(await screen.findByRole('dialog', { name: 'PDF viewer' })).toHaveTextContent('pp page none')
+    expect(screen.getByText('Laundry').closest('a')).toHaveAttribute('target', '_blank')
   })
 })
 

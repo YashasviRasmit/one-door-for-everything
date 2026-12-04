@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { DOMAIN_LABEL, type Source, api } from '../api'
 import { DOMAIN_STYLE } from '../theme'
+import { useOpenViewer } from '../viewer-context'
 import { ExternalIcon } from './Icons'
 
 const ORDER: Source['domain'][] = ['academics', 'hostel', 'placements', 'policy']
@@ -8,6 +9,7 @@ const ORDER: Source['domain'][] = ['academics', 'hostel', 'placements', 'policy'
 export function Sources() {
   const [sources, setSources] = useState<Source[] | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const openViewer = useOpenViewer()
 
   useEffect(() => {
     api.sources().then(setSources, (e: Error) => setError(e.message))
@@ -71,13 +73,18 @@ export function Sources() {
                 </h3>
                 <ul className="mt-3 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white shadow-card">
                   {list.map((s) => {
-                    const pdf = s.url.toLowerCase().endsWith('.pdf')
+                    const pdf = s.pdf ?? s.url.toLowerCase().endsWith('.pdf')
                     return (
                       <li key={s.id}>
                         <a
                           href={s.url}
                           target="_blank"
                           rel="noopener noreferrer"
+                          onClick={(e) => {
+                            if (!pdf || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey) return
+                            e.preventDefault()
+                            openViewer({ sourceId: s.id, title: s.title, url: s.url })
+                          }}
                           className="group flex items-center gap-3 px-4 py-3 transition hover:bg-paper"
                         >
                           <span
@@ -89,7 +96,9 @@ export function Sources() {
                           </span>
                           <span className="min-w-0 flex-1 truncate text-sm group-hover:text-accent">
                             {s.title}
-                            <span className="sr-only"> (opens in a new tab)</span>
+                            <span className="sr-only">
+                              {pdf ? ' (opens the PDF viewer)' : ' (opens in a new tab)'}
+                            </span>
                           </span>
                           <span className="hidden shrink-0 text-xs text-muted sm:inline">
                             fetched {s.fetched_at.slice(0, 10)}
