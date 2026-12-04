@@ -5,6 +5,16 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>One Door — Bennett University assistant</title>
+    <meta name="theme-color" content="#f7f6f3" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#141413" media="(prefers-color-scheme: dark)" />
+    <script>
+      // Apply the saved (or OS) theme before the first paint, so dark mode never flashes white.
+      try {
+        var t = localStorage.getItem('one-door-theme')
+        if (t !== 'dark' && t !== 'light') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+        document.documentElement.dataset.theme = t
+      } catch (e) {}
+    </script>
     <meta name="description" content="Ask about academics, hostel, placements and policies. Answers come from official Bennett University documents." />
   </head>
   <body>

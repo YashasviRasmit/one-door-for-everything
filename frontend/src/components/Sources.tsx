@@ -75,7 +75,7 @@ export function Sources() {
                   </span>
                   {DOMAIN_LABEL[domain]} <span className="font-mono text-xs text-muted">{list.length}</span>
                 </h3>
-                <ul className="mt-4 divide-y divide-line overflow-hidden rounded-xl border border-line bg-white">
+                <ul className="mt-4 divide-y divide-line overflow-hidden rounded-xl border border-line bg-card">
                   {list.map((s) => {
                     const pdf = s.pdf ?? s.url.toLowerCase().endsWith('.pdf')
                     return (

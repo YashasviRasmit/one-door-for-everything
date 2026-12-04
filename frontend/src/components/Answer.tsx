@@ -62,13 +62,13 @@ function SourceCard({ group }: { group: SourceGroup }) {
   const pdf = isPdfUrl(citation.url)
   const first = pages[0]
   return (
-    <div className="group relative flex h-full min-w-0 items-start gap-3 rounded-lg border border-line bg-surface px-3.5 py-3 text-xs text-ink transition duration-200 hover:bg-white hover:shadow-lift">
+    <div className="group relative flex h-full min-w-0 items-start gap-3 rounded-lg border border-line bg-surface px-3.5 py-3 text-xs text-ink transition duration-200 hover:bg-card hover:shadow-lift">
       <span className="mt-px flex shrink-0 gap-0.5" aria-label={`Source ${ids.join(', ')}`}>
         {ids.map((id) => (
           <span
             key={id}
             aria-hidden
-            className="flex h-5 min-w-5 items-center justify-center rounded-[4px] border border-line bg-white px-1 font-mono text-[10.5px] font-medium text-ink-strong"
+            className="flex h-5 min-w-5 items-center justify-center rounded-[4px] border border-line bg-card px-1 font-mono text-[10.5px] font-medium text-ink-strong"
           >
             {id}
           </span>
@@ -97,7 +97,7 @@ function SourceCard({ group }: { group: SourceGroup }) {
                 target="_blank"
                 rel="noopener noreferrer"
                 title={p.snippet}
-                className="relative z-10 rounded-[4px] border border-line bg-white px-1.5 py-px font-mono text-[10.5px] text-ink transition hover:border-ink-strong hover:text-ink-strong"
+                className="relative z-10 rounded-[4px] border border-line bg-card px-1.5 py-px font-mono text-[10.5px] text-ink transition hover:border-ink-strong hover:text-ink-strong"
               >
                 {pageLabel(p)}
               </a>
@@ -149,7 +149,7 @@ function OfficialPdfs({ pdfs }: { pdfs: OfficialPdf[] }) {
                 e.preventDefault()
                 open({ sourceId: p.source_id, title: p.title, url: p.url })
               }}
-              className="inline-flex max-w-full items-start gap-1.5 rounded-lg border border-line bg-white px-3 py-1.5 text-left text-xs font-medium leading-5 text-ink-strong transition duration-200 hover:shadow-lift"
+              className="inline-flex max-w-full items-start gap-1.5 rounded-lg border border-line bg-card px-3 py-1.5 text-left text-xs font-medium leading-5 text-ink-strong transition duration-200 hover:shadow-lift"
             >
               <FileIcon className="mt-[3px] h-3.5 w-3.5 shrink-0 text-muted" />
               <span className="line-clamp-2">{p.title}</span>
@@ -180,7 +180,7 @@ export function AnswerBody({ response }: { response: AskResponse }) {
             target="_blank"
             rel="noopener noreferrer"
             title={c.snippet}
-            className="relative -top-1.5 mx-0.5 inline-flex h-4 min-w-4 items-center justify-center rounded-[4px] border border-line bg-surface px-1 font-mono text-[10px] text-ink-strong no-underline transition hover:border-ink-strong hover:bg-ink-strong hover:text-white"
+            className="relative -top-1.5 mx-0.5 inline-flex h-4 min-w-4 items-center justify-center rounded-[4px] border border-line bg-surface px-1 font-mono text-[10px] text-ink-strong no-underline transition hover:border-ink-strong hover:bg-ink-strong hover:text-on-ink"
             aria-label={`Source ${part}: ${c.title}`}
           >
             {part}
@@ -260,7 +260,7 @@ function Suggestions({ items }: { items: Suggestion[] }) {
                   e.preventDefault()
                   open({ sourceId: s.source_id, title: s.title, url: s.url, page: s.page })
                 }}
-                className="inline-flex max-w-full items-start gap-1.5 rounded-lg border border-line bg-white px-3 py-1.5 text-left text-xs font-medium leading-5 text-ink-strong transition duration-200 hover:shadow-lift"
+                className="inline-flex max-w-full items-start gap-1.5 rounded-lg border border-line bg-card px-3 py-1.5 text-left text-xs font-medium leading-5 text-ink-strong transition duration-200 hover:shadow-lift"
               >
                 <FileIcon className="mt-[3px] h-3.5 w-3.5 shrink-0 text-muted" />
                 <span className="line-clamp-2">{s.title}</span>

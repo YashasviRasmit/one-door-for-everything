@@ -228,3 +228,49 @@ describe('Sources page', () => {
     expect(screen.getByRole('heading', { name: /Hostel & campus/ })).toBeInTheDocument()
   })
 })
+
+describe('Theme', () => {
+  afterEach(() => {
+    localStorage.clear()
+    delete document.documentElement.dataset.theme
+  })
+
+  it('toggles dark mode on <html> and remembers the choice', async () => {
+    mockFetch({ status: 'ok', documents: 86, chunks: 2235, embedding_model: 'm' })
+    render(<App />)
+    const toggle = screen.getByRole('button', { name: 'Switch to dark mode' })
+    expect(document.documentElement.dataset.theme).toBe('light')
+    await userEvent.click(toggle)
+    expect(document.documentElement.dataset.theme).toBe('dark')
+    expect(localStorage.getItem('one-door-theme')).toBe('dark')
+    expect(screen.getByRole('button', { name: 'Switch to light mode' })).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  it('starts from a saved choice', () => {
+    localStorage.setItem('one-door-theme', 'dark')
+    mockFetch({ status: 'ok', documents: 86, chunks: 2235, embedding_model: 'm' })
+    render(<App />)
+    expect(document.documentElement.dataset.theme).toBe('dark')
+  })
+})
+
+describe('Thinking orb', () => {
+  it('shows a searching orb while a question is in flight', async () => {
+    let resolve: (v: unknown) => void = () => {}
+    const pendingAnswer = new Promise((r) => (resolve = r))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string) =>
+        url === '/api/ask'
+          ? pendingAnswer
+          : Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ documents: 1, chunks: 1 }) }),
+      ),
+    )
+    render(<App />)
+    await userEvent.type(screen.getByLabelText('Your question'), 'attendance?{Enter}')
+    expect(await screen.findByRole('img', { name: 'Searching the documents' })).toHaveAttribute('data-orb', 'searching')
+    resolve({ ok: true, status: 200, json: () => Promise.resolve(answer) })
+    await screen.findByRole('article')
+    expect(screen.queryByRole('img', { name: 'Searching the documents' })).not.toBeInTheDocument()
+  })
+})

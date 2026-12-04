@@ -6,6 +6,7 @@ import {
   getDocument,
 } from 'pdfjs-dist'
 import workerSrc from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
+import { ThinkingOrb } from 'thinking-orbs'
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { pdfUrl } from '../api'
 import { highlight } from '../highlight'
@@ -194,14 +195,14 @@ export default function PdfViewer({ doc, onClose }: { doc: ViewerDoc; onClose: (
 
   return (
     <div className="fixed inset-0 z-50 flex" role="presentation">
-      <div aria-hidden className="hidden flex-1 bg-ink/35 backdrop-blur-[2px] md:block" onClick={onClose} />
+      <div aria-hidden className="hidden flex-1 bg-black/40 backdrop-blur-[2px] md:block" onClick={onClose} />
       <section
         role="dialog"
         aria-modal="true"
         aria-labelledby="pdf-title"
         className="rise flex h-full w-full flex-col border-l border-line bg-paper md:w-[min(880px,72vw)]"
       >
-        <header className="border-b border-line bg-white">
+        <header className="border-b border-line bg-card">
           <div className="flex items-center gap-3 px-4 py-3">
             <span aria-hidden className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-pale-red text-pale-red-ink">
               <FileIcon className="h-5 w-5" />
@@ -255,7 +256,7 @@ export default function PdfViewer({ doc, onClose }: { doc: ViewerDoc; onClose: (
                 value={pageInput}
                 onChange={(e) => setPageInput(e.target.value.replace(/\D/g, ''))}
                 onBlur={goTo}
-                className="h-7 w-11 rounded-md border border-line bg-white text-center text-sm text-ink tabular-nums focus:border-accent focus:outline-none"
+                className="h-7 w-11 rounded-md border border-line bg-card text-center text-sm text-ink tabular-nums focus:border-accent focus:outline-none"
               />
               <span>of {pages || '…'}</span>
             </form>
@@ -272,7 +273,7 @@ export default function PdfViewer({ doc, onClose }: { doc: ViewerDoc; onClose: (
               <button
                 type="button"
                 onClick={() => setPage(citedPage)}
-                className="ml-1 rounded-md border border-line bg-white px-2 py-1 text-xs font-medium text-ink-strong transition hover:bg-ink-strong hover:text-white"
+                className="ml-1 rounded-md border border-line bg-card px-2 py-1 text-xs font-medium text-ink-strong transition hover:bg-ink-strong hover:text-on-ink"
               >
                 Back to cited page {citedPage}
               </button>
@@ -313,7 +314,7 @@ export default function PdfViewer({ doc, onClose }: { doc: ViewerDoc; onClose: (
                 <button
                   type="button"
                   onClick={() => setQuoteOpen((o) => !o)}
-                  className="shrink-0 rounded px-1.5 py-0.5 font-medium text-pale-yellow-ink hover:bg-white/60"
+                  className="shrink-0 rounded px-1.5 py-0.5 font-medium text-pale-yellow-ink hover:bg-card/60"
                   aria-expanded={quoteOpen}
                 >
                   {quoteOpen ? 'Less' : 'More'}
@@ -339,11 +340,10 @@ export default function PdfViewer({ doc, onClose }: { doc: ViewerDoc; onClose: (
                 <div ref={textRef} className="textLayer" />
                 {rendering && (
                   <div className="absolute inset-0 flex min-h-40 min-w-40 items-center justify-center bg-white/70">
-                    <span className="flex items-center gap-1.5 text-sm text-muted">
-                      <span className="dot h-1.5 w-1.5 rounded-full bg-ink-strong" />
-                      <span className="dot h-1.5 w-1.5 rounded-full bg-ink-strong" />
-                      <span className="dot h-1.5 w-1.5 rounded-full bg-ink-strong" />
-                      <span className="ml-1">Loading page…</span>
+                    <span className="flex items-center gap-2 text-sm text-stone-500">
+                      {/* The page is always white paper, so the orb is pinned to dark ink. */}
+                      <ThinkingOrb state="working" size={20} theme="light" aria-hidden />
+                      Loading page…
                     </span>
                   </div>
                 )}

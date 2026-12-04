@@ -1,5 +1,6 @@
 import { type CSSProperties, type FormEvent, type KeyboardEvent, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { type AskResponse, type Health, type Intent, ServerUnreachableError, api } from '../api'
+import { ThinkingOrb } from 'thinking-orbs'
 import { DOMAIN_STYLE } from '../theme'
 import { AssistantMessage } from './Answer'
 import { DoorIcon, PlusIcon, SendIcon } from './Icons'
@@ -22,7 +23,7 @@ function Avatar() {
   return (
     <span
       aria-hidden
-      className="mt-1 hidden h-7 w-7 shrink-0 items-center justify-center rounded-md bg-ink-strong text-white sm:flex"
+      className="mt-1 hidden h-7 w-7 shrink-0 items-center justify-center rounded-md bg-ink-strong text-on-ink sm:flex"
     >
       <DoorIcon className="h-3.5 w-3.5" />
     </span>
@@ -72,7 +73,8 @@ function useHealth() {
 
 function EmptyState({ onPick, health }: { onPick: (q: string) => void; health: Health | null }) {
   return (
-    <section aria-labelledby="empty-title" className="pt-6 pb-10 sm:pt-20">
+    <section aria-labelledby="empty-title" className="pt-6 pb-10 sm:pt-16">
+      <ThinkingOrb state="breathing" size={64} aria-hidden className="rise -ml-2 mb-6" />
       {health && (
         <p className="rise inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.08em] text-muted">
           <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-pale-green-ink" />
@@ -99,7 +101,7 @@ function EmptyState({ onPick, health }: { onPick: (q: string) => void; health: H
               <button
                 type="button"
                 onClick={() => onPick(ex.question)}
-                className={`group flex h-full w-full flex-col justify-between gap-8 rounded-xl border border-line bg-white p-6 text-left transition duration-200 hover:shadow-lift active:scale-[0.99] ${s.ring}`}
+                className={`group flex h-full w-full flex-col justify-between gap-8 rounded-xl border border-line bg-card p-6 text-left transition duration-200 hover:shadow-lift active:scale-[0.99] ${s.ring}`}
               >
                 <span
                   className={`inline-flex w-fit items-center gap-1.5 rounded-full px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-[0.06em] ${s.tile}`}
@@ -213,7 +215,7 @@ export function Chat() {
                   type="button"
                   onClick={newChat}
                   disabled={pending}
-                  className="inline-flex items-center gap-1.5 rounded-md border border-line bg-white px-2.5 py-1.5 text-xs font-medium text-muted transition hover:text-ink-strong active:scale-[0.98] disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-line bg-card px-2.5 py-1.5 text-xs font-medium text-muted transition hover:text-ink-strong active:scale-[0.98] disabled:opacity-50"
                 >
                   <PlusIcon className="h-3.5 w-3.5" />
                   New chat
@@ -235,7 +237,7 @@ export function Chat() {
                           className={`min-w-0 flex-1 rounded-xl rounded-tl-[4px] border p-5 sm:p-6 ${
                             m.response.status === 'not_found'
                               ? 'border-pale-yellow-ink/15 bg-pale-yellow/45'
-                              : 'border-line bg-white'
+                              : 'border-line bg-card'
                           }`}
                         >
                           <span className="sr-only">Answer: </span>
@@ -257,16 +259,17 @@ export function Chat() {
                   </li>
                 ))}
                 {pending && (
-                  <li className="rise flex gap-3" aria-label="Looking through the documents">
-                    <Avatar />
-                    <div className="flex items-center gap-1.5 rounded-xl rounded-tl-[4px] border border-line bg-white px-4 py-3 text-muted">
-                      <span className="dot h-1.5 w-1.5 rounded-full bg-ink-strong" />
-                      <span className="dot h-1.5 w-1.5 rounded-full bg-ink-strong" />
-                      <span className="dot h-1.5 w-1.5 rounded-full bg-ink-strong" />
-                      <span className="ml-2 text-sm">
-                        {waiting ? 'Waiting for the server to start…' : 'Searching official documents…'}
-                      </span>
-                    </div>
+                  <li className="rise flex items-center gap-3" aria-label="Looking through the documents">
+                    {/* The orb sits where the answer's avatar will appear. */}
+                    <ThinkingOrb
+                      state={waiting ? 'connecting' : 'searching'}
+                      size={32}
+                      aria-label={waiting ? 'Waiting for the server' : 'Searching the documents'}
+                      className="-ml-0.5 shrink-0"
+                    />
+                    <span className="text-sm text-muted">
+                      {waiting ? 'Waiting for the server to start…' : 'Searching official documents…'}
+                    </span>
                   </li>
                 )}
               </ol>
@@ -283,12 +286,12 @@ export function Chat() {
               role="status"
               className="mb-2 flex items-center gap-2 rounded-lg border border-pale-yellow-ink/15 bg-pale-yellow px-3 py-2 text-xs text-pale-yellow-ink"
             >
-              <span aria-hidden className="dot h-1.5 w-1.5 rounded-full bg-pale-yellow-ink" />
+              <ThinkingOrb state="connecting" size={20} aria-hidden className="shrink-0" />
               Connecting to the server… it can take about 30 seconds after it starts. You can type
               your question now; it will be sent once the server is ready.
             </p>
           )}
-          <div className="flex items-end gap-2 rounded-xl border border-line bg-white p-1.5 pl-4 transition duration-200 focus-within:border-ink/30 focus-within:shadow-lift">
+          <div className="flex items-end gap-2 rounded-xl border border-line bg-card p-1.5 pl-4 transition duration-200 focus-within:border-ink/30 focus-within:shadow-lift">
             <label htmlFor="question" className="sr-only">
               Your question
             </label>
@@ -312,7 +315,7 @@ export function Chat() {
               type="submit"
               aria-label="Ask"
               disabled={pending || !input.trim()}
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-ink-strong text-white transition hover:bg-accent-strong active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-line disabled:text-muted"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-ink-strong text-on-ink transition hover:bg-accent-strong active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-line disabled:text-muted"
             >
               <SendIcon className="h-[18px] w-[18px]" />
             </button>
