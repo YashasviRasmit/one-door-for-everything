@@ -123,6 +123,37 @@ describe('PDF viewer', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
+  it('offers the official PDFs a cited web page links to, and opens them in the viewer', async () => {
+    const form = { source_id: 're-eval', title: 'Re-evaluation Form', url: 'https://example.edu/re-eval.pdf' }
+    mockFetch({
+      ...answer,
+      answer: 'Apply to the COE within 15 days [1]. The manual has the rules [2].',
+      citations: [
+        { id: 1, title: 'Examination Department', url: 'https://example.edu/exams/', page: null, snippet: 's', source_id: 'exam-page',
+          official_pdfs: [form, { source_id: 'exam', title: 'Examination Manual 2024-25', url: 'https://example.edu/manual.pdf' }] },
+        answer.citations[0],
+      ],
+    })
+    render(<App />)
+    await userEvent.type(screen.getByLabelText('Your question'), 're-evaluation?{Enter}')
+    await screen.findByRole('article')
+    // The manual is already cited, so only the form is offered.
+    expect(screen.getByText('Official PDFs')).toBeInTheDocument()
+    expect(screen.getAllByText('Examination Manual 2024-25')).toHaveLength(1)
+    const link = screen.getByText('Re-evaluation Form').closest('a')!
+    expect(link).toHaveAttribute('href', 'https://example.edu/re-eval.pdf')
+    await userEvent.click(link)
+    expect(await screen.findByRole('dialog', { name: 'PDF viewer' })).toHaveTextContent('re-eval page none')
+  })
+
+  it('shows no official PDFs row when cited pages link to none', async () => {
+    mockFetch(answer)
+    render(<App />)
+    await userEvent.type(screen.getByLabelText('Your question'), 'attendance?{Enter}')
+    await screen.findByRole('article')
+    expect(screen.queryByText('Official PDFs')).not.toBeInTheDocument()
+  })
+
   it('opens a PDF from the Sources page; web pages stay external links', async () => {
     mockFetch([
       { id: 'pp', title: 'Placement Policy', domain: 'placements', url: 'https://x/p.pdf', fetched_at: '2026-12-04', pdf: true },

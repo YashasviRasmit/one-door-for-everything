@@ -1,8 +1,8 @@
 import { type MouseEvent, useState } from 'react'
-import { type AskResponse, type Citation, DOMAIN_LABEL, splitCitations } from '../api'
+import { type AskResponse, type Citation, DOMAIN_LABEL, type OfficialPdf, splitCitations } from '../api'
 import { DOMAIN_STYLE } from '../theme'
 import { isPdfUrl, useOpenViewer } from '../viewer-context'
-import { CheckIcon, CopyIcon, ExternalIcon, InfoIcon, ShieldIcon } from './Icons'
+import { CheckIcon, CopyIcon, ExternalIcon, FileIcon, InfoIcon, ShieldIcon } from './Icons'
 
 export function IntentTag({ intent }: { intent: AskResponse['intent'] }) {
   const style = DOMAIN_STYLE[intent]
@@ -81,6 +81,55 @@ export function CitationChip({ citation, ids = [citation.id] }: { citation: Cita
       <ExternalIcon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted opacity-0 transition group-hover:opacity-100" />
       <span className="sr-only">{pdf ? '(opens the PDF viewer)' : '(opens in a new tab)'}</span>
     </a>
+  )
+}
+
+const MAX_OFFICIAL_PDFS = 4
+
+/** Official PDFs linked from the cited web pages, minus PDFs the answer already cites. */
+function officialPdfs(citations: Citation[]): OfficialPdf[] {
+  const cited = new Set(citations.map((c) => c.source_id))
+  const seen = new Set<string>()
+  const out: OfficialPdf[] = []
+  for (const c of citations) {
+    for (const p of c.official_pdfs ?? []) {
+      if (cited.has(p.source_id) || seen.has(p.source_id)) continue
+      seen.add(p.source_id)
+      out.push(p)
+    }
+  }
+  return out.slice(0, MAX_OFFICIAL_PDFS)
+}
+
+function OfficialPdfs({ pdfs }: { pdfs: OfficialPdf[] }) {
+  const open = useOpenViewer()
+  return (
+    <div className="mt-3">
+      <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted">
+        Official PDFs
+      </h3>
+      <ul className="flex flex-wrap gap-2">
+        {pdfs.map((p) => (
+          <li key={p.source_id}>
+            <a
+              href={p.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(e) => {
+                if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return
+                e.preventDefault()
+                open({ sourceId: p.source_id, title: p.title, url: p.url })
+              }}
+              className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1 text-xs font-medium text-ink transition hover:border-accent/50 hover:bg-accent-soft/60"
+            >
+              <FileIcon className="h-3.5 w-3.5 shrink-0 text-accent" />
+              <span className="truncate">{p.title}</span>
+              <span className="sr-only">(opens the PDF viewer)</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
   )
 }
 
@@ -176,6 +225,9 @@ export function AssistantMessage({ response }: { response: AskResponse }) {
               </li>
             ))}
           </ul>
+          {officialPdfs(response.citations).length > 0 && (
+            <OfficialPdfs pdfs={officialPdfs(response.citations)} />
+          )}
         </div>
       )}
     </div>

@@ -22,6 +22,7 @@ from slowapi.util import get_remote_address
 from app.config import DOMAINS, Settings, get_settings
 from app.loader import SourceDoc, load_manifest
 from app.pipeline import Assistant
+from app.related import rank, related_pdfs
 from app.retrieval import Retriever
 from app.store import get_embeddings, get_store
 
@@ -35,6 +36,12 @@ class AskRequest(BaseModel):
     )
 
 
+class OfficialPdf(BaseModel):
+    source_id: str
+    title: str
+    url: str
+
+
 class CitationOut(BaseModel):
     id: int
     title: str
@@ -42,6 +49,10 @@ class CitationOut(BaseModel):
     page: int | None
     snippet: str
     source_id: str
+    official_pdfs: list[OfficialPdf] = Field(
+        default=[],
+        description="Indexed official PDFs that a cited web page links to, most relevant first",
+    )
 
 
 class AskResponse(BaseModel):
@@ -205,5 +216,10 @@ def _rate_limit() -> str:
 @app.post("/api/ask", response_model=AskResponse)
 @limiter.limit(_rate_limit)
 def ask(request: Request, body: AskRequest) -> AskResponse:  # noqa: ARG001 (slowapi needs it)
-    result = get_assistant().ask(body.question)
-    return AskResponse(**result.to_dict())
+    result = get_assistant().ask(body.question).to_dict()
+    settings = app.dependency_overrides.get(get_settings, get_settings)()
+    related = related_pdfs(settings.manifest_path, settings.data_dir)
+    for c in result["citations"]:
+        pdfs = rank(related.get(c["source_id"], []), f"{body.question} {c['snippet']}")
+        c["official_pdfs"] = [{"source_id": i, "title": t, "url": u} for i, t, u in pdfs]
+    return AskResponse(**result)

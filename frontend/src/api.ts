@@ -7,6 +7,14 @@ export interface Citation {
   page: number | null
   snippet: string
   source_id: string
+  /** Indexed official PDFs that a cited web page links to, most relevant first. */
+  official_pdfs?: OfficialPdf[]
+}
+
+export interface OfficialPdf {
+  source_id: string
+  title: string
+  url: string
 }
 
 export interface AskResponse {

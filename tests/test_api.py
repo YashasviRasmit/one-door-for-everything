@@ -95,3 +95,19 @@ def test_source_pdf_404s(client) -> None:
     assert client.get("/api/sources/library/pdf").status_code == 404  # not a PDF
     assert client.get("/api/sources/nope/pdf").status_code == 404
     assert client.get("/api/sources/..%2F..%2Fapp%2Fmain.py/pdf").status_code == 404
+
+
+def test_ask_attaches_official_pdfs_of_cited_web_pages(client, monkeypatch) -> None:
+    linked = {"hostel": [("hostel-policy", "Hostel Policy 2026-27", "https://example.edu/h.pdf")]}
+    monkeypatch.setattr(main, "related_pdfs", lambda *_: linked)
+    body = client.post("/api/ask", json={"question": "Are hostel rooms air conditioned?"}).json()
+    hostel = [c for c in body["citations"] if c["source_id"] == "hostel"]
+    assert hostel[0]["official_pdfs"] == [
+        {
+            "source_id": "hostel-policy",
+            "title": "Hostel Policy 2026-27",
+            "url": "https://example.edu/h.pdf",
+        }
+    ]
+    others = [c for c in body["citations"] if c["source_id"] != "hostel"]
+    assert all(c["official_pdfs"] == [] for c in others)
