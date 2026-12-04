@@ -23,6 +23,15 @@ export interface AskResponse {
   intent: Intent
   latency_ms: number
   status: 'answered' | 'not_found' | 'refused'
+  /** When nothing answers the question: the closest official documents, best first. */
+  suggestions?: Suggestion[]
+}
+
+export interface Suggestion {
+  source_id: string
+  title: string
+  url: string
+  page: number | null
 }
 
 export interface Source {

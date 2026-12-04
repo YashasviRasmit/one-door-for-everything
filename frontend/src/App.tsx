@@ -23,8 +23,8 @@ export default function App() {
     <a
       href={target === 'chat' ? '#/' : '#/sources'}
       aria-current={page === target ? 'page' : undefined}
-      className={`rounded-md px-3 py-1.5 text-sm font-medium transition ${
-        page === target ? 'bg-white text-ink shadow-card' : 'text-muted hover:text-ink'
+      className={`rounded-[5px] px-3 py-1 text-[13px] font-medium transition ${
+        page === target ? 'bg-white text-ink-strong ring-1 ring-line' : 'text-muted hover:text-ink-strong'
       }`}
     >
       {label}
@@ -40,21 +40,25 @@ export default function App() {
         >
           Skip to content
         </a>
-        <header className="sticky top-0 z-10 border-b border-line/80 bg-paper/80 backdrop-blur-md">
-          <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-2.5 sm:px-6">
+        <header className="sticky top-0 z-10 border-b border-line bg-paper/80 backdrop-blur-md">
+          <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-3 sm:px-6">
             <a href="#/" className="flex items-center gap-2.5 rounded-lg" aria-label="One Door, home">
               <span
                 aria-hidden
-                className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-accent to-accent-strong text-white shadow-sm"
+                className="flex h-7 w-7 items-center justify-center rounded-md bg-ink-strong text-white"
               >
-                <DoorIcon className="h-[18px] w-[18px]" />
+                <DoorIcon className="h-4 w-4" />
               </span>
               <span className="leading-tight">
-                <span className="block text-[15px] font-semibold tracking-tight">One Door</span>
-                <span className="hidden text-xs text-muted sm:block">Bennett University, answered</span>
+                <span className="block font-serif text-[19px] font-medium tracking-[-0.02em] text-ink-strong">
+                  One Door
+                </span>
+                <span className="hidden font-mono text-[10px] uppercase tracking-[0.08em] text-muted sm:block">
+                  Bennett University, answered
+                </span>
               </span>
             </a>
-            <nav aria-label="Main" className="flex gap-0.5 rounded-lg bg-stone-200/60 p-0.5">
+            <nav aria-label="Main" className="flex gap-0.5 rounded-md border border-line bg-accent-soft p-0.5">
               {link('chat', 'Chat')}
               {link('sources', 'Sources')}
             </nav>

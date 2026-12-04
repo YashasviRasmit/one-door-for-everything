@@ -189,7 +189,7 @@ export default function PdfViewer({ doc, onClose }: { doc: ViewerDoc; onClose: (
   }
 
   const btn =
-    'flex h-8 w-8 items-center justify-center rounded-lg text-muted transition hover:bg-stone-100 hover:text-ink disabled:pointer-events-none disabled:opacity-35'
+    'flex h-8 w-8 items-center justify-center rounded-md text-muted transition hover:bg-accent-soft hover:text-ink-strong active:scale-[0.96] disabled:pointer-events-none disabled:opacity-35'
   const snippet = doc.snippet?.replace(/…$/, '…')
 
   return (
@@ -199,11 +199,11 @@ export default function PdfViewer({ doc, onClose }: { doc: ViewerDoc; onClose: (
         role="dialog"
         aria-modal="true"
         aria-labelledby="pdf-title"
-        className="rise flex h-full w-full flex-col bg-stone-100 shadow-2xl md:w-[min(880px,72vw)]"
+        className="rise flex h-full w-full flex-col border-l border-line bg-paper md:w-[min(880px,72vw)]"
       >
         <header className="border-b border-line bg-white">
           <div className="flex items-center gap-3 px-4 py-3">
-            <span aria-hidden className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-700">
+            <span aria-hidden className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-pale-red text-pale-red-ink">
               <FileIcon className="h-5 w-5" />
             </span>
             <div className="min-w-0 flex-1">
@@ -272,7 +272,7 @@ export default function PdfViewer({ doc, onClose }: { doc: ViewerDoc; onClose: (
               <button
                 type="button"
                 onClick={() => setPage(citedPage)}
-                className="ml-1 rounded-md bg-accent-soft px-2 py-1 text-xs font-medium text-accent transition hover:bg-accent hover:text-white"
+                className="ml-1 rounded-md border border-line bg-white px-2 py-1 text-xs font-medium text-ink-strong transition hover:bg-ink-strong hover:text-white"
               >
                 Back to cited page {citedPage}
               </button>
@@ -284,7 +284,7 @@ export default function PdfViewer({ doc, onClose }: { doc: ViewerDoc; onClose: (
               <button
                 type="button"
                 onClick={() => setZoom('fit')}
-                className="min-w-16 rounded-md px-1.5 py-1 text-xs tabular-nums text-muted transition hover:bg-stone-100 hover:text-ink"
+                className="min-w-16 rounded-md px-1.5 py-1 text-xs tabular-nums text-muted transition hover:bg-accent-soft hover:text-ink-strong"
                 title="Fit to width"
               >
                 {zoom === 'fit' ? 'Fit width' : `${Math.round(scale * 100)}%`}
@@ -296,13 +296,13 @@ export default function PdfViewer({ doc, onClose }: { doc: ViewerDoc; onClose: (
           </div>
 
           {snippet && (
-            <div className="border-t border-amber-200 bg-amber-50 px-4 py-2.5 text-xs text-amber-950">
+            <div className="border-t border-pale-yellow-ink/15 bg-pale-yellow px-4 py-2.5 text-xs text-ink-strong">
               <div className="flex items-start gap-2">
-                <span aria-hidden className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500" />
+                <span aria-hidden className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-pale-yellow-ink" />
                 <div className="min-w-0 flex-1">
                   <p className="font-semibold">
                     Cited passage
-                    <span className="font-normal text-amber-800" aria-live="polite">
+                    <span className="font-normal text-pale-yellow-ink" aria-live="polite">
                       {onCitedPage && textState === 'highlighted' && ' · highlighted on this page'}
                       {onCitedPage && textState === 'scanned' && ' · this page is a scan, so it can’t be highlighted'}
                       {onCitedPage && textState === 'not-found' && ' · on this page'}
@@ -313,7 +313,7 @@ export default function PdfViewer({ doc, onClose }: { doc: ViewerDoc; onClose: (
                 <button
                   type="button"
                   onClick={() => setQuoteOpen((o) => !o)}
-                  className="shrink-0 rounded px-1.5 py-0.5 font-medium text-amber-800 hover:bg-amber-100"
+                  className="shrink-0 rounded px-1.5 py-0.5 font-medium text-pale-yellow-ink hover:bg-white/60"
                   aria-expanded={quoteOpen}
                 >
                   {quoteOpen ? 'Less' : 'More'}
@@ -325,7 +325,7 @@ export default function PdfViewer({ doc, onClose }: { doc: ViewerDoc; onClose: (
 
         <div ref={scrollRef} className="relative min-h-0 flex-1 overflow-auto">
           {error ? (
-            <div role="alert" className="m-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+            <div role="alert" className="m-6 rounded-lg border border-pale-red-ink/15 bg-pale-red p-4 text-sm text-pale-red-ink">
               Couldn’t open this PDF: {error}{' '}
               <a href={doc.url} target="_blank" rel="noopener noreferrer" className="font-medium underline">
                 Open the original instead
@@ -340,9 +340,9 @@ export default function PdfViewer({ doc, onClose }: { doc: ViewerDoc; onClose: (
                 {rendering && (
                   <div className="absolute inset-0 flex min-h-40 min-w-40 items-center justify-center bg-white/70">
                     <span className="flex items-center gap-1.5 text-sm text-muted">
-                      <span className="dot h-1.5 w-1.5 rounded-full bg-accent" />
-                      <span className="dot h-1.5 w-1.5 rounded-full bg-accent" />
-                      <span className="dot h-1.5 w-1.5 rounded-full bg-accent" />
+                      <span className="dot h-1.5 w-1.5 rounded-full bg-ink-strong" />
+                      <span className="dot h-1.5 w-1.5 rounded-full bg-ink-strong" />
+                      <span className="dot h-1.5 w-1.5 rounded-full bg-ink-strong" />
                       <span className="ml-1">Loading page…</span>
                     </span>
                   </div>

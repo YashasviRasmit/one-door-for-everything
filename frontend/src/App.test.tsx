@@ -68,9 +68,9 @@ describe('Chat', () => {
     expect(article).toHaveTextContent('Detected topic: Academics')
     expect(fetchMock).toHaveBeenCalledWith('/api/ask', expect.objectContaining({ method: 'POST' }))
     const chip = screen.getByText('Examination Manual 2024-25').closest('a')!
-    expect(chip).toHaveTextContent('p. 12')
     expect(chip).toHaveAttribute('href', 'https://example.edu/manual.pdf#page=12')
     expect(chip).toHaveAttribute('target', '_blank')
+    expect(screen.getByRole('link', { name: 'p. 12' })).toHaveAttribute('href', 'https://example.edu/manual.pdf#page=12')
     expect(screen.getByRole('link', { name: 'Source 2: First Ordinance' })).toBeInTheDocument()
   })
 
@@ -86,6 +86,33 @@ describe('Chat', () => {
     await screen.findByRole('article')
     expect(screen.getAllByText('Residential Facilities')).toHaveLength(1)
     expect(screen.getByLabelText('Source 1, 2')).toBeInTheDocument()
+  })
+
+  it('shows one card per document, with a link for each cited page', async () => {
+    const at = (id: number, page: number) => ({
+      id, title: 'Internship Policy', url: 'https://example.edu/intern.pdf', page, snippet: `s${page}`, source_id: 'intern',
+    })
+    mockFetch({ ...answer, answer: 'Get written consent [1][2]. Self-arranged ones need approval [3].', citations: [at(1, 6), at(2, 4), at(3, 6)] })
+    render(<App />)
+    await userEvent.type(screen.getByLabelText('Your question'), 'NOC?{Enter}')
+    await screen.findByRole('article')
+    expect(screen.getAllByText('Internship Policy')).toHaveLength(1)
+    expect(screen.getByLabelText('Source 1, 2, 3')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'p. 4' })).toHaveAttribute('href', 'https://example.edu/intern.pdf#page=4')
+    expect(screen.getByRole('link', { name: 'p. 6' })).toHaveAttribute('href', 'https://example.edu/intern.pdf#page=6')
+    await userEvent.click(screen.getByRole('link', { name: 'p. 6' }))
+    expect(await screen.findByRole('dialog', { name: 'PDF viewer' })).toHaveTextContent('intern page 6')
+  })
+
+  it('renders bullet lists and bold text in answers', async () => {
+    mockFetch({ ...answer, answer: 'Outlets:\n- **Cafeteria** [1]\n- Juice bar [2]' })
+    render(<App />)
+    await userEvent.type(screen.getByLabelText('Your question'), 'food?{Enter}')
+    const article = await screen.findByRole('article')
+    const items = article.querySelectorAll('ul.list-disc > li')
+    expect(items).toHaveLength(2)
+    expect(screen.getByText('Cafeteria').tagName).toBe('STRONG')
+    expect(article).not.toHaveTextContent('**')
   })
 
   it('shows a connecting notice while the server is not up yet', async () => {
@@ -144,6 +171,27 @@ describe('PDF viewer', () => {
     expect(link).toHaveAttribute('href', 'https://example.edu/re-eval.pdf')
     await userEvent.click(link)
     expect(await screen.findByRole('dialog', { name: 'PDF viewer' })).toHaveTextContent('re-eval page none')
+  })
+
+  it('offers the closest official documents when nothing answers the question', async () => {
+    mockFetch({
+      answer: 'None of the official documents answers this directly.',
+      citations: [],
+      intent: 'placements',
+      latency_ms: 90,
+      status: 'not_found',
+      suggestions: [
+        { source_id: 'internship', title: 'BU Internship Policy AY 2024-25', url: 'https://example.edu/intern.pdf', page: 4 },
+        { source_id: 'contact', title: 'Contact the Placement Cell', url: 'https://example.edu/contact/', page: null },
+      ],
+    })
+    render(<App />)
+    await userEvent.type(screen.getByLabelText('Your question'), 'NOC for internship?{Enter}')
+    expect(await screen.findByText('No direct answer in the official documents')).toBeInTheDocument()
+    expect(screen.getByText('Closest official documents')).toBeInTheDocument()
+    expect(screen.getByText('Contact the Placement Cell').closest('a')).toHaveAttribute('href', 'https://example.edu/contact/')
+    await userEvent.click(screen.getByText('BU Internship Policy AY 2024-25'))
+    expect(await screen.findByRole('dialog', { name: 'PDF viewer' })).toHaveTextContent('internship page 4')
   })
 
   it('shows no official PDFs row when cited pages link to none', async () => {

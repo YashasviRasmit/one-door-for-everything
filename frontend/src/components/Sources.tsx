@@ -17,14 +17,19 @@ export function Sources() {
 
   return (
     <div className="h-full overflow-y-auto">
-      <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
-        <h2 className="text-3xl font-semibold tracking-tight">Indexed sources</h2>
+      <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-20">
+        <p className="font-mono text-[11px] uppercase tracking-[0.08em] text-muted">
+          {sources ? `${sources.length} documents` : 'Documents'}
+        </p>
+        <h2 className="mt-4 font-serif text-[2.6rem] leading-[1.08] font-normal tracking-[-0.03em] text-ink-strong sm:text-5xl">
+          Indexed sources
+        </h2>
         <p className="mt-3 max-w-xl text-[15px] leading-7 text-muted">
           Every answer is built only from these public Bennett University pages and PDFs. Nothing
           behind a student login is included.
         </p>
         {sources && (
-          <ul className="mt-6 flex flex-wrap gap-2" aria-label="Documents per area">
+          <ul className="mt-8 flex flex-wrap gap-2" aria-label="Documents per area">
             {ORDER.map((d) => {
               const n = sources.filter((s) => s.domain === d).length
               if (!n) return null
@@ -36,9 +41,8 @@ export function Sources() {
                       e.preventDefault()
                       document.getElementById(`h-${d}`)?.scrollIntoView?.({ behavior: 'smooth' })
                     }}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1 text-xs font-medium shadow-card transition hover:border-accent/40"
+                    className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-[0.06em] transition hover:opacity-80 ${DOMAIN_STYLE[d].tile}`}
                   >
-                    <span aria-hidden className={`h-1.5 w-1.5 rounded-full ${DOMAIN_STYLE[d].dot}`} />
                     {DOMAIN_LABEL[d]} · {n}
                   </a>
                 </li>
@@ -47,14 +51,14 @@ export function Sources() {
           </ul>
         )}
         {error && (
-          <p role="alert" className="mt-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+          <p role="alert" className="mt-6 rounded-lg border border-pale-red-ink/15 bg-pale-red p-4 text-sm text-pale-red-ink">
             Couldn't load sources: {error}
           </p>
         )}
         {!sources && !error && (
           <div className="mt-8 space-y-3" aria-label="Loading sources">
             {[0, 1, 2].map((i) => (
-              <div key={i} className="h-14 animate-pulse rounded-xl bg-stone-200/60" />
+              <div key={i} className="h-14 animate-pulse rounded-lg bg-accent-soft" />
             ))}
           </div>
         )}
@@ -64,14 +68,14 @@ export function Sources() {
             if (!list.length) return null
             const style = DOMAIN_STYLE[domain]
             return (
-              <section key={domain} className="mt-10 scroll-mt-20" id={`h-${domain}`} aria-labelledby={`t-${domain}`}>
-                <h3 id={`t-${domain}`} className="flex items-center gap-2.5 text-base font-semibold">
-                  <span aria-hidden className={`flex h-7 w-7 items-center justify-center rounded-lg ${style.tile}`}>
+              <section key={domain} className="mt-14 scroll-mt-20" id={`h-${domain}`} aria-labelledby={`t-${domain}`}>
+                <h3 id={`t-${domain}`} className="flex items-center gap-2.5 font-serif text-2xl font-normal tracking-[-0.02em] text-ink-strong">
+                  <span aria-hidden className={`flex h-7 w-7 items-center justify-center rounded-md ${style.tile}`}>
                     <style.Icon className="h-4 w-4" />
                   </span>
-                  {DOMAIN_LABEL[domain]} <span className="font-normal text-muted">({list.length})</span>
+                  {DOMAIN_LABEL[domain]} <span className="font-mono text-xs text-muted">{list.length}</span>
                 </h3>
-                <ul className="mt-3 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white shadow-card">
+                <ul className="mt-4 divide-y divide-line overflow-hidden rounded-xl border border-line bg-white">
                   {list.map((s) => {
                     const pdf = s.pdf ?? s.url.toLowerCase().endsWith('.pdf')
                     return (
@@ -85,22 +89,22 @@ export function Sources() {
                             e.preventDefault()
                             openViewer({ sourceId: s.id, title: s.title, url: s.url })
                           }}
-                          className="group flex items-center gap-3 px-4 py-3 transition hover:bg-paper"
+                          className="group flex items-center gap-3 px-4 py-3.5 transition hover:bg-surface"
                         >
                           <span
-                            className={`w-10 shrink-0 rounded-md py-0.5 text-center text-[10px] font-semibold tracking-wide ${
-                              pdf ? 'bg-red-50 text-red-700' : 'bg-sky-50 text-sky-700'
+                            className={`w-10 shrink-0 rounded-[4px] py-0.5 text-center font-mono text-[10px] tracking-[0.06em] ${
+                              pdf ? 'bg-pale-red text-pale-red-ink' : 'bg-pale-blue text-pale-blue-ink'
                             }`}
                           >
                             {pdf ? 'PDF' : 'WEB'}
                           </span>
-                          <span className="min-w-0 flex-1 truncate text-sm group-hover:text-accent">
+                          <span className="line-clamp-2 min-w-0 flex-1 text-sm leading-5 text-ink-strong">
                             {s.title}
                             <span className="sr-only">
                               {pdf ? ' (opens the PDF viewer)' : ' (opens in a new tab)'}
                             </span>
                           </span>
-                          <span className="hidden shrink-0 text-xs text-muted sm:inline">
+                          <span className="hidden shrink-0 font-mono text-[11px] text-muted sm:inline">
                             fetched {s.fetched_at.slice(0, 10)}
                           </span>
                           <ExternalIcon className="h-3.5 w-3.5 shrink-0 text-muted opacity-40 transition group-hover:opacity-100" />

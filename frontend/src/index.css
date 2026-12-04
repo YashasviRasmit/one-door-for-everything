@@ -1,17 +1,33 @@
-@import '@fontsource-variable/inter';
+@import '@fontsource-variable/geist';
+@import '@fontsource-variable/geist-mono';
+@import '@fontsource-variable/newsreader';
 @import 'tailwindcss';
 
+/* Warm monochrome. Colour only carries meaning: the four domain pastels and the not-found state. */
 @theme {
-  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --color-ink: #1b1a17;
-  --color-muted: #6b665d;
-  --color-paper: #f8f7f3;
-  --color-line: #e7e3da;
-  --color-accent: #0f5f5a;
-  --color-accent-strong: #0b4a46;
-  --color-accent-soft: #e4f1ef;
-  --shadow-card: 0 1px 2px rgb(27 26 23 / 0.04), 0 4px 16px -6px rgb(27 26 23 / 0.08);
-  --shadow-lift: 0 2px 4px rgb(27 26 23 / 0.05), 0 12px 28px -10px rgb(15 95 90 / 0.25);
+  --font-sans: 'Geist Variable', 'SF Pro Display', 'Helvetica Neue', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'Newsreader Variable', 'Iowan Old Style', Georgia, serif;
+  --font-mono: 'Geist Mono Variable', 'SF Mono', ui-monospace, monospace;
+  --color-ink: #2f3437;
+  --color-ink-strong: #111111;
+  --color-muted: #787774;
+  --color-paper: #f7f6f3;
+  --color-surface: #fbfbfa;
+  --color-line: #eaeaea;
+  --color-accent: #111111;
+  --color-accent-strong: #333333;
+  --color-accent-soft: #efeeea;
+  --color-pale-red: #fdebec;
+  --color-pale-red-ink: #9f2f2d;
+  --color-pale-blue: #e1f3fe;
+  --color-pale-blue-ink: #1f6c9f;
+  --color-pale-green: #edf3ec;
+  --color-pale-green-ink: #346538;
+  --color-pale-yellow: #fbf3db;
+  --color-pale-yellow-ink: #956400;
+  --shadow-card: 0 0 0 0 rgb(0 0 0 / 0);
+  --shadow-lift: 0 2px 8px rgb(0 0 0 / 0.04);
+  --ease-calm: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 html,
@@ -22,12 +38,11 @@ body,
 
 body {
   background-color: var(--color-paper);
-  background-image:
-    radial-gradient(60rem 28rem at 50% -12rem, rgb(15 95 90 / 0.09), transparent 70%),
-    radial-gradient(30rem 20rem at 100% 0, rgb(217 119 6 / 0.05), transparent 70%);
+  /* One soft warm light spot, far below the threshold of noticing. */
+  background-image: radial-gradient(56rem 26rem at 50% -10rem, rgb(214 196 160 / 0.12), transparent 70%);
   background-attachment: fixed;
   color: var(--color-ink);
-  font-feature-settings: 'cv11', 'ss01';
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -39,7 +54,7 @@ body {
 }
 
 ::selection {
-  background: rgb(15 95 90 / 0.18);
+  background: rgb(17 17 17 / 0.12);
 }
 
 /* pdf.js text layer (subset of pdfjs-dist/web/pdf_viewer.css): invisible, selectable text over
@@ -76,7 +91,7 @@ body {
   display: contents;
 }
 .textLayer ::selection {
-  background: rgb(15 95 90 / 0.3);
+  background: rgb(17 17 17 / 0.2);
 }
 .textLayer span.od-hit {
   background: rgb(250 204 21 / 0.4);
@@ -93,10 +108,24 @@ body {
 .dot:nth-child(3) { animation-delay: 0.4s; }
 
 @keyframes rise {
-  from { opacity: 0; transform: translateY(6px); }
+  from { opacity: 0; transform: translateY(12px); }
   to { opacity: 1; transform: none; }
 }
-.rise { animation: rise 0.28s ease-out both; }
+.rise {
+  animation: rise 0.6s var(--ease-calm) both;
+  animation-delay: calc(var(--index, 0) * 80ms);
+}
+
+/* Keystroke hints. */
+kbd {
+  border: 1px solid var(--color-line);
+  border-radius: 4px;
+  background: var(--color-paper);
+  padding: 0 0.3rem;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  color: var(--color-ink);
+}
 
 @media (prefers-reduced-motion: reduce) {
   .dot, .rise { animation: none; opacity: 1; }

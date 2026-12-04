@@ -1,4 +1,4 @@
-import { type FormEvent, type KeyboardEvent, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { type CSSProperties, type FormEvent, type KeyboardEvent, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { type AskResponse, type Health, type Intent, ServerUnreachableError, api } from '../api'
 import { DOMAIN_STYLE } from '../theme'
 import { AssistantMessage } from './Answer'
@@ -9,11 +9,11 @@ type Message =
   | { id: number; role: 'assistant'; response: AskResponse }
   | { id: number; role: 'error'; text: string }
 
-const EXAMPLES: Array<{ intent: Intent; domain: string; question: string }> = [
-  { intent: 'academics', domain: 'Academics', question: 'What is the minimum attendance needed to sit the end-term exam?' },
+const EXAMPLES: Array<{ intent: Intent; domain: string; question: string; wide?: boolean }> = [
+  { intent: 'academics', domain: 'Academics', question: 'What is the minimum attendance needed to sit the end-term exam?', wide: true },
   { intent: 'hostel', domain: 'Hostel', question: 'Are hostel rooms air-conditioned, and how many students share a room?' },
   { intent: 'placements', domain: 'Placements', question: 'What is the dress code for placement days?' },
-  { intent: 'policy', domain: 'Policies', question: 'How much of my fee is refunded if I withdraw before classes start?' },
+  { intent: 'policy', domain: 'Policies', question: 'How much of my fee is refunded if I withdraw before classes start?', wide: true },
 ]
 
 const MAX = 500
@@ -22,12 +22,15 @@ function Avatar() {
   return (
     <span
       aria-hidden
-      className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-accent to-accent-strong text-white shadow-sm"
+      className="mt-1 hidden h-7 w-7 shrink-0 items-center justify-center rounded-md bg-ink-strong text-white sm:flex"
     >
-      <DoorIcon className="h-4 w-4" />
+      <DoorIcon className="h-3.5 w-3.5" />
     </span>
   )
 }
+
+/** Stagger index for the entry animation. */
+const stagger = (i: number) => ({ '--index': i }) as CSSProperties
 
 /** How long a question waits for a server that is still starting (the API needs ~30 s to load). */
 const RETRY_MS = import.meta.env.MODE === 'test' ? 0 : 60_000
@@ -69,45 +72,49 @@ function useHealth() {
 
 function EmptyState({ onPick, health }: { onPick: (q: string) => void; health: Health | null }) {
   return (
-    <section aria-labelledby="empty-title" className="pt-4 sm:pt-12">
-      <span
-        aria-hidden
-        className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-accent to-accent-strong text-white shadow-lift"
+    <section aria-labelledby="empty-title" className="pt-6 pb-10 sm:pt-20">
+      {health && (
+        <p className="rise inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.08em] text-muted">
+          <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-pale-green-ink" />
+          {health.documents} official documents · {health.chunks.toLocaleString()} passages
+        </p>
+      )}
+      <h2
+        id="empty-title"
+        className="rise mt-5 max-w-2xl font-serif text-[2.6rem] leading-[1.08] font-normal tracking-[-0.03em] text-balance text-ink-strong sm:text-6xl"
+        style={stagger(1)}
       >
-        <DoorIcon className="h-6 w-6" />
-      </span>
-      <h2 id="empty-title" className="mt-6 text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
         Ask anything about life at Bennett.
       </h2>
-      <p className="mt-3 max-w-xl text-[15px] leading-7 text-muted">
+      <p className="rise mt-5 max-w-xl text-[15px] leading-7 text-muted" style={stagger(2)}>
         Exams, hostel, placements, fees and rules. Answers come only from official university
         documents, and every answer links to the page it came from.
       </p>
-      {health && (
-        <p className="mt-4 inline-flex items-center gap-2 rounded-full border border-line bg-white/70 px-3 py-1 text-xs text-muted">
-          <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-          {health.documents} official documents · {health.chunks.toLocaleString()} searchable passages
-        </p>
-      )}
-      <h3 className="mt-10 text-[11px] font-semibold uppercase tracking-wider text-muted">
-        Try asking
-      </h3>
-      <ul className="mt-3 grid gap-3 sm:grid-cols-2">
-        {EXAMPLES.map((ex) => {
+      <h3 className="mt-14 font-mono text-[11px] uppercase tracking-[0.08em] text-muted">Try asking</h3>
+      <ul className="mt-4 grid gap-3 sm:grid-cols-5">
+        {EXAMPLES.map((ex, i) => {
           const s = DOMAIN_STYLE[ex.intent]
           return (
-            <li key={ex.domain}>
+            <li key={ex.domain} className={`rise ${ex.wide ? 'sm:col-span-3' : 'sm:col-span-2'}`} style={stagger(i + 3)}>
               <button
                 type="button"
                 onClick={() => onPick(ex.question)}
-                className={`group flex h-full w-full gap-3 rounded-2xl border border-line bg-white p-4 text-left shadow-card transition hover:-translate-y-0.5 hover:shadow-lift ${s.ring}`}
+                className={`group flex h-full w-full flex-col justify-between gap-8 rounded-xl border border-line bg-white p-6 text-left transition duration-200 hover:shadow-lift active:scale-[0.99] ${s.ring}`}
               >
-                <span aria-hidden className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${s.tile}`}>
-                  <s.Icon className="h-[18px] w-[18px]" />
+                <span
+                  className={`inline-flex w-fit items-center gap-1.5 rounded-full px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-[0.06em] ${s.tile}`}
+                >
+                  <s.Icon aria-hidden className="h-3.5 w-3.5" />
+                  {ex.domain}
                 </span>
-                <span className="min-w-0">
-                  <span className={`text-xs font-semibold ${s.text}`}>{ex.domain}</span>
-                  <span className="mt-1 block text-sm leading-6 text-ink">{ex.question}</span>
+                <span className="flex items-end justify-between gap-4">
+                  <span className="text-[15px] leading-6 text-ink-strong">{ex.question}</span>
+                  <span
+                    aria-hidden
+                    className="shrink-0 text-muted transition duration-200 group-hover:translate-x-0.5 group-hover:text-ink-strong"
+                  >
+                    →
+                  </span>
                 </span>
               </button>
             </li>
@@ -196,7 +203,7 @@ export function Chat() {
   return (
     <div className="flex h-full flex-col">
       <div className="flex-1 overflow-y-auto" aria-live="polite" aria-busy={pending}>
-        <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6">
+        <div className="mx-auto max-w-4xl px-4 py-6 sm:px-6">
           {messages.length === 0 ? (
             <EmptyState onPick={(q) => void send(q)} health={health} />
           ) : (
@@ -206,17 +213,17 @@ export function Chat() {
                   type="button"
                   onClick={newChat}
                   disabled={pending}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-white px-2.5 py-1.5 text-xs font-medium text-muted shadow-card transition hover:text-ink disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-line bg-white px-2.5 py-1.5 text-xs font-medium text-muted transition hover:text-ink-strong active:scale-[0.98] disabled:opacity-50"
                 >
                   <PlusIcon className="h-3.5 w-3.5" />
                   New chat
                 </button>
               </div>
-              <ol className="space-y-6">
+              <ol className="space-y-8">
                 {messages.map((m) => (
                   <li key={m.id} className={`rise ${m.role === 'user' ? 'flex justify-end' : 'flex gap-3'}`}>
                     {m.role === 'user' && (
-                      <div className="max-w-[85%] rounded-2xl rounded-br-md bg-accent px-4 py-2.5 text-[15px] leading-6 text-white shadow-card">
+                      <div className="max-w-[85%] rounded-xl rounded-br-[4px] border border-line bg-accent-soft px-4 py-2.5 text-[15px] leading-6 text-ink-strong">
                         <span className="sr-only">You asked: </span>
                         {m.text}
                       </div>
@@ -225,9 +232,9 @@ export function Chat() {
                       <>
                         <Avatar />
                         <article
-                          className={`min-w-0 flex-1 rounded-2xl rounded-tl-md border p-4 shadow-card sm:p-5 ${
+                          className={`min-w-0 flex-1 rounded-xl rounded-tl-[4px] border p-5 sm:p-6 ${
                             m.response.status === 'not_found'
-                              ? 'border-amber-200 bg-amber-50/60'
+                              ? 'border-pale-yellow-ink/15 bg-pale-yellow/45'
                               : 'border-line bg-white'
                           }`}
                         >
@@ -241,7 +248,7 @@ export function Chat() {
                         <Avatar />
                         <div
                           role="alert"
-                          className="flex-1 rounded-2xl rounded-tl-md border border-red-200 bg-red-50 p-4 text-sm text-red-800"
+                          className="flex-1 rounded-xl rounded-tl-[4px] border border-pale-red-ink/15 bg-pale-red p-4 text-sm text-pale-red-ink"
                         >
                           {m.text}
                         </div>
@@ -252,10 +259,10 @@ export function Chat() {
                 {pending && (
                   <li className="rise flex gap-3" aria-label="Looking through the documents">
                     <Avatar />
-                    <div className="flex items-center gap-1.5 rounded-2xl rounded-tl-md border border-line bg-white px-4 py-3 text-muted shadow-card">
-                      <span className="dot h-1.5 w-1.5 rounded-full bg-accent" />
-                      <span className="dot h-1.5 w-1.5 rounded-full bg-accent" />
-                      <span className="dot h-1.5 w-1.5 rounded-full bg-accent" />
+                    <div className="flex items-center gap-1.5 rounded-xl rounded-tl-[4px] border border-line bg-white px-4 py-3 text-muted">
+                      <span className="dot h-1.5 w-1.5 rounded-full bg-ink-strong" />
+                      <span className="dot h-1.5 w-1.5 rounded-full bg-ink-strong" />
+                      <span className="dot h-1.5 w-1.5 rounded-full bg-ink-strong" />
                       <span className="ml-2 text-sm">
                         {waiting ? 'Waiting for the server to start…' : 'Searching official documents…'}
                       </span>
@@ -269,19 +276,19 @@ export function Chat() {
         </div>
       </div>
 
-      <form onSubmit={onSubmit} className="bg-gradient-to-t from-paper via-paper to-paper/0 pt-2">
-        <div className="mx-auto max-w-3xl px-4 sm:px-6">
+      <form onSubmit={onSubmit} className="border-t border-line bg-paper/90 pt-3 backdrop-blur-md">
+        <div className="mx-auto max-w-4xl px-4 sm:px-6">
           {server === 'down' && !pending && (
             <p
               role="status"
-              className="mb-2 flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900"
+              className="mb-2 flex items-center gap-2 rounded-lg border border-pale-yellow-ink/15 bg-pale-yellow px-3 py-2 text-xs text-pale-yellow-ink"
             >
-              <span aria-hidden className="dot h-1.5 w-1.5 rounded-full bg-amber-500" />
+              <span aria-hidden className="dot h-1.5 w-1.5 rounded-full bg-pale-yellow-ink" />
               Connecting to the server… it can take about 30 seconds after it starts. You can type
               your question now; it will be sent once the server is ready.
             </p>
           )}
-          <div className="flex items-end gap-2 rounded-2xl border border-line bg-white p-1.5 pl-4 shadow-card transition focus-within:border-accent/60 focus-within:shadow-lift">
+          <div className="flex items-end gap-2 rounded-xl border border-line bg-white p-1.5 pl-4 transition duration-200 focus-within:border-ink/30 focus-within:shadow-lift">
             <label htmlFor="question" className="sr-only">
               Your question
             </label>
@@ -297,7 +304,7 @@ export function Chat() {
               className="max-h-40 min-h-10 flex-1 resize-none bg-transparent py-2 text-[15px] leading-6 placeholder:text-muted/70 focus:outline-none focus-visible:outline-none"
             />
             {left <= 80 && (
-              <span className={`self-center text-xs tabular-nums ${left <= 20 ? 'text-red-700' : 'text-muted'}`}>
+              <span className={`self-center font-mono text-[11px] tabular-nums ${left <= 20 ? 'text-pale-red-ink' : 'text-muted'}`}>
                 {left}
               </span>
             )}
@@ -305,16 +312,21 @@ export function Chat() {
               type="submit"
               aria-label="Ask"
               disabled={pending || !input.trim()}
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent text-white transition hover:bg-accent-strong disabled:cursor-not-allowed disabled:bg-stone-300"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-ink-strong text-white transition hover:bg-accent-strong active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-line disabled:text-muted"
             >
               <SendIcon className="h-[18px] w-[18px]" />
             </button>
           </div>
         </div>
-        <p className="mx-auto max-w-3xl px-4 pb-3 pt-2 text-center text-xs text-muted sm:px-6">
-          Unofficial student project. Answers can be out of date: confirm important details with
-          the university.
-        </p>
+        <div className="mx-auto flex max-w-4xl items-center justify-between gap-4 px-4 pb-3 pt-2 text-[11px] text-muted sm:px-6">
+          <p>
+            Unofficial student project. Answers can be out of date: confirm important details with
+            the university.
+          </p>
+          <p className="hidden shrink-0 sm:block" aria-hidden>
+            <kbd>Enter</kbd> to ask · <kbd>Shift</kbd> + <kbd>Enter</kbd> new line
+          </p>
+        </div>
       </form>
     </div>
   )
