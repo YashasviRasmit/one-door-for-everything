@@ -29,8 +29,8 @@
         "citation_correctness": 76.9,
         "refusal_accuracy": 0.0,
         "false_refusal_rate": 15.4,
-        "latency_ms_median": 125,
-        "latency_ms_p95": 203
+        "latency_ms_median": 118,
+        "latency_ms_p95": 177
       },
       "keyword_hard": {
         "label": "Keyword intent, hard filter",
@@ -40,8 +40,8 @@
         "citation_correctness": 76.9,
         "refusal_accuracy": 0.0,
         "false_refusal_rate": 15.4,
-        "latency_ms_median": 146,
-        "latency_ms_p95": 337
+        "latency_ms_median": 144,
+        "latency_ms_p95": 296
       },
       "embedding_hard": {
         "label": "Embedding intent, hard filter",
@@ -51,8 +51,8 @@
         "citation_correctness": 61.5,
         "refusal_accuracy": 0.0,
         "false_refusal_rate": 15.4,
-        "latency_ms_median": 154,
-        "latency_ms_p95": 353
+        "latency_ms_median": 146,
+        "latency_ms_p95": 327
       },
       "keyword_soft": {
         "label": "Keyword intent, soft boost",
@@ -62,8 +62,8 @@
         "citation_correctness": 76.9,
         "refusal_accuracy": 0.0,
         "false_refusal_rate": 15.4,
-        "latency_ms_median": 148,
-        "latency_ms_p95": 276
+        "latency_ms_median": 144,
+        "latency_ms_p95": 289
       },
       "embedding_soft": {
         "label": "Embedding intent, soft boost",
@@ -74,7 +74,7 @@
         "refusal_accuracy": 0.0,
         "false_refusal_rate": 15.4,
         "latency_ms_median": 157,
-        "latency_ms_p95": 352
+        "latency_ms_p95": 348
       },
       "oracle_hard": {
         "label": "True domain, hard filter (upper bound)",
@@ -84,8 +84,8 @@
         "citation_correctness": 76.9,
         "refusal_accuracy": 0.0,
         "false_refusal_rate": 15.4,
-        "latency_ms_median": 140,
-        "latency_ms_p95": 373
+        "latency_ms_median": 136,
+        "latency_ms_p95": 323
       },
       "oracle_soft": {
         "label": "True domain, soft boost (upper bound)",
@@ -95,8 +95,8 @@
         "citation_correctness": 76.9,
         "refusal_accuracy": 0.0,
         "false_refusal_rate": 15.4,
-        "latency_ms_median": 156,
-        "latency_ms_p95": 351
+        "latency_ms_median": 157,
+        "latency_ms_p95": 338
       }
     },
     "headline_config": "keyword_soft",
@@ -110,8 +110,8 @@
   },
   "dev": {
     "n_questions": 61,
-    "n_answerable": 54,
-    "n_unanswerable": 7,
+    "n_answerable": 55,
+    "n_unanswerable": 6,
     "intent_accuracy": {
       "keyword": 82.0,
       "embedding": 82.0
@@ -119,95 +119,95 @@
     "configs": {
       "no_routing": {
         "label": "No routing (search all domains)",
-        "hit_at_1": 90.7,
-        "hit_at_k": 94.4,
-        "mrr": 0.926,
-        "citation_correctness": 90.7,
-        "refusal_accuracy": 42.9,
-        "false_refusal_rate": 1.9,
-        "latency_ms_median": 165,
-        "latency_ms_p95": 327
+        "hit_at_1": 90.9,
+        "hit_at_k": 94.5,
+        "mrr": 0.927,
+        "citation_correctness": 89.1,
+        "refusal_accuracy": 33.3,
+        "false_refusal_rate": 3.6,
+        "latency_ms_median": 160,
+        "latency_ms_p95": 308
       },
       "keyword_hard": {
         "label": "Keyword intent, hard filter",
-        "hit_at_1": 81.5,
-        "hit_at_k": 90.7,
-        "mrr": 0.855,
-        "citation_correctness": 87.0,
-        "refusal_accuracy": 57.1,
-        "false_refusal_rate": 1.9,
-        "latency_ms_median": 165,
-        "latency_ms_p95": 306
+        "hit_at_1": 80.0,
+        "hit_at_k": 89.1,
+        "mrr": 0.839,
+        "citation_correctness": 85.5,
+        "refusal_accuracy": 50.0,
+        "false_refusal_rate": 3.6,
+        "latency_ms_median": 159,
+        "latency_ms_p95": 288
       },
       "embedding_hard": {
         "label": "Embedding intent, hard filter",
-        "hit_at_1": 77.8,
-        "hit_at_k": 85.2,
-        "mrr": 0.809,
-        "citation_correctness": 81.5,
-        "refusal_accuracy": 57.1,
-        "false_refusal_rate": 5.6,
+        "hit_at_1": 76.4,
+        "hit_at_k": 83.6,
+        "mrr": 0.794,
+        "citation_correctness": 80.0,
+        "refusal_accuracy": 50.0,
+        "false_refusal_rate": 7.3,
         "latency_ms_median": 166,
-        "latency_ms_p95": 304
+        "latency_ms_p95": 309
       },
       "keyword_soft": {
         "label": "Keyword intent, soft boost",
-        "hit_at_1": 83.3,
-        "hit_at_k": 92.6,
-        "mrr": 0.873,
-        "citation_correctness": 88.9,
-        "refusal_accuracy": 42.9,
-        "false_refusal_rate": 1.9,
-        "latency_ms_median": 180,
-        "latency_ms_p95": 316
+        "hit_at_1": 83.6,
+        "hit_at_k": 92.7,
+        "mrr": 0.876,
+        "citation_correctness": 87.3,
+        "refusal_accuracy": 33.3,
+        "false_refusal_rate": 3.6,
+        "latency_ms_median": 181,
+        "latency_ms_p95": 292
       },
       "embedding_soft": {
         "label": "Embedding intent, soft boost",
-        "hit_at_1": 83.3,
-        "hit_at_k": 92.6,
-        "mrr": 0.873,
-        "citation_correctness": 88.9,
-        "refusal_accuracy": 42.9,
-        "false_refusal_rate": 1.9,
-        "latency_ms_median": 197,
-        "latency_ms_p95": 314
+        "hit_at_1": 83.6,
+        "hit_at_k": 92.7,
+        "mrr": 0.876,
+        "citation_correctness": 87.3,
+        "refusal_accuracy": 33.3,
+        "false_refusal_rate": 3.6,
+        "latency_ms_median": 196,
+        "latency_ms_p95": 309
       },
       "oracle_hard": {
         "label": "True domain, hard filter (upper bound)",
-        "hit_at_1": 87.0,
-        "hit_at_k": 96.3,
-        "mrr": 0.91,
-        "citation_correctness": 92.6,
-        "refusal_accuracy": 57.1,
-        "false_refusal_rate": 1.9,
-        "latency_ms_median": 168,
-        "latency_ms_p95": 292
+        "hit_at_1": 85.5,
+        "hit_at_k": 94.5,
+        "mrr": 0.894,
+        "citation_correctness": 90.9,
+        "refusal_accuracy": 50.0,
+        "false_refusal_rate": 3.6,
+        "latency_ms_median": 165,
+        "latency_ms_p95": 278
       },
       "oracle_soft": {
         "label": "True domain, soft boost (upper bound)",
-        "hit_at_1": 83.3,
-        "hit_at_k": 96.3,
-        "mrr": 0.889,
-        "citation_correctness": 92.6,
-        "refusal_accuracy": 42.9,
-        "false_refusal_rate": 1.9,
-        "latency_ms_median": 190,
+        "hit_at_1": 83.6,
+        "hit_at_k": 96.4,
+        "mrr": 0.891,
+        "citation_correctness": 90.9,
+        "refusal_accuracy": 33.3,
+        "false_refusal_rate": 3.6,
+        "latency_ms_median": 181,
         "latency_ms_p95": 313
       }
     },
     "headline_config": "keyword_soft",
     "ablation_with_minus_without": {
-      "hit_at_1": -7.4,
+      "hit_at_1": -7.3,
       "hit_at_k": -1.8,
-      "mrr": -0.053,
+      "mrr": -0.051,
       "citation_correctness": -1.8,
       "refusal_accuracy": 0.0
     }
   },
   "all": {
     "n_questions": 76,
-    "n_answerable": 67,
-    "n_unanswerable": 9,
+    "n_answerable": 68,
+    "n_unanswerable": 8,
     "intent_accuracy": {
       "keyword": 84.2,
       "embedding": 81.6
@@ -215,85 +215,85 @@
     "configs": {
       "no_routing": {
         "label": "No routing (search all domains)",
-        "hit_at_1": 89.6,
-        "hit_at_k": 95.5,
-        "mrr": 0.92,
-        "citation_correctness": 88.1,
-        "refusal_accuracy": 33.3,
-        "false_refusal_rate": 4.5,
-        "latency_ms_median": 159,
-        "latency_ms_p95": 327
+        "hit_at_1": 89.7,
+        "hit_at_k": 95.6,
+        "mrr": 0.922,
+        "citation_correctness": 86.8,
+        "refusal_accuracy": 25.0,
+        "false_refusal_rate": 5.9,
+        "latency_ms_median": 158,
+        "latency_ms_p95": 308
       },
       "keyword_hard": {
         "label": "Keyword intent, hard filter",
-        "hit_at_1": 82.1,
-        "hit_at_k": 92.5,
-        "mrr": 0.866,
-        "citation_correctness": 85.1,
-        "refusal_accuracy": 44.4,
-        "false_refusal_rate": 4.5,
-        "latency_ms_median": 158,
-        "latency_ms_p95": 307
+        "hit_at_1": 80.9,
+        "hit_at_k": 91.2,
+        "mrr": 0.853,
+        "citation_correctness": 83.8,
+        "refusal_accuracy": 37.5,
+        "false_refusal_rate": 5.9,
+        "latency_ms_median": 154,
+        "latency_ms_p95": 295
       },
       "embedding_hard": {
         "label": "Embedding intent, hard filter",
-        "hit_at_1": 77.6,
-        "hit_at_k": 85.1,
-        "mrr": 0.806,
-        "citation_correctness": 77.6,
-        "refusal_accuracy": 44.4,
-        "false_refusal_rate": 7.5,
-        "latency_ms_median": 161,
-        "latency_ms_p95": 313
+        "hit_at_1": 76.5,
+        "hit_at_k": 83.8,
+        "mrr": 0.794,
+        "citation_correctness": 76.5,
+        "refusal_accuracy": 37.5,
+        "false_refusal_rate": 8.8,
+        "latency_ms_median": 158,
+        "latency_ms_p95": 317
       },
       "keyword_soft": {
         "label": "Keyword intent, soft boost",
-        "hit_at_1": 80.6,
-        "hit_at_k": 92.5,
-        "mrr": 0.858,
-        "citation_correctness": 86.6,
-        "refusal_accuracy": 33.3,
-        "false_refusal_rate": 4.5,
-        "latency_ms_median": 171,
-        "latency_ms_p95": 316
+        "hit_at_1": 80.9,
+        "hit_at_k": 92.6,
+        "mrr": 0.86,
+        "citation_correctness": 85.3,
+        "refusal_accuracy": 25.0,
+        "false_refusal_rate": 5.9,
+        "latency_ms_median": 174,
+        "latency_ms_p95": 292
       },
       "embedding_soft": {
         "label": "Embedding intent, soft boost",
-        "hit_at_1": 80.6,
-        "hit_at_k": 92.5,
-        "mrr": 0.858,
-        "citation_correctness": 86.6,
-        "refusal_accuracy": 33.3,
-        "false_refusal_rate": 4.5,
-        "latency_ms_median": 194,
-        "latency_ms_p95": 328
+        "hit_at_1": 80.9,
+        "hit_at_k": 92.6,
+        "mrr": 0.86,
+        "citation_correctness": 85.3,
+        "refusal_accuracy": 25.0,
+        "false_refusal_rate": 5.9,
+        "latency_ms_median": 187,
+        "latency_ms_p95": 317
       },
       "oracle_hard": {
         "label": "True domain, hard filter (upper bound)",
-        "hit_at_1": 86.6,
-        "hit_at_k": 97.0,
-        "mrr": 0.91,
-        "citation_correctness": 89.6,
-        "refusal_accuracy": 44.4,
-        "false_refusal_rate": 4.5,
-        "latency_ms_median": 160,
-        "latency_ms_p95": 324
+        "hit_at_1": 85.3,
+        "hit_at_k": 95.6,
+        "mrr": 0.897,
+        "citation_correctness": 88.2,
+        "refusal_accuracy": 37.5,
+        "false_refusal_rate": 5.9,
+        "latency_ms_median": 150,
+        "latency_ms_p95": 297
       },
       "oracle_soft": {
         "label": "True domain, soft boost (upper bound)",
-        "hit_at_1": 80.6,
-        "hit_at_k": 95.5,
-        "mrr": 0.871,
-        "citation_correctness": 89.6,
-        "refusal_accuracy": 33.3,
-        "false_refusal_rate": 4.5,
-        "latency_ms_median": 183,
-        "latency_ms_p95": 338
+        "hit_at_1": 80.9,
+        "hit_at_k": 95.6,
+        "mrr": 0.873,
+        "citation_correctness": 88.2,
+        "refusal_accuracy": 25.0,
+        "false_refusal_rate": 5.9,
+        "latency_ms_median": 176,
+        "latency_ms_p95": 325
       }
     },
     "headline_config": "keyword_soft",
     "ablation_with_minus_without": {
-      "hit_at_1": -9.0,
+      "hit_at_1": -8.8,
       "hit_at_k": -3.0,
       "mrr": -0.062,
       "citation_correctness": -1.5,
@@ -2706,20 +2706,20 @@
     {
       "id": "hos-16",
       "split": "dev",
-      "answerable": false,
+      "answerable": true,
       "expected_domain": "hostel",
       "intent": {
         "keyword": "hostel",
         "embedding": "hostel"
       },
       "rank": {
-        "no_routing": null,
+        "no_routing": 1,
         "keyword_hard": null,
         "embedding_hard": null,
-        "keyword_soft": null,
-        "embedding_soft": null,
+        "keyword_soft": 1,
+        "embedding_soft": 1,
         "oracle_hard": null,
-        "oracle_soft": null
+        "oracle_soft": 1
       },
       "status": {
         "no_routing": "not_found",
@@ -2786,13 +2786,13 @@
         "oracle_soft": []
       },
       "top_score": {
-        "no_routing": 0.4277,
-        "keyword_hard": 0.3563,
-        "embedding_hard": 0.3563,
-        "keyword_soft": 0.4277,
-        "embedding_soft": 0.4277,
-        "oracle_hard": 0.3563,
-        "oracle_soft": 0.4277
+        "no_routing": 0.4197,
+        "keyword_hard": 0.3472,
+        "embedding_hard": 0.3472,
+        "keyword_soft": 0.4197,
+        "embedding_soft": 0.4197,
+        "oracle_hard": 0.3472,
+        "oracle_soft": 0.4197
       }
     },
     {
@@ -2871,24 +2871,19 @@
       "cited": {
         "no_routing": [
           "examination-manual-2024-25",
-          "scholarships",
           "scholarships"
         ],
         "keyword_hard": [
-          "examination-manual-2024-25",
-          "scholarships"
+          "examination-manual-2024-25"
         ],
         "embedding_hard": [
-          "examination-manual-2024-25",
           "examination-manual-2024-25"
         ],
         "keyword_soft": [
-          "examination-manual-2024-25",
-          "scholarships"
+          "examination-manual-2024-25"
         ],
         "embedding_soft": [
-          "examination-manual-2024-25",
-          "scholarships"
+          "examination-manual-2024-25"
         ],
         "oracle_hard": [
           "internship-policy-2024-25",
@@ -2896,18 +2891,17 @@
           "internship-policy-sol-2024-25"
         ],
         "oracle_soft": [
-          "examination-manual-2024-25",
-          "scholarships"
+          "examination-manual-2024-25"
         ]
       },
       "top_score": {
-        "no_routing": 0.7348,
-        "keyword_hard": 0.7348,
-        "embedding_hard": 0.7348,
-        "keyword_soft": 0.7348,
-        "embedding_soft": 0.7348,
-        "oracle_hard": 0.5344,
-        "oracle_soft": 0.7348
+        "no_routing": 0.707,
+        "keyword_hard": 0.707,
+        "embedding_hard": 0.707,
+        "keyword_soft": 0.707,
+        "embedding_soft": 0.707,
+        "oracle_hard": 0.5052,
+        "oracle_soft": 0.707
       }
     },
     {

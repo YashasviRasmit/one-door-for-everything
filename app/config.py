@@ -48,6 +48,9 @@ class Settings(BaseSettings):
     top_k: int = 4
     # Tuned on the dev split only (python -m eval.run --tune); see README "Design decisions".
     score_threshold: float = 0.48  # top cosine similarity below this -> "not found"
+    # Gate for the LLM path. Swept on dev (0.48/0.40/0.30): lower values cut false refusals but
+    # let an unanswerable dev question through, so it stays at 0.48.
+    llm_score_threshold: float = 0.48
     classifier: Literal["keyword", "embedding"] = "keyword"
     # Routing on/off. Off by default: on the dev split every routing variant lowered retrieval
     # quality slightly (eval/results-*.json). The intent is still predicted and shown in the UI.
@@ -59,6 +62,12 @@ class Settings(BaseSettings):
     # Re-rank the top 20 vector candidates with BM25 (RRF, k=60; see app/retrieval.py).
     # Chosen on the dev split, Gemini: citation correctness 85.2% -> 88.9%.
     hybrid_search: bool = True
+    # Append the official wording of student shorthand (NOC, HOD, CGPA...) to the search query.
+    expand_abbreviations: bool = True
+    # With an LLM: when the first search is weak, rephrase the question and search again.
+    query_rewrite: bool = True
+    # On a miss, documents at least this similar are offered as "closest official documents".
+    suggestion_min_score: float = 0.30
     neighbor_chunks: int = 1  # dev split, Gemini: 45 -> 48 of 53 answerable answered
 
     # API

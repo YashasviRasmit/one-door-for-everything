@@ -9,15 +9,35 @@ from langchain_core.embeddings import Embeddings
 
 from app.citations import Citation, build_citations, strip_invalid_markers
 from app.config import Settings
+from app.glossary import expand_query
 from app.guard import check_question
 from app.intent import IntentClassifier, make_classifier
 from app.llm import NOT_FOUND, Answerer, make_answerer
 from app.retrieval import Passage, Retriever
 
 NOT_FOUND_MESSAGE = (
-    "I couldn't find this in the official documents. Please check with the relevant "
-    "university office, or try rephrasing your question."
+    "None of the official documents answers this directly. The closest ones are linked "
+    "below; the office that owns the topic can confirm the details."
 )
+NO_MATCH_MESSAGE = (
+    "This doesn't seem to be covered by the official documents I have. Please check with "
+    "the relevant university office."
+)
+MAX_SUGGESTIONS = 3
+
+
+def suggestions_from(passages: list[Passage], min_score: float) -> list[dict[str, object]]:
+    """The best distinct documents among the retrieved passages, most similar first."""
+    out: list[dict[str, object]] = []
+    seen: set[str] = set()
+    for p in sorted(passages, key=lambda p: p.score, reverse=True):
+        if p.score < min_score or p.source_id in seen:
+            continue
+        seen.add(p.source_id)
+        out.append(
+            {"source_id": p.source_id, "title": p.title, "url": p.url, "page": p.page or None}
+        )
+    return out[:MAX_SUGGESTIONS]
 
 
 @dataclass
@@ -28,6 +48,7 @@ class AskResult:
     latency_ms: int
     status: str  # answered | not_found | refused
     passages: list[Passage] = field(default_factory=list)
+    suggestions: list[dict[str, object]] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, object]:
         return {
@@ -36,6 +57,7 @@ class AskResult:
             "intent": self.intent,
             "latency_ms": self.latency_ms,
             "status": self.status,
+            "suggestions": self.suggestions,
         }
 
 
@@ -53,7 +75,19 @@ class Assistant:
         self.classifier = classifier or make_classifier(settings.classifier, embeddings)
         self.answerer = answerer or make_answerer(settings, embeddings)
 
+    @property
+    def uses_llm(self) -> bool:
+        return self.answerer.name != "extractive"
+
+    @property
+    def threshold(self) -> float:
+        """Similarity below which retrieval counts as a miss (lower when an LLM judges relevance)."""
+        s = self.settings
+        return s.llm_score_threshold if self.uses_llm else s.score_threshold
+
     def retrieve(self, question: str, intent: str, use_filter: bool) -> list[Passage]:
+        if self.settings.expand_abbreviations:
+            question = expand_query(question)
         if self.settings.hybrid_search and not use_filter:
             return self.retriever.hybrid_search(question, k=self.settings.top_k)
         return self.retriever.search(
@@ -64,13 +98,27 @@ class Assistant:
             boost=self.settings.domain_boost,
         )
 
+    def _rewrite(self, question: str) -> str | None:
+        try:
+            return self.answerer.rewrite(question)
+        except Exception:  # noqa: BLE001 - a failed rewrite only skips the second search
+            return None
+
     def ask(self, question: str, use_filter: bool | None = None) -> AskResult:
         start = time.perf_counter()
         use_filter = self.settings.use_intent_filter if use_filter is None else use_filter
 
         def done(answer: str, status: str, intent: str, cits=None, passages=None) -> AskResult:
             ms = int((time.perf_counter() - start) * 1000)
-            return AskResult(answer, cits or [], intent, ms, status, passages or [])
+            passages = passages or []
+            sugg = (
+                suggestions_from(passages, self.settings.suggestion_min_score)
+                if status == "not_found"
+                else []
+            )
+            if status == "not_found" and not sugg:
+                answer = NO_MATCH_MESSAGE
+            return AskResult(answer, cits or [], intent, ms, status, passages, sugg)
 
         guard = check_question(question, self.settings.max_question_chars)
         if not guard.ok:
@@ -81,8 +129,21 @@ class Assistant:
         passages = self.retrieve(question, intent, use_filter)
         # Hybrid re-ranking may move the best raw similarity down the list; refusal still uses it.
         hybrid = self.settings.hybrid_search and not use_filter
-        best = (max(p.score for p in passages) if hybrid else passages[0].score) if passages else 0
-        if not passages or best < self.settings.score_threshold:
+
+        def best_of(ps: list[Passage]) -> float:
+            return (max(p.score for p in ps) if hybrid else ps[0].score) if ps else 0.0
+
+        best = best_of(passages)
+        # A weak first search often means the student's wording differs from the documents'
+        # ("NOC" vs "approved in writing"): ask the LLM to rephrase it and search again.
+        if self.settings.query_rewrite and self.uses_llm and best < self.settings.score_threshold:
+            rewritten = self._rewrite(question)
+            if rewritten:
+                # Same embedder, so raw scores compare: keep whichever search found more.
+                extra = self.retrieve(rewritten, intent, use_filter)
+                if best_of(extra) > best:
+                    passages, best = extra, best_of(extra)
+        if not passages or best < self.threshold:
             return done(NOT_FOUND_MESSAGE, "not_found", intent, passages=passages)
 
         if self.settings.neighbor_chunks > 0:

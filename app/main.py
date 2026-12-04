@@ -55,12 +55,21 @@ class CitationOut(BaseModel):
     )
 
 
+class Suggestion(BaseModel):
+    source_id: str
+    title: str
+    url: str
+    page: int | None = None
+
+
 class AskResponse(BaseModel):
     answer: str
     citations: list[CitationOut]
     intent: Literal["academics", "hostel", "placements", "policy", "other"]
     latency_ms: int
     status: Literal["answered", "not_found", "refused"]
+    # On "not_found": the closest official documents, so a miss is never a dead end.
+    suggestions: list[Suggestion] = []
 
 
 class HealthResponse(BaseModel):

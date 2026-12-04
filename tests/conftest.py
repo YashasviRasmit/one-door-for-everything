@@ -47,6 +47,8 @@ def settings(tmp_path: Path) -> Settings:
         embedding_provider="local",
         llm_provider="extractive",
         score_threshold=0.2,
+        llm_score_threshold=0.2,
+        suggestion_min_score=0.05,
         top_k=3,
     )
 

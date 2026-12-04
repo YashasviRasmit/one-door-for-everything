@@ -35,7 +35,7 @@
 {"id": "hos-13", "question": "Which food outlets are there on campus besides the dining hall?", "expected_domain": "hostel", "expected_source_ids": ["shopping-and-dining", "hostels-at-bu", "residential-facilities-overview", "hangout-joints"], "answerable": true, "split": "dev"}
 {"id": "hos-14", "question": "How many CCTV cameras and security staff does the campus have?", "expected_domain": "hostel", "expected_source_ids": ["campus-security"], "answerable": true, "split": "test"}
 {"id": "hos-15", "question": "What is the hostel fee per year for triple occupancy?", "expected_domain": "hostel", "expected_source_ids": ["fee-structure-2026-27"], "answerable": true, "split": "dev"}
-{"id": "hos-16", "question": "Can I keep a pet in my hostel room?", "expected_domain": "hostel", "expected_source_ids": [], "answerable": false, "split": "dev"}
+{"id": "hos-16", "question": "Can I keep a pet in my hostel room?", "expected_domain": "hostel", "expected_source_ids": ["first-ordinance-2016", "ordinance-amendment-2019"], "answerable": true, "split": "dev"}
 {"id": "hos-17", "question": "What is the internet speed of the hostel WiFi?", "expected_domain": "hostel", "expected_source_ids": [], "answerable": false, "split": "dev"}
 {"id": "hos-18", "question": "How much does the on-campus salon charge for a haircut?", "expected_domain": "hostel", "expected_source_ids": [], "answerable": false, "split": "dev"}
 {"id": "pla-01", "question": "What minimum CGPA do I need to be eligible for final placements?", "expected_domain": "placements", "expected_source_ids": ["placement-policy-2024-25"], "answerable": true, "split": "dev"}

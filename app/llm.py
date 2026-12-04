@@ -34,10 +34,18 @@ Rules:
 - Do not mention "passages"; just answer the student."""
 
 
+REWRITE_PROMPT = """Rewrite a student's question about Bennett University as a search query
+for its official documents (policies, ordinances, manuals, notices, web pages).
+Use the formal wording such documents use, spell out abbreviations and slang, and keep every
+specific detail. Reply with the query only, on one line."""
+
+
 class Answerer(Protocol):
     name: str
 
     def answer(self, question: str, passages: list[Passage]) -> str: ...
+
+    def rewrite(self, question: str) -> str | None: ...
 
 
 def format_passages(passages: list[Passage]) -> str:
@@ -78,6 +86,13 @@ class LLMAnswerer:
         out = self.chat.invoke(msgs)
         return message_text(out.content).strip()
 
+    def rewrite(self, question: str) -> str | None:
+        """The question in official-document wording, for a second search (None on failure)."""
+        msgs = [SystemMessage(content=REWRITE_PROMPT), HumanMessage(content=question)]
+        text = message_text(self.chat.invoke(msgs).content).strip().splitlines()
+        query = text[0].strip(' "') if text else ""
+        return query if 0 < len(query) <= 400 else None
+
 
 _SOFT_BREAK = re.compile(r"(?<!\n)\n(?!\n)")
 _SENT = re.compile(r"(?<=[.!?;:])\s+(?=[A-Z0-9(\"'])|\s*[•●▪]\s*|\n{2,}")
@@ -112,6 +127,9 @@ class ExtractiveAnswerer:
     """Quote the 1-3 most relevant sentences from the retrieved passages, with citations."""
 
     name = "extractive"
+
+    def rewrite(self, question: str) -> str | None:  # noqa: ARG002 - no model to rewrite with
+        return None
 
     def __init__(self, embeddings: Embeddings, max_sentences: int = 3) -> None:
         self.embeddings = embeddings

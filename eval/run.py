@@ -68,14 +68,22 @@ class CachedAnswerer:
 
     def answer(self, question: str, passages: list[Any]) -> str:
         key = self._key(question, passages)
+        return str(self._cached(key, lambda: self.inner.answer(question, passages)))
+
+    def rewrite(self, question: str) -> str | None:
+        key = self._key("rewrite" + question, [])
+        out = self._cached(key, lambda: self.inner.rewrite(question))
+        return None if out is None else str(out)
+
+    def _cached(self, key: str, call: Any) -> Any:
         if key in self.cache:
             self.last_cached_ms = int(self.cache[key]["ms"])
-            return str(self.cache[key]["answer"])
+            return self.cache[key]["answer"]
         self.last_cached_ms = 0
         for attempt in range(self.retries):
             try:
                 t0 = time.perf_counter()
-                text = self.inner.answer(question, passages)
+                text = call()
                 ms = int((time.perf_counter() - t0) * 1000)
                 break
             except Exception as exc:  # noqa: BLE001 - rate limits / transient API errors

@@ -3,7 +3,7 @@ from __future__ import annotations
 from app.citations import build_citations, cited_numbers, snippet, strip_invalid_markers
 from app.intent import KeywordClassifier
 from app.llm import NOT_FOUND, ExtractiveAnswerer, format_passages
-from app.pipeline import NOT_FOUND_MESSAGE, Assistant
+from app.pipeline import NO_MATCH_MESSAGE, NOT_FOUND_MESSAGE, Assistant
 from app.retrieval import Passage, Retriever, domain_filter
 
 
@@ -128,7 +128,8 @@ def test_pipeline_answers_with_citations(settings, store, embeddings) -> None:
     assert res.citations and res.citations[0].source_id == "exam"
     assert "[" in res.answer
     out = res.to_dict()
-    assert set(out) == {"answer", "citations", "intent", "latency_ms", "status"}
+    assert set(out) == {"answer", "citations", "intent", "latency_ms", "status", "suggestions"}
+    assert out["suggestions"] == []  # only offered on a miss
 
 
 def test_pipeline_refuses_injection(settings, store, embeddings) -> None:
@@ -142,7 +143,24 @@ def test_pipeline_not_found_below_threshold(settings, store, embeddings) -> None
     settings.score_threshold = 0.99
     res = _assistant(settings, store, embeddings).ask("What is the wifi password for the library?")
     assert res.status == "not_found"
+    assert res.answer == (NOT_FOUND_MESSAGE if res.suggestions else NO_MATCH_MESSAGE)
+
+
+def test_not_found_without_close_documents_says_so(settings, store, embeddings) -> None:
+    res = _assistant(settings, store, embeddings).ask("zorp blick quandle?")
+    assert res.status == "not_found"
+    assert res.answer == NO_MATCH_MESSAGE and res.suggestions == []
+
+
+def test_not_found_offers_the_closest_documents(settings, store, embeddings) -> None:
+    settings.score_threshold = 0.99
+    res = _assistant(settings, store, embeddings).ask(
+        "What attendance is needed for the examination?"
+    )
+    assert res.status == "not_found"
     assert res.answer == NOT_FOUND_MESSAGE
+    ids = [s["source_id"] for s in res.suggestions]
+    assert ids[0] == "exam" and len(ids) == len(set(ids)) <= 3
 
 
 def test_pipeline_not_found_when_llm_says_so(settings, store, embeddings) -> None:
@@ -276,3 +294,43 @@ def test_hybrid_refusal_uses_the_best_raw_score(settings, store, embeddings) -> 
         hybrid, Retriever(store), embeddings, KeywordClassifier(), ExtractiveAnswerer(embeddings)
     )
     assert a.ask("Are hostel rooms air conditioned?").status == "answered"
+
+
+class _RewritingLLM:
+    """Stub LLM: rephrases any question to `query`, answers citing passage 1."""
+
+    name = "stub"
+
+    def __init__(self, query: str | None) -> None:
+        self.query = query
+        self.rewrites: list[str] = []
+
+    def answer(self, question: str, passages: list[Passage]) -> str:  # noqa: ARG002
+        return "From the documents [1]."
+
+    def rewrite(self, question: str) -> str | None:
+        self.rewrites.append(question)
+        return self.query
+
+
+def test_weak_search_is_retried_with_the_llm_rewrite(settings, store, embeddings) -> None:
+    llm = _RewritingLLM("attendance requirement for the examination")
+    a = Assistant(settings, Retriever(store), embeddings, KeywordClassifier(), llm)
+    res = a.ask("zorp blick quandle?")
+    assert llm.rewrites == ["zorp blick quandle?"]
+    assert res.status == "answered"
+    assert res.citations[0].source_id == "exam"
+
+
+def test_strong_search_skips_the_rewrite(settings, store, embeddings) -> None:
+    llm = _RewritingLLM("anything")
+    a = Assistant(settings, Retriever(store), embeddings, KeywordClassifier(), llm)
+    assert a.ask("What attendance is needed for the examination?").status == "answered"
+    assert llm.rewrites == []
+
+
+def test_failed_rewrite_falls_back_to_not_found(settings, store, embeddings) -> None:
+    llm = _RewritingLLM(None)
+    a = Assistant(settings, Retriever(store), embeddings, KeywordClassifier(), llm)
+    assert a.ask("zorp blick quandle?").status == "not_found"
+    assert llm.rewrites == ["zorp blick quandle?"]

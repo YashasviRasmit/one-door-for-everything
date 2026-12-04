@@ -111,3 +111,11 @@ def test_ask_attaches_official_pdfs_of_cited_web_pages(client, monkeypatch) -> N
     ]
     others = [c for c in body["citations"] if c["source_id"] != "hostel"]
     assert all(c["official_pdfs"] == [] for c in others)
+
+
+def test_ask_not_found_carries_suggestions(client) -> None:
+    r = client.post("/api/ask", json={"question": "zorp blick quandle?"})
+    assert r.status_code == 200
+    body = r.json()
+    assert body["status"] == "not_found"
+    assert body["suggestions"] == []  # nothing close in the toy index

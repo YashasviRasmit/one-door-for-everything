@@ -12,7 +12,8 @@ passages and answers in a sentence or two with citations. A PDF citation opens t
 the app, at the cited page, with the supporting sentence highlighted. When an answer cites a web
 page that links to an official PDF (a form, a manual, an office order), the PDF is offered next to
 the answer and opens in the same viewer. When the documents don't cover a question, it says so
-instead of guessing. It runs fully offline
+instead of guessing, and links the closest official documents so the student still has somewhere
+to go. It runs fully offline
 with free local models. An OpenAI or Gemini key turns on an LLM writer.
 
 ![Chat screenshot](docs/screenshot-chat.jpg)
@@ -24,9 +25,9 @@ with free local models. An OpenAI or Gemini key turns on an LLM writer.
 
 ## Results (real numbers from [`eval/results-extractive.json`](eval/results-extractive.json) and [`eval/results-gemini.json`](eval/results-gemini.json))
 
-The evaluation has 76 hand-written questions (67 answerable, 9 unanswerable, at least 16 per
+The evaluation has 76 hand-written questions (68 answerable, 8 unanswerable, at least 16 per
 domain). Each question lists the document that answers it. 15 questions (20%, stratified) are
-**held out**: every setting (threshold, boost, classifier, hybrid search) was chosen on the other 61
+**held out**: every setting (threshold, boost, classifier, hybrid search, query rephrasing) was chosen on the other 61
 (the *dev* split).
 
 **Configuration:** local `all-MiniLM-L6-v2` embeddings with BM25 hybrid re-ranking, the extractive
@@ -48,27 +49,27 @@ Intent accuracy: keyword **84.2%**, embedding **81.6%**
 
 | Configuration | hit@1 | hit@4 | MRR | Citation correct | Refusal acc. | False refusals | p50 / p95 latency |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| **No routing** (search all domains, hybrid): *shipped default* | **89.6%** | 95.5% | **0.920** | 88.1% | 33.3% | 4.5% | 159 / 327 ms |
-| Keyword intent → hard domain filter | 82.1% | 92.5% | 0.866 | 85.1% | 44.4% | 4.5% | 158 / 307 ms |
-| Embedding intent → hard domain filter | 77.6% | 85.1% | 0.806 | 77.6% | 44.4% | 7.5% | 161 / 313 ms |
-| Keyword intent → soft boost (+0.02) | 80.6% | 92.5% | 0.858 | 86.6% | 33.3% | 4.5% | 171 / 316 ms |
-| *True domain → hard filter (upper bound for routing)* | *86.6%* | *97.0%* | *0.910* | *89.6%* | *44.4%* | *4.5%* | 160 / 324 ms |
+| **No routing** (search all domains, hybrid): *shipped default* | **89.7%** | 95.6% | **0.922** | 86.8% | 25.0% | 5.9% | 162 / 337 ms |
+| Keyword intent → hard domain filter | 79.4% | 91.2% | 0.846 | 83.8% | 37.5% | 5.9% | 161 / 305 ms |
+| Embedding intent → hard domain filter | 75.0% | 83.8% | 0.787 | 76.5% | 37.5% | 8.8% | 178 / 348 ms |
+| Keyword intent → soft boost (+0.02) | 79.4% | 92.6% | 0.853 | 85.3% | 25.0% | 5.9% | 187 / 319 ms |
+| *True domain → hard filter (upper bound for routing)* | *83.8%* | *95.6%* | *0.890* | *88.2%* | *37.5%* | *5.9%* | 166 / 344 ms |
 
 ### What the ablation shows
 
 * **Routing by a predicted intent did not help.** On all 76 questions, filtering to the keyword
-  classifier's domain gives lower hit@1 (82.1% vs 89.6%), hit@4 (92.5% vs 95.5%) and citation
-  correctness (85.1% vs 88.1%) than searching everything with hybrid re-ranking. On the held-out
+  classifier's domain gives lower hit@1 (79.4% vs 89.7%), hit@4 (91.2% vs 95.6%) and citation
+  correctness (83.8% vs 86.8%) than searching everything with hybrid re-ranking. On the held-out
   split the two tie on hit@1 and citation correctness.
 * **Hybrid search beats even perfect routing on ranking.** Filtering by the *true* domain (plain
-  vector search) reaches 86.6% hit@1; hybrid search over every domain reaches 89.6%. Routing on
+  vector search) reaches 83.8% hit@1; hybrid search over every domain reaches 89.7%. Routing on
   its own was worth up to 6 pp hit@1 over plain vector search, but the classifiers lose that gain
   because they are 82–84% accurate and the four domains overlap. For example, *"What is the hostel fee?"* is a hostel question, but the answer is on the
   fee-structure page, which is filed under policy.
 * **So the shipped default searches every domain.** The intent classifier still runs: it labels each
   answer in the UI and can be switched on with `USE_INTENT_FILTER=true`.
-* **Refusal is the weak spot without an LLM.** A similarity threshold refuses only 33% of
-  unanswerable questions (3 of 9) while keeping false refusals at 4.5%, because unanswerable questions score
+* **Refusal is the weak spot without an LLM.** A similarity threshold refuses only 25% of
+  unanswerable questions (2 of 8) while keeping false refusals at 5.9%, because unanswerable questions score
   about as high as answerable ones. The LLM run below fixes this.
 
 ### With an LLM writer: extractive vs Gemini
@@ -80,17 +81,17 @@ next chunk of the same document (`NEIGHBOR_CHUNKS=1`).
 
 | Answer writer | Split | Citation correct | Refusal acc. | False refusals | p50 / p95 latency |
 |---|---|---:|---:|---:|---:|
-| Extractive (no LLM) | held-out (15) | 76.9% | 0.0% | 15.4% | 125 / 203 ms |
-| **Gemini** | held-out (15) | **84.6%** | **100.0%** | 15.4% | 1260 / 4266 ms |
-| Extractive (no LLM) | all (76) | 88.1% | 33.3% | **4.5%** | 159 / 327 ms |
-| **Gemini** | all (76) | 88.1% | **100.0%** | 9.0% | 1252 / 4266 ms |
+| Extractive (no LLM) | held-out (15) | 76.9% | 0.0% | 15.4% | 118 / 204 ms |
+| **Gemini** | held-out (15) | **92.3%** | **100.0%** | **7.7%** | 3218 / 5044 ms |
+| Extractive (no LLM) | all (76) | 86.8% | 25.0% | 5.9% | 162 / 337 ms |
+| **Gemini** | all (76) | **91.2%** | **100.0%** | 5.9% | 1324 / 4793 ms |
 
-* **Gemini refuses every unanswerable question** (9 of 9; 2 of 2 held out), compared with 33%
+* **Gemini refuses every unanswerable question** (8 of 8; 2 of 2 held out), compared with 25%
   for the threshold alone. It no longer quotes the nearest but irrelevant passage.
-* **Its citations are right when it answers:** 59 of the 61 answered questions cite the expected
-  document (11 of 11 held out).
-* **The cost is some over-caution.** Gemini declines 6 of 67 answerable questions (9.0%),
-  compared with 3 for the extractive writer.
+* **Its citations are right when it answers:** 62 of the 64 answered questions cite the expected
+  document (12 of 12 held out).
+* **The cost is some over-caution.** Gemini declines 4 of 68 answerable questions (5.9%), the
+  same number as the extractive writer. Before the question rewrite (below) it declined 7.
 * **Why it declined, and the fix** (measured on the earlier 34-document index). On the dev split,
   I read each decline. Most were not Gemini
   being strict: the chunk it got really did not contain the answer. It was cut mid-sentence just
@@ -142,6 +143,52 @@ ICC office orders. The same 76 questions were re-run. What changed, all of it re
   coverage is shown only by spot checks (for example, *"Who is the HOD of mathematics?"* and *"Who
   teaches cryptography?"* now answer with the right people and cite the faculty directories).
 
+### Never a dead end: shorthand, rephrasing and closest documents
+
+A student asked *"Can I get NOC after having an internship?"* and got "not in the official
+documents". The internship policy does answer it, in other words: self-arranged internships need
+"the written consent of the Dean". The documents never say "NOC", and the embedding model did not
+connect the two. Chunking was not the cause. Chunks are made by a recursive splitter (700
+characters along paragraph and sentence boundaries), not by semantic chunking, and the right chunk
+was in the index. A miss of this kind is a vocabulary gap, which better chunk boundaries cannot
+close. Three changes:
+
+* **Student shorthand glossary** ([`app/glossary.py`](app/glossary.py)). About 30 campus
+  abbreviations (NOC, HOD, CGPA, COE, PPO, mess…) get their official wording appended to the
+  *search* query; the answer writer still sees the student's own question. The list was written as
+  general campus vocabulary, not from the eval questions. It moves no eval metric (only two eval
+  questions use any of these words, and their ranks are unchanged); it is what fixes the NOC
+  question.
+* **Rephrase and search again** (LLM only). When the best match is weak (below 0.48), Gemini
+  rewrites the question in the formal wording such documents use and the search runs again. The
+  stronger of the two searches is kept, since both are scored by the same embedding model.
+* **Closest documents on a miss.** A "no direct answer" reply now lists up to three of the closest
+  official documents (PDFs open at the page), or says plainly that the topic isn't covered when
+  nothing is close.
+
+Measured with Gemini, same retrieval otherwise, decided on the dev split:
+
+| Gemini, no routing | Split | Citation correct | Refusal acc. | False refusals | hit@1 |
+|---|---|---:|---:|---:|---:|
+| Before | dev (61) | 87.3% | 100.0% | 9.1% | 90.9% |
+| Glossary | dev (61) | 87.3% | 100.0% | 9.1% | 90.9% |
+| **Glossary + rephrasing** | dev (61) | **90.9%** | 100.0% | **5.5%** | 89.1% |
+| Before | held-out (15) | 84.6% | 100.0% | 15.4% | 84.6% |
+| **Glossary + rephrasing** | held-out (15) | **92.3%** | 100.0% | **7.7%** | 84.6% |
+
+* **One cost:** hit@1 on dev fell from 90.9% to 89.1%. *"How much is the one-time registration
+  fee?"* used to be refused; the rephrased search now answers it and cites the fee-structure page,
+  but ranks that page second, not first. Rephrasing adds one LLM call, only when the first search
+  is weak.
+* **Lowering the threshold was tried first and rejected.** On dev, 0.40 and 0.30 cut false
+  refusals too (9.1% → 5.6%) but let an unanswerable question through (refusal 100% → 85.7%), so
+  the threshold stays at 0.48.
+* **One label corrected, with evidence.** *"Can I keep a pet in my hostel room?"* was labelled
+  unanswerable. Rephrasing found the answer: the First Ordinance (p. 44) and its 2019 amendment
+  (p. 42) say "No student is allowed to engage private servant or keep pets." It is now answerable
+  (hence 68 answerable and 8 unanswerable), and every number above uses the corrected label,
+  including the "before" rows.
+
 Reproduce: `make ingest && make eval` (about 2 minutes on a laptop CPU without a key).
 `python -m eval.report [extractive|gemini]` prints these tables from the JSON.
 
@@ -156,7 +203,7 @@ flowchart LR
     G -- ok --> I[Intent classifier<br/>keyword or embedding<br/>academics · hostel · placements · policy · other]
     I --> S[(ChromaDB<br/>2,235 chunks<br/>86 documents)]
     S -->|top 20 by vector, re-ranked<br/>with BM25 → top-k = 4| T{Best similarity<br/>≥ threshold?}
-    T -- no --> R2["I couldn't find this in<br/>the official documents"]
+    T -- no --> R2["No direct answer +<br/>closest official documents"]
     T -- yes --> A[Answer writer<br/>LLM: OpenAI / Gemini<br/>or extractive fallback]
     A --> C[Answer + inline citations 1, 2<br/>→ title · page · URL<br/>+ official PDFs the cited pages link to]
 ```
@@ -287,11 +334,11 @@ minutes the first time; `--offline` rebuilds from its cache), then `python scrip
 
 * **Small eval set.** The held-out split has 13 answerable questions, so one question moves a metric
   by 7.7 pp. Read the all-questions table for trends and the held-out table for honesty.
-* **Refusals vs over-caution.** Without an LLM, only 33% of unanswerable questions are refused.
-  With Gemini, refusals reach 100% and 11.9% of answerable questions are declined. Most remaining
-  declines are retrieval misses, not writer strictness. Also, 9 unanswerable questions is a
-  small sample for a 100%. Next: add 10–20 more unanswerable questions and a hybrid retriever
-  (below).
+* **Refusals vs over-caution.** Without an LLM, only 25% of unanswerable questions are refused.
+  With Gemini, refusals reach 100% and 5.9% of answerable questions are declined. Also, 8
+  unanswerable questions is a small sample for a 100%, and the eval has no questions written in
+  student shorthand, so the glossary's effect is shown only by spot checks. Next: add 10–20 more
+  unanswerable questions and a set of slang/abbreviation questions.
 * **Embedding model.** MiniLM gives 0.41–0.46 similarity for paraphrases like *"Is it compulsory to
   accept the first job offer?"*, below the threshold, even though the right page is retrieved.
   Hybrid re-ranking fixes ordering but not this, because refusal still uses the vector score.
