@@ -350,6 +350,8 @@ def main() -> None:
             "routing_mode": settings.routing_mode,
             "chunk_size": settings.chunk_size,
             "chunk_overlap": settings.chunk_overlap,
+            "hybrid_search": settings.hybrid_search,
+            "neighbor_chunks": settings.neighbor_chunks,
         },
         "held_out_test": summarize([r for r in rows if r.q.split == "test"], headline),
         "dev": summarize([r for r in rows if r.q.split == "dev"], headline),

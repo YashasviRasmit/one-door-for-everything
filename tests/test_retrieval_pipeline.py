@@ -233,3 +233,46 @@ def test_message_text_joins_list_replies() -> None:
         message_text(["a", {"type": "thinking", "thinking": "x"}, {"type": "text", "text": "b"}])
         == "ab"
     )
+
+
+def test_bm25_prefers_the_exact_phrase() -> None:
+    from app.retrieval import BM25
+
+    docs = {
+        "dir": "Mechanical Engineering faculty, School of Engineering. Engineering professor.",
+        "contact": "Contact the Placement Cell. Engineering Placements: Pallavi Mehta.",
+    }
+    bm25 = BM25(docs)
+    q = "Whom should I contact for engineering placements?"
+    assert bm25.score(q, "contact") > bm25.score(q, "dir")
+    assert bm25.score(q, "missing") == 0.0
+
+
+def test_rrf_fuse_rewards_agreement_and_keeps_first_order_on_ties() -> None:
+    from app.retrieval import rrf_fuse
+
+    assert rrf_fuse([["a", "b", "c"], ["b", "c", "a"]])[0] == "b"  # ranks 2+1 beat 1+3
+    assert rrf_fuse([["a", "b"], ["b", "a"]]) == ["a", "b"]
+
+
+def test_hybrid_search_reorders_vector_candidates_keeping_raw_scores(store) -> None:
+    r = Retriever(store)
+    vector = r.search("hostel laundry counter opening time", k=6)
+    hybrid = r.hybrid_search("hostel laundry counter opening time", k=6, pool=6)
+    assert {p.chunk_id for p in hybrid} == {p.chunk_id for p in vector}
+    scores = {p.chunk_id: p.score for p in vector}
+    assert all(p.score == scores[p.chunk_id] for p in hybrid)
+    assert hybrid[0].source_id == "hostel"
+
+
+def test_hybrid_refusal_uses_the_best_raw_score(settings, store, embeddings) -> None:
+    hybrid = settings.model_copy(update={"hybrid_search": True, "score_threshold": 0.99})
+    a = Assistant(
+        hybrid, Retriever(store), embeddings, KeywordClassifier(), ExtractiveAnswerer(embeddings)
+    )
+    assert a.ask("hostel laundry counter").status == "not_found"
+    hybrid = settings.model_copy(update={"hybrid_search": True})
+    a = Assistant(
+        hybrid, Retriever(store), embeddings, KeywordClassifier(), ExtractiveAnswerer(embeddings)
+    )
+    assert a.ask("Are hostel rooms air conditioned?").status == "answered"

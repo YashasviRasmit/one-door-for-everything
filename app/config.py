@@ -56,6 +56,9 @@ class Settings(BaseSettings):
     domain_boost: float = 0.02  # soft routing: similarity bonus for the predicted domain
     # Append the next N chunks of the same document to each retrieved passage before answering,
     # so a clause cut at a chunk boundary (or a bare heading chunk) reaches the writer whole.
+    # Re-rank the top 20 vector candidates with BM25 (RRF, k=60; see app/retrieval.py).
+    # Chosen on the dev split, Gemini: citation correctness 85.2% -> 88.9%.
+    hybrid_search: bool = True
     neighbor_chunks: int = 1  # dev split, Gemini: 45 -> 48 of 53 answerable answered
 
     # API

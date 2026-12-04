@@ -6,11 +6,17 @@ Two routing modes:
          domain. A wrong or ambiguous prediction can no longer hide the right document
          (e.g. "hostel fee" lives in the policy fee-structure page).
 `other` (or no prediction) always searches every domain without a bonus.
+
+Optional hybrid re-ranking (`HYBRID_SEARCH=true`): the top vector candidates are re-ordered by
+reciprocal rank fusion of their vector rank and their BM25 keyword rank. Embeddings blur exact
+phrases ("engineering placements" vs pages that repeat "engineering" in every line); BM25 does not.
 """
 
 from __future__ import annotations
 
+import math
 import re
+from collections import Counter
 from dataclasses import dataclass, replace
 
 from langchain_chroma import Chroma
@@ -54,6 +60,54 @@ def rerank(passages: list[Passage], domain: str | None, boost: float, k: int) ->
     return sorted(unique, key=ranked, reverse=True)[:k]
 
 
+_TOKEN = re.compile(r"[a-z0-9]+")
+_STOP = frozenset(
+    "a an and are as at be by can do does for from how i in is it my of on or should the to "
+    "what when where which who whom why will with you your".split()
+)
+
+
+def tokenize(text: str) -> list[str]:
+    return [t for t in _TOKEN.findall(text.lower()) if t not in _STOP]
+
+
+class BM25:
+    """Okapi BM25 over a fixed set of documents (k1 = 1.5, b = 0.75, the usual defaults)."""
+
+    def __init__(self, docs: dict[str, str], k1: float = 1.5, b: float = 0.75) -> None:
+        self.k1, self.b = k1, b
+        self.tf = {i: Counter(tokenize(t)) for i, t in docs.items()}
+        self.len = {i: sum(c.values()) for i, c in self.tf.items()}
+        self.avg = (sum(self.len.values()) / len(self.len)) if self.len else 0.0
+        df: Counter[str] = Counter()
+        for c in self.tf.values():
+            df.update(c.keys())
+        n = len(self.tf)
+        self.idf = {t: math.log(1 + (n - f + 0.5) / (f + 0.5)) for t, f in df.items()}
+
+    def score(self, query: str, doc_id: str) -> float:
+        tf, length = self.tf.get(doc_id), self.len.get(doc_id, 0)
+        if not tf:
+            return 0.0
+        total = 0.0
+        for t in set(tokenize(query)):
+            f = tf.get(t, 0)
+            if f:
+                norm = f + self.k1 * (1 - self.b + self.b * length / (self.avg or 1))
+                total += self.idf.get(t, 0.0) * f * (self.k1 + 1) / norm
+        return total
+
+
+def rrf_fuse(rankings: list[list[str]], k: int = 60) -> list[str]:
+    """Reciprocal rank fusion: sum of 1 / (k + rank) over the rankings; ties keep first order."""
+    score: dict[str, float] = {}
+    for ranking in rankings:
+        for rank, item in enumerate(ranking, 1):
+            score[item] = score.get(item, 0.0) + 1.0 / (k + rank)
+    first = {item: i for i, item in enumerate(rankings[0])} if rankings else {}
+    return sorted(score, key=lambda i: (-score[i], first.get(i, len(first))))
+
+
 _CHUNK_ID = re.compile(r"(.+):p(\d+):c(\d+)")
 
 
@@ -68,6 +122,27 @@ def merge_overlap(a: str, b: str, max_overlap: int = 400) -> str:
 class Retriever:
     def __init__(self, store: Chroma) -> None:
         self.store = store
+        self._bm25: BM25 | None = None
+
+    def _keyword_index(self) -> BM25:
+        if self._bm25 is None:
+            got = self.store.get(include=["documents"])
+            self._bm25 = BM25(dict(zip(got["ids"], got["documents"], strict=True)))
+        return self._bm25
+
+    def hybrid_search(self, question: str, k: int, pool: int = 20) -> list[Passage]:
+        """Top `pool` vector candidates, re-ordered by RRF of vector rank and BM25 rank; best k.
+
+        Scores stay the raw cosine similarities, so the refusal threshold (applied to the best
+        vector score) behaves exactly as with plain vector search."""
+        candidates = self._query(question, pool, None)
+        if not candidates:
+            return []
+        bm25 = self._keyword_index()
+        by_id = {p.chunk_id: p for p in candidates}
+        vector_rank = list(by_id)
+        keyword_rank = sorted(vector_rank, key=lambda i: -bm25.score(question, i))
+        return [by_id[i] for i in rrf_fuse([vector_rank, keyword_rank])[:k]]
 
     def _query(self, question: str, k: int, where: dict[str, str] | None) -> list[Passage]:
         results = self.store.similarity_search_with_score(question, k=k, filter=where)

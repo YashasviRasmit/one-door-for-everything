@@ -54,6 +54,8 @@ class Assistant:
         self.answerer = answerer or make_answerer(settings, embeddings)
 
     def retrieve(self, question: str, intent: str, use_filter: bool) -> list[Passage]:
+        if self.settings.hybrid_search and not use_filter:
+            return self.retriever.hybrid_search(question, k=self.settings.top_k)
         return self.retriever.search(
             question,
             k=self.settings.top_k,
@@ -77,7 +79,10 @@ class Assistant:
         question = question.strip()
         intent = self.classifier.classify(question)
         passages = self.retrieve(question, intent, use_filter)
-        if not passages or passages[0].score < self.settings.score_threshold:
+        # Hybrid re-ranking may move the best raw similarity down the list; refusal still uses it.
+        hybrid = self.settings.hybrid_search and not use_filter
+        best = (max(p.score for p in passages) if hybrid else passages[0].score) if passages else 0
+        if not passages or best < self.settings.score_threshold:
             return done(NOT_FOUND_MESSAGE, "not_found", intent, passages=passages)
 
         if self.settings.neighbor_chunks > 0:
