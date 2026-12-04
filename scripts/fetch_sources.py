@@ -65,6 +65,134 @@ SOURCES: list[tuple[str, str, str, str]] = [
         f"{SITE}/examination-department/",
     ),
     ("library", "University Library", "academics", f"{SITE}/library/"),
+    (
+        "exam-date-sheet-even-2026",
+        "Date Sheet - Even Semester End-Term Examination, April-May 2026",
+        "academics",
+        f"{CDN}/DATE-SHEET-FOR-EVEN-SEMESTER-END-TERM-EXAMINATION-APRIL-MAY-2026_compressed.pdf",
+    ),
+    (
+        "exam-grievance-forms",
+        "Examination Grievance Forms (answer-script showing)",
+        "academics",
+        f"{SITE}/wp-content/uploads/2024/05/Grievance-Forms.pdf",
+    ),
+    (
+        "exam-re-evaluation-form",
+        "Re-evaluation Form",
+        "academics",
+        f"{SITE}/wp-content/uploads/2024/05/Re-evaluation-Form.pdf",
+    ),
+    (
+        "exam-scribe-forms",
+        "Scribe (Writer) Request Forms for Examinations",
+        "academics",
+        f"{SITE}/wp-content/uploads/2024/05/Scriber-Forms.pdf",
+    ),
+    (
+        "student-id-card-form",
+        "Student ID Card Form",
+        "academics",
+        f"{SITE}/wp-content/uploads/2024/05/Student-ID-Card.pdf",
+    ),
+    (
+        "exam-annual-report-2024-25",
+        "Office of the Controller of Examinations - Annual Report AY 2024-25",
+        "academics",
+        f"{SITE}/wp-content/uploads/2026/01/Annual-Report_AY-2024-25.pdf",
+    ),
+    # --- university, schools and leadership ---------------------------------
+    ("about-overview", "About Bennett University", "academics", f"{SITE}/about-us/overview/"),
+    ("contact-us", "Contact Us", "academics", f"{SITE}/contact-us/"),
+    ("schools-overview", "Schools at Bennett University", "academics", f"{SITE}/schools/"),
+    (
+        "school-scset",
+        "School of Computer Science Engineering & Technology (SCSET)",
+        "academics",
+        f"{SITE}/schools/school-of-computer-science-engineering-and-technology/",
+    ),
+    (
+        "school-sai",
+        "School of Artificial Intelligence",
+        "academics",
+        f"{SITE}/schools/school-of-artificial-intelligence/",
+    ),
+    (
+        "school-seas",
+        "School of Engineering & Applied Sciences (SEAS)",
+        "academics",
+        f"{SITE}/schools/school-of-engineering-and-applied-sciences/",
+    ),
+    (
+        "school-seas-departments",
+        "Departments of the School of Engineering & Applied Sciences",
+        "academics",
+        f"{SITE}/schools/school-of-engineering-and-applied-sciences/departments/",
+    ),
+    ("school-som", "School of Management", "academics", f"{SITE}/schools/school-of-management/"),
+    ("school-sol", "School of Law", "academics", f"{SITE}/schools/school-of-law/"),
+    ("school-sod", "School of Design", "academics", f"{SITE}/schools/school-of-design/"),
+    (
+        "school-sola",
+        "School of Liberal Arts",
+        "academics",
+        f"{SITE}/schools/school-of-liberal-arts/",
+    ),
+    ("school-tsom", "Times School of Media", "academics", f"{SITE}/schools/times-school-of-media/"),
+    (
+        "school-sgp",
+        "School of Global Pathways",
+        "academics",
+        f"{SITE}/schools/school-of-global-pathways/",
+    ),
+    ("leadership", "University Leadership", "academics", f"{SITE}/about-us/leadership/"),
+    (
+        "leadership-deans",
+        "Deans of Schools",
+        "academics",
+        f"{SITE}/about-us/leadership/dean-of-schools/",
+    ),
+    (
+        "executive-council",
+        "Executive Council",
+        "academics",
+        f"{SITE}/about-us/leadership/executive-council/",
+    ),
+    *[
+        (
+            f"leader-{slug}",
+            f"Leadership - {title}",
+            "academics",
+            f"{SITE}/about-us/leadership/{path}/",
+        )
+        for slug, title, path in [
+            ("chancellor", "Chancellor", "chancellor/mr-vineet-jain"),
+            ("pro-chancellor", "Pro Chancellor", "pro-chancellor/ms-revati-jain"),
+            ("vice-chancellor", "Vice Chancellor", "vice-chancellor/dr-raj-singh"),
+            ("coo", "Chief Operating Officer", "chief-operating-officer/mr-senthil"),
+            ("registrar", "Registrar", "registrar/prof-dr-ajay-kumar-yadav"),
+            ("director-cie", "Director CIE", "director-cie/prof-sidharth-shankar-tripathy"),
+            (
+                "dean-academic-affairs",
+                "Head-IQAC & Dean Academic Affairs",
+                "dean-academic-affairs/prof-dr-alka-munjal",
+            ),
+            (
+                "controller-of-examinations",
+                "Controller of Examinations",
+                "controller-of-examinations/dr-vineet-dahiya",
+            ),
+            ("cfo", "Chief Financial Officer", "chief-financial-officer/mr-s-chandramouli"),
+            ("dean-rd", "Dean R&D", "dean-rd/prof-saurabh-kulshrestha"),
+            ("vp-hr", "VP & Head HR", "vp-head-hr/ms-preeti-shah"),
+            (
+                "vp-admissions",
+                "VP Admissions & Marketing",
+                "vp-admissions-marketing/ms-hitankshi-thukral",
+            ),
+            ("vp-placements", "VP Placements", "vp-placements/dr-rakesh-k-singh"),
+        ]
+    ],
     # --- hostel / residential life -----------------------------------------
     (
         "hostels-at-bu",
@@ -115,6 +243,31 @@ SOURCES: list[tuple[str, str, str, str]] = [
         "hostel",
         f"{SITE}/student-services/shopping-and-dining/",
     ),
+    (
+        "hangout-joints",
+        "Hangout Joints and Food Joints on Campus",
+        "hostel",
+        f"{SITE}/residential-services/hangout-joints/",
+    ),
+    ("cafeteria", "Non-veg Cafeteria", "hostel", f"{SITE}/Infrastructure/cafeteria/"),
+    (
+        "cafeteria-dining-hall",
+        "Cafeteria - Where Food Is Served With Love",
+        "hostel",
+        f"{SITE}/Infrastructure/cafeteria-where-food-is-served-with-love/",
+    ),
+    (
+        "banking-services",
+        "Banking Services",
+        "hostel",
+        f"{SITE}/student-services/banking-services/",
+    ),
+    (
+        "student-affairs",
+        "Department of Student Affairs (DSA)",
+        "hostel",
+        f"{SITE}/bennett-life/life-at-campus/department-of-students-affairs/",
+    ),
     ("wellness-centre", "Wellness Centre", "hostel", f"{SITE}/student-services/wellness-centre/"),
     ("campus-security", "Campus Security", "hostel", f"{SITE}/student-services/campus-security/"),
     (
@@ -156,6 +309,12 @@ SOURCES: list[tuple[str, str, str, str]] = [
     ),
     ("placements-overview", "Placements", "placements", f"{SITE}/placements/"),
     (
+        "career-counselling-activities",
+        "Career Counselling Activities",
+        "placements",
+        f"{SITE}/wp-content/uploads/2024/05/Career-Counselling-Activities.pdf",
+    ),
+    (
         "placement-cell-contact",
         "Contact the Placement Cell",
         "placements",
@@ -193,6 +352,18 @@ SOURCES: list[tuple[str, str, str, str]] = [
         "policy",
         f"{SITE}/national-anti-ragging-helpline/",
     ),
+    (
+        "anti-ragging-cell-2026",
+        "Anti-Ragging Cell, Committee and Squad - Notification (17 April 2026)",
+        "policy",
+        f"{CDN}/Anti-Ragging-Cell-Notification-17.04.26.pdf",
+    ),
+    (
+        "icc-office-order-2026",
+        "Office Order - Re-constitution of the Internal Complaints Committee (17 April 2026)",
+        "policy",
+        f"{CDN}/Office-Order-Re-Constitution-of-Internal-Compalints-Committee-ICC-17.04.26.pdf",
+    ),
     ("ombudsman", "Ombudsman", "policy", f"{SITE}/ombudsman/"),
     ("privacy-policy", "Privacy Policy", "policy", f"{SITE}/privacy-policy/"),
 ]
@@ -221,13 +392,34 @@ def fetch(url: str) -> bytes:
         return r.read()
 
 
-def main() -> int:
+def _existing_entries() -> dict[str, list[str]]:
+    """Manifest entries by id, as their raw lines, so unchanged documents keep fetched_at."""
+    entries: dict[str, list[str]] = {}
+    if not MANIFEST.exists():
+        return entries
+    current: list[str] | None = None
+    for line in MANIFEST.read_text(encoding="utf-8").splitlines():
+        if line.startswith("  - id: "):
+            current = entries.setdefault(line.removeprefix("  - id: ").strip(), [])
+        if current is not None and line.startswith("  "):
+            current.append(line)
+    return entries
+
+
+def main(argv: list[str] | None = None) -> int:
+    """--only-missing: fetch only documents not on disk yet; keep the rest exactly as they are."""
+    only_missing = "--only-missing" in (argv or [])
     RAW.mkdir(parents=True, exist_ok=True)
+    existing = _existing_entries()
     lines = ["# Manifest of indexed documents. Generated by scripts/fetch_sources.py", "documents:"]
     ok = 0
     for sid, title, domain, url in SOURCES:
         ext = ".pdf" if url.lower().endswith(".pdf") else ".html"
         path = RAW / f"{sid}{ext}"
+        if only_missing and path.exists() and sid in existing:
+            lines += existing[sid]
+            ok += 1
+            continue
         if not allowed(url):
             print(f"SKIP (robots.txt) {sid}: {url}")
             continue
@@ -250,10 +442,14 @@ def main() -> int:
         ok += 1
         print(f"OK   {sid} ({len(data) // 1024} KB)")
         time.sleep(1.0)  # be polite
+    # Faculty directories are built by scripts/fetch_people.py; keep their entries.
+    for sid, entry in existing.items():
+        if sid.startswith("faculty-"):
+            lines += entry
     MANIFEST.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"\n{ok}/{len(SOURCES)} documents saved; manifest -> {MANIFEST}")
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(sys.argv[1:]))

@@ -6,11 +6,13 @@ None for web pages) in its metadata so answers can cite exactly where text came 
 
 from __future__ import annotations
 
+import copy
 import json
 import re
 from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
+from urllib.parse import urljoin
 
 import yaml
 from bs4 import BeautifulSoup
@@ -82,16 +84,52 @@ _NOISE_SELECTORS = [
 ]
 
 
-def html_to_text(html: str) -> str:
-    soup = BeautifulSoup(html, "lxml")
-    root = soup.find("main") or soup.find("article") or soup.body or soup
+# Some pages (the school pages) put a stub in <main> and their content outside it. When <main>
+# is this short and the rest of <body> holds far more text, the whole <body> is used instead.
+_STUB_MAIN_CHARS = 200
+_BODY_MIN_CHARS = 2000
+
+
+def _strip_noise(root):
     for sel in _NOISE_SELECTORS:
         for el in root.select(sel):
             el.decompose()
+    return root
+
+
+def _extract(root) -> str:
     for br in root.find_all(["br"]):
         br.replace_with("\n")
-    text = root.get_text("\n")
-    return clean_text(text)
+    return clean_text(root.get_text("\n"))
+
+
+def content_root(html: str):
+    """The part of a page that holds its content, without site navigation, header and footer."""
+    soup = BeautifulSoup(html, "lxml")
+    root = soup.find("main") or soup.find("article")
+    if root is None:
+        return _strip_noise(soup.body or soup)
+    _strip_noise(root)
+    if len(_extract(copy.copy(root))) < _STUB_MAIN_CHARS:
+        body = BeautifulSoup(html, "lxml")  # fresh tree: noise stripping mutates
+        whole = _strip_noise(body.body or body)
+        if len(_extract(copy.copy(whole))) >= _BODY_MIN_CHARS:
+            return whole
+    return root
+
+
+def html_to_text(html: str) -> str:
+    return _extract(content_root(html))
+
+
+def linked_urls(html: str, base_url: str) -> list[str]:
+    """Absolute URLs of the links in a page's content area (not its navigation or footer)."""
+    urls = []
+    for a in content_root(html).find_all("a", href=True):
+        url = urljoin(base_url, a["href"].strip())
+        if url not in urls:
+            urls.append(url)
+    return urls
 
 
 def _base_meta(src: SourceDoc) -> dict[str, str]:
@@ -133,18 +171,24 @@ def load_document(src: SourceDoc, data_dir: Path) -> list[Document]:
     return [Document(page_content=text, metadata={**_base_meta(src), "page": 0})]
 
 
-def strip_repeated_lines(docs: list[Document], min_share: float) -> list[Document]:
+def strip_repeated_lines(
+    docs: list[Document], min_share: float, max_count: int | None = None
+) -> list[Document]:
     """Drop short lines that repeat across many documents/pages (letterheads, site menus).
 
     A line is boilerplate if it is under 120 characters and appears in at least `min_share`
-    of `docs` (and in at least 3 of them).
+    of `docs` (and in at least 3 of them). `max_count` caps that number, so that adding pages
+    from other parts of a site does not let one section's menu through as content.
     """
     if len(docs) < 3:
         return docs
     counts: Counter[str] = Counter()
     for d in docs:
         counts.update({ln for ln in d.page_content.splitlines() if 0 < len(ln) < 120})
-    limit = max(3, min_share * len(docs))
+    limit = min_share * len(docs)
+    if max_count is not None:
+        limit = min(limit, max_count)
+    limit = max(3, limit)
     noise = {ln for ln, n in counts.items() if n >= limit}
     out = []
     for d in docs:
@@ -163,5 +207,7 @@ def load_all(manifest: Path, data_dir: Path) -> tuple[list[SourceDoc], list[Docu
         docs = load_document(src, data_dir)
         (pdf_pages if src.file.lower().endswith(".pdf") else web_pages).extend(docs)
     # Site navigation repeated across web pages (e.g. "Campus Life", "Sports") is not content.
-    web_pages = strip_repeated_lines(web_pages, min_share=0.3)
+    # Capped at 7 pages: the threshold the first 23 pages had, so a menu shared by one section
+    # of the site (about 15 residential-services pages) stays out of the content.
+    web_pages = strip_repeated_lines(web_pages, min_share=0.3, max_count=7)
     return sources, pdf_pages + web_pages

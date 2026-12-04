@@ -42,6 +42,216 @@ documents:
     url: https://www.bennett.edu.in/library/
     file: raw/library.html
     fetched_at: 2026-12-03T19:06:50Z
+  - id: exam-date-sheet-even-2026
+    title: "Date Sheet - Even Semester End-Term Examination, April-May 2026"
+    domain: academics
+    url: https://d2xwywryb7yxbo.cloudfront.net/s3bucket-images/DATE-SHEET-FOR-EVEN-SEMESTER-END-TERM-EXAMINATION-APRIL-MAY-2026_compressed.pdf
+    file: raw/exam-date-sheet-even-2026.pdf
+    fetched_at: 2026-12-04T19:47:32Z
+  - id: exam-grievance-forms
+    title: "Examination Grievance Forms (answer-script showing)"
+    domain: academics
+    url: https://www.bennett.edu.in/wp-content/uploads/2024/05/Grievance-Forms.pdf
+    file: raw/exam-grievance-forms.pdf
+    fetched_at: 2026-12-04T19:47:34Z
+  - id: exam-re-evaluation-form
+    title: "Re-evaluation Form"
+    domain: academics
+    url: https://www.bennett.edu.in/wp-content/uploads/2024/05/Re-evaluation-Form.pdf
+    file: raw/exam-re-evaluation-form.pdf
+    fetched_at: 2026-12-04T19:47:35Z
+  - id: exam-scribe-forms
+    title: "Scribe (Writer) Request Forms for Examinations"
+    domain: academics
+    url: https://www.bennett.edu.in/wp-content/uploads/2024/05/Scriber-Forms.pdf
+    file: raw/exam-scribe-forms.pdf
+    fetched_at: 2026-12-04T19:47:36Z
+  - id: student-id-card-form
+    title: "Student ID Card Form"
+    domain: academics
+    url: https://www.bennett.edu.in/wp-content/uploads/2024/05/Student-ID-Card.pdf
+    file: raw/student-id-card-form.pdf
+    fetched_at: 2026-12-04T19:47:37Z
+  - id: exam-annual-report-2024-25
+    title: "Office of the Controller of Examinations - Annual Report AY 2024-25"
+    domain: academics
+    url: https://www.bennett.edu.in/wp-content/uploads/2026/01/Annual-Report_AY-2024-25.pdf
+    file: raw/exam-annual-report-2024-25.pdf
+    fetched_at: 2026-12-04T19:47:40Z
+  - id: about-overview
+    title: "About Bennett University"
+    domain: academics
+    url: https://www.bennett.edu.in/about-us/overview/
+    file: raw/about-overview.html
+    fetched_at: 2026-12-04T19:47:41Z
+  - id: contact-us
+    title: "Contact Us"
+    domain: academics
+    url: https://www.bennett.edu.in/contact-us/
+    file: raw/contact-us.html
+    fetched_at: 2026-12-04T19:47:42Z
+  - id: schools-overview
+    title: "Schools at Bennett University"
+    domain: academics
+    url: https://www.bennett.edu.in/schools/
+    file: raw/schools-overview.html
+    fetched_at: 2026-12-04T19:47:44Z
+  - id: school-scset
+    title: "School of Computer Science Engineering & Technology (SCSET)"
+    domain: academics
+    url: https://www.bennett.edu.in/schools/school-of-computer-science-engineering-and-technology/
+    file: raw/school-scset.html
+    fetched_at: 2026-12-04T19:47:46Z
+  - id: school-sai
+    title: "School of Artificial Intelligence"
+    domain: academics
+    url: https://www.bennett.edu.in/schools/school-of-artificial-intelligence/
+    file: raw/school-sai.html
+    fetched_at: 2026-12-04T19:47:47Z
+  - id: school-seas
+    title: "School of Engineering & Applied Sciences (SEAS)"
+    domain: academics
+    url: https://www.bennett.edu.in/schools/school-of-engineering-and-applied-sciences/
+    file: raw/school-seas.html
+    fetched_at: 2026-12-04T19:47:49Z
+  - id: school-seas-departments
+    title: "Departments of the School of Engineering & Applied Sciences"
+    domain: academics
+    url: https://www.bennett.edu.in/schools/school-of-engineering-and-applied-sciences/departments/
+    file: raw/school-seas-departments.html
+    fetched_at: 2026-12-04T19:47:50Z
+  - id: school-som
+    title: "School of Management"
+    domain: academics
+    url: https://www.bennett.edu.in/schools/school-of-management/
+    file: raw/school-som.html
+    fetched_at: 2026-12-04T19:47:51Z
+  - id: school-sol
+    title: "School of Law"
+    domain: academics
+    url: https://www.bennett.edu.in/schools/school-of-law/
+    file: raw/school-sol.html
+    fetched_at: 2026-12-04T19:47:53Z
+  - id: school-sod
+    title: "School of Design"
+    domain: academics
+    url: https://www.bennett.edu.in/schools/school-of-design/
+    file: raw/school-sod.html
+    fetched_at: 2026-12-04T19:47:55Z
+  - id: school-sola
+    title: "School of Liberal Arts"
+    domain: academics
+    url: https://www.bennett.edu.in/schools/school-of-liberal-arts/
+    file: raw/school-sola.html
+    fetched_at: 2026-12-04T19:47:56Z
+  - id: school-tsom
+    title: "Times School of Media"
+    domain: academics
+    url: https://www.bennett.edu.in/schools/times-school-of-media/
+    file: raw/school-tsom.html
+    fetched_at: 2026-12-04T19:47:58Z
+  - id: school-sgp
+    title: "School of Global Pathways"
+    domain: academics
+    url: https://www.bennett.edu.in/schools/school-of-global-pathways/
+    file: raw/school-sgp.html
+    fetched_at: 2026-12-04T19:48:00Z
+  - id: leadership
+    title: "University Leadership"
+    domain: academics
+    url: https://www.bennett.edu.in/about-us/leadership/
+    file: raw/leadership.html
+    fetched_at: 2026-12-04T19:48:01Z
+  - id: leadership-deans
+    title: "Deans of Schools"
+    domain: academics
+    url: https://www.bennett.edu.in/about-us/leadership/dean-of-schools/
+    file: raw/leadership-deans.html
+    fetched_at: 2026-12-04T19:48:02Z
+  - id: executive-council
+    title: "Executive Council"
+    domain: academics
+    url: https://www.bennett.edu.in/about-us/leadership/executive-council/
+    file: raw/executive-council.html
+    fetched_at: 2026-12-04T19:48:04Z
+  - id: leader-chancellor
+    title: "Leadership - Chancellor"
+    domain: academics
+    url: https://www.bennett.edu.in/about-us/leadership/chancellor/mr-vineet-jain/
+    file: raw/leader-chancellor.html
+    fetched_at: 2026-12-04T19:48:06Z
+  - id: leader-pro-chancellor
+    title: "Leadership - Pro Chancellor"
+    domain: academics
+    url: https://www.bennett.edu.in/about-us/leadership/pro-chancellor/ms-revati-jain/
+    file: raw/leader-pro-chancellor.html
+    fetched_at: 2026-12-04T19:48:08Z
+  - id: leader-vice-chancellor
+    title: "Leadership - Vice Chancellor"
+    domain: academics
+    url: https://www.bennett.edu.in/about-us/leadership/vice-chancellor/dr-raj-singh/
+    file: raw/leader-vice-chancellor.html
+    fetched_at: 2026-12-04T19:48:09Z
+  - id: leader-coo
+    title: "Leadership - Chief Operating Officer"
+    domain: academics
+    url: https://www.bennett.edu.in/about-us/leadership/chief-operating-officer/mr-senthil/
+    file: raw/leader-coo.html
+    fetched_at: 2026-12-04T19:48:11Z
+  - id: leader-registrar
+    title: "Leadership - Registrar"
+    domain: academics
+    url: https://www.bennett.edu.in/about-us/leadership/registrar/prof-dr-ajay-kumar-yadav/
+    file: raw/leader-registrar.html
+    fetched_at: 2026-12-04T19:48:12Z
+  - id: leader-director-cie
+    title: "Leadership - Director CIE"
+    domain: academics
+    url: https://www.bennett.edu.in/about-us/leadership/director-cie/prof-sidharth-shankar-tripathy/
+    file: raw/leader-director-cie.html
+    fetched_at: 2026-12-04T19:48:14Z
+  - id: leader-dean-academic-affairs
+    title: "Leadership - Head-IQAC & Dean Academic Affairs"
+    domain: academics
+    url: https://www.bennett.edu.in/about-us/leadership/dean-academic-affairs/prof-dr-alka-munjal/
+    file: raw/leader-dean-academic-affairs.html
+    fetched_at: 2026-12-04T19:48:15Z
+  - id: leader-controller-of-examinations
+    title: "Leadership - Controller of Examinations"
+    domain: academics
+    url: https://www.bennett.edu.in/about-us/leadership/controller-of-examinations/dr-vineet-dahiya/
+    file: raw/leader-controller-of-examinations.html
+    fetched_at: 2026-12-04T19:48:17Z
+  - id: leader-cfo
+    title: "Leadership - Chief Financial Officer"
+    domain: academics
+    url: https://www.bennett.edu.in/about-us/leadership/chief-financial-officer/mr-s-chandramouli/
+    file: raw/leader-cfo.html
+    fetched_at: 2026-12-04T19:48:18Z
+  - id: leader-dean-rd
+    title: "Leadership - Dean R&D"
+    domain: academics
+    url: https://www.bennett.edu.in/about-us/leadership/dean-rd/prof-saurabh-kulshrestha/
+    file: raw/leader-dean-rd.html
+    fetched_at: 2026-12-04T19:48:20Z
+  - id: leader-vp-hr
+    title: "Leadership - VP & Head HR"
+    domain: academics
+    url: https://www.bennett.edu.in/about-us/leadership/vp-head-hr/ms-preeti-shah/
+    file: raw/leader-vp-hr.html
+    fetched_at: 2026-12-04T19:48:21Z
+  - id: leader-vp-admissions
+    title: "Leadership - VP Admissions & Marketing"
+    domain: academics
+    url: https://www.bennett.edu.in/about-us/leadership/vp-admissions-marketing/ms-hitankshi-thukral/
+    file: raw/leader-vp-admissions.html
+    fetched_at: 2026-12-04T19:48:23Z
+  - id: leader-vp-placements
+    title: "Leadership - VP Placements"
+    domain: academics
+    url: https://www.bennett.edu.in/about-us/leadership/vp-placements/dr-rakesh-k-singh/
+    file: raw/leader-vp-placements.html
+    fetched_at: 2026-12-04T19:48:24Z
   - id: hostels-at-bu
     title: "Hostels at Bennett University"
     domain: hostel
@@ -96,6 +306,36 @@ documents:
     url: https://www.bennett.edu.in/student-services/shopping-and-dining/
     file: raw/shopping-and-dining.html
     fetched_at: 2026-12-03T19:07:08Z
+  - id: hangout-joints
+    title: "Hangout Joints and Food Joints on Campus"
+    domain: hostel
+    url: https://www.bennett.edu.in/residential-services/hangout-joints/
+    file: raw/hangout-joints.html
+    fetched_at: 2026-12-04T19:48:26Z
+  - id: cafeteria
+    title: "Non-veg Cafeteria"
+    domain: hostel
+    url: https://www.bennett.edu.in/Infrastructure/cafeteria/
+    file: raw/cafeteria.html
+    fetched_at: 2026-12-04T19:48:27Z
+  - id: cafeteria-dining-hall
+    title: "Cafeteria - Where Food Is Served With Love"
+    domain: hostel
+    url: https://www.bennett.edu.in/Infrastructure/cafeteria-where-food-is-served-with-love/
+    file: raw/cafeteria-dining-hall.html
+    fetched_at: 2026-12-04T19:48:29Z
+  - id: banking-services
+    title: "Banking Services"
+    domain: hostel
+    url: https://www.bennett.edu.in/student-services/banking-services/
+    file: raw/banking-services.html
+    fetched_at: 2026-12-04T19:48:30Z
+  - id: student-affairs
+    title: "Department of Student Affairs (DSA)"
+    domain: hostel
+    url: https://www.bennett.edu.in/bennett-life/life-at-campus/department-of-students-affairs/
+    file: raw/student-affairs.html
+    fetched_at: 2026-12-04T19:48:32Z
   - id: wellness-centre
     title: "Wellness Centre"
     domain: hostel
@@ -150,6 +390,12 @@ documents:
     url: https://www.bennett.edu.in/placements/
     file: raw/placements-overview.html
     fetched_at: 2026-12-03T19:07:19Z
+  - id: career-counselling-activities
+    title: "Career Counselling Activities"
+    domain: placements
+    url: https://www.bennett.edu.in/wp-content/uploads/2024/05/Career-Counselling-Activities.pdf
+    file: raw/career-counselling-activities.pdf
+    fetched_at: 2026-12-04T19:48:33Z
   - id: placement-cell-contact
     title: "Contact the Placement Cell"
     domain: placements
@@ -192,6 +438,18 @@ documents:
     url: https://www.bennett.edu.in/national-anti-ragging-helpline/
     file: raw/anti-ragging.html
     fetched_at: 2026-12-03T19:07:31Z
+  - id: anti-ragging-cell-2026
+    title: "Anti-Ragging Cell, Committee and Squad - Notification (17 April 2026)"
+    domain: policy
+    url: https://d2xwywryb7yxbo.cloudfront.net/s3bucket-images/Anti-Ragging-Cell-Notification-17.04.26.pdf
+    file: raw/anti-ragging-cell-2026.pdf
+    fetched_at: 2026-12-04T19:48:34Z
+  - id: icc-office-order-2026
+    title: "Office Order - Re-constitution of the Internal Complaints Committee (17 April 2026)"
+    domain: policy
+    url: https://d2xwywryb7yxbo.cloudfront.net/s3bucket-images/Office-Order-Re-Constitution-of-Internal-Compalints-Committee-ICC-17.04.26.pdf
+    file: raw/icc-office-order-2026.pdf
+    fetched_at: 2026-12-04T19:48:36Z
   - id: ombudsman
     title: "Ombudsman"
     domain: policy
@@ -204,3 +462,57 @@ documents:
     url: https://www.bennett.edu.in/privacy-policy/
     file: raw/privacy-policy.html
     fetched_at: 2026-12-03T19:07:33Z
+  - id: faculty-sai
+    title: "Faculty directory - School of Artificial Intelligence"
+    domain: academics
+    url: https://www.bennett.edu.in/schools/school-of-artificial-intelligence/
+    file: raw/faculty-sai.md
+    fetched_at: 2026-12-04T20:14:09Z
+  - id: faculty-scset
+    title: "Faculty directory - School of Computer Science Engineering and Technology"
+    domain: academics
+    url: https://www.bennett.edu.in/schools/school-of-computer-science-engineering-and-technology/
+    file: raw/faculty-scset.md
+    fetched_at: 2026-12-04T20:14:09Z
+  - id: faculty-sod
+    title: "Faculty directory - School of Design"
+    domain: academics
+    url: https://www.bennett.edu.in/schools/school-of-design/
+    file: raw/faculty-sod.md
+    fetched_at: 2026-12-04T20:14:09Z
+  - id: faculty-seas
+    title: "Faculty directory - School of Engineering and Applied Sciences"
+    domain: academics
+    url: https://www.bennett.edu.in/schools/school-of-engineering-and-applied-sciences/
+    file: raw/faculty-seas.md
+    fetched_at: 2026-12-04T20:14:09Z
+  - id: faculty-sol
+    title: "Faculty directory - School of Law"
+    domain: academics
+    url: https://www.bennett.edu.in/schools/school-of-law/
+    file: raw/faculty-sol.md
+    fetched_at: 2026-12-04T20:14:09Z
+  - id: faculty-sola
+    title: "Faculty directory - School of Liberal Arts"
+    domain: academics
+    url: https://www.bennett.edu.in/schools/school-of-liberal-arts/
+    file: raw/faculty-sola.md
+    fetched_at: 2026-12-04T20:14:09Z
+  - id: faculty-som
+    title: "Faculty directory - School of Management"
+    domain: academics
+    url: https://www.bennett.edu.in/schools/school-of-management/
+    file: raw/faculty-som.md
+    fetched_at: 2026-12-04T20:14:09Z
+  - id: faculty-tsom
+    title: "Faculty directory - Times School of Media"
+    domain: academics
+    url: https://www.bennett.edu.in/schools/times-school-of-media/
+    file: raw/faculty-tsom.md
+    fetched_at: 2026-12-04T20:14:09Z
+  - id: faculty-other
+    title: "Faculty directory - other departments and centres"
+    domain: academics
+    url: https://www.bennett.edu.in/faculty-at-bennett-university/
+    file: raw/faculty-other.md
+    fetched_at: 2026-12-04T20:14:09Z
