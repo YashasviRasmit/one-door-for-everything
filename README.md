@@ -26,17 +26,19 @@ with free local models. An OpenAI or Gemini key turns on an LLM writer.
 
 The evaluation has 76 hand-written questions (67 answerable, 9 unanswerable, at least 16 per
 domain). Each question lists the document that answers it. 15 questions (20%, stratified) are
-**held out**: every setting (threshold, boost, classifier) was tuned on the other 61 (the *dev* split).
+**held out**: every setting (threshold, boost, classifier, hybrid search) was chosen on the other 61
+(the *dev* split).
 
-**Configuration:** local `all-MiniLM-L6-v2` embeddings, the extractive answerer (no LLM), k = 4,
-threshold 0.48.
+**Configuration:** local `all-MiniLM-L6-v2` embeddings with BM25 hybrid re-ranking, the extractive
+answerer (no LLM), k = 4, threshold 0.48. Hybrid re-ranking applies to the unrouted search only, so
+the routed rows below are plain vector search.
 
 **Held-out test (15 questions: 13 answerable, 2 unanswerable)**
 Intent accuracy: keyword **93.3%**, embedding **80.0%**
 
 | Configuration | hit@1 | hit@4 | MRR | Citation correct | Refusal acc. | False refusals |
 |---|---:|---:|---:|---:|---:|---:|
-| **No routing** (search all domains): *shipped default* | 69.2% | 92.3% | 0.795 | 76.9% | 0.0% | 15.4% |
+| **No routing** (search all domains, hybrid): *shipped default* | 84.6% | 100.0% | 0.897 | 76.9% | 0.0% | 15.4% |
 | Keyword intent → hard domain filter | 84.6% | 100.0% | 0.910 | 76.9% | 0.0% | 15.4% |
 | Embedding intent → hard domain filter | 76.9% | 84.6% | 0.795 | 61.5% | 0.0% | 15.4% |
 | Keyword intent → soft boost | 69.2% | 92.3% | 0.795 | 76.9% | 0.0% | 15.4% |
@@ -46,21 +48,22 @@ Intent accuracy: keyword **84.2%**, embedding **81.6%**
 
 | Configuration | hit@1 | hit@4 | MRR | Citation correct | Refusal acc. | False refusals | p50 / p95 latency |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| **No routing** (search all domains): *shipped default* | 80.6% | **95.5%** | 0.867 | **89.6%** | 33.3% | 4.5% | 155 / 329 ms |
-| Keyword intent → hard domain filter | 82.1% | 92.5% | 0.866 | 85.1% | 44.4% | 4.5% | 157 / 319 ms |
-| Embedding intent → hard domain filter | 77.6% | 85.1% | 0.806 | 77.6% | 44.4% | 7.5% | 172 / 345 ms |
-| Keyword intent → soft boost (+0.02) | 80.6% | 92.5% | 0.858 | 86.6% | 33.3% | 4.5% | 178 / 329 ms |
-| *True domain → hard filter (upper bound)* | *86.6%* | *97.0%* | *0.910* | *89.6%* | *44.4%* | *4.5%* | 155 / 324 ms |
+| **No routing** (search all domains, hybrid): *shipped default* | **89.6%** | 95.5% | **0.920** | 88.1% | 33.3% | 4.5% | 159 / 327 ms |
+| Keyword intent → hard domain filter | 82.1% | 92.5% | 0.866 | 85.1% | 44.4% | 4.5% | 158 / 307 ms |
+| Embedding intent → hard domain filter | 77.6% | 85.1% | 0.806 | 77.6% | 44.4% | 7.5% | 161 / 313 ms |
+| Keyword intent → soft boost (+0.02) | 80.6% | 92.5% | 0.858 | 86.6% | 33.3% | 4.5% | 171 / 316 ms |
+| *True domain → hard filter (upper bound for routing)* | *86.6%* | *97.0%* | *0.910* | *89.6%* | *44.4%* | *4.5%* | 160 / 324 ms |
 
 ### What the ablation shows
 
-* **Routing by a predicted intent did not help overall.** On all 76 questions, filtering to the
-  keyword classifier's domain *lowers* hit@4 from 95.5% to 92.5% (−3.0 pp) and citation
-  correctness from 89.6% to 85.1% (−4.5 pp). On the held-out split it raises hit@1 from 69.2% to
-  84.6%, but that is **two questions** out of 13, and it does not change citation correctness.
-* **Routing can work in principle.** Filtering by the *true* domain raises hit@1 from 80.6% to 86.6%
-  (+6.0 pp). The classifiers lose that gain because they are 82–84% accurate and the four domains
-  overlap. For example, *"What is the hostel fee?"* is a hostel question, but the answer is on the
+* **Routing by a predicted intent did not help.** On all 76 questions, filtering to the keyword
+  classifier's domain gives lower hit@1 (82.1% vs 89.6%), hit@4 (92.5% vs 95.5%) and citation
+  correctness (85.1% vs 88.1%) than searching everything with hybrid re-ranking. On the held-out
+  split the two tie on hit@1 and citation correctness.
+* **Hybrid search beats even perfect routing on ranking.** Filtering by the *true* domain (plain
+  vector search) reaches 86.6% hit@1; hybrid search over every domain reaches 89.6%. Routing on
+  its own was worth up to 6 pp hit@1 over plain vector search, but the classifiers lose that gain
+  because they are 82–84% accurate and the four domains overlap. For example, *"What is the hostel fee?"* is a hostel question, but the answer is on the
   fee-structure page, which is filed under policy.
 * **So the shipped default searches every domain.** The intent classifier still runs: it labels each
   answer in the UI and can be switched on with `USE_INTENT_FILTER=true`.
@@ -70,23 +73,23 @@ Intent accuracy: keyword **84.2%**, embedding **81.6%**
 
 ### With an LLM writer: extractive vs Gemini
 
-Same retrieval (no routing, k = 4, threshold 0.48), so hit@k is unchanged. Only the answer writer
-differs. Gemini is `gemini-3.5-flash-lite` at temperature 0, on the free tier. It may reply
+Same retrieval (no routing, hybrid, k = 4, threshold 0.48), so hit@k is unchanged. Only the answer
+writer differs. Gemini is `gemini-3.5-flash-lite` at temperature 0, on the free tier. It may reply
 `NOT_FOUND` when the passages don't answer the question. Each passage it sees is extended with the
 next chunk of the same document (`NEIGHBOR_CHUNKS=1`).
 
 | Answer writer | Split | Citation correct | Refusal acc. | False refusals | p50 / p95 latency |
 |---|---|---:|---:|---:|---:|
-| Extractive (no LLM) | held-out (15) | 76.9% | 0.0% | **15.4%** | 124 / 364 ms |
-| **Gemini** | held-out (15) | 76.9% | **100.0%** | 23.1% | 1219 / 4412 ms |
-| Extractive (no LLM) | all (76) | **89.6%** | 33.3% | **4.5%** | 155 / 329 ms |
-| **Gemini** | all (76) | 83.6% | **100.0%** | 11.9% | 1520 / 7258 ms |
+| Extractive (no LLM) | held-out (15) | 76.9% | 0.0% | 15.4% | 125 / 203 ms |
+| **Gemini** | held-out (15) | **84.6%** | **100.0%** | 15.4% | 1260 / 4266 ms |
+| Extractive (no LLM) | all (76) | 88.1% | 33.3% | **4.5%** | 159 / 327 ms |
+| **Gemini** | all (76) | 88.1% | **100.0%** | 9.0% | 1252 / 4266 ms |
 
 * **Gemini refuses every unanswerable question** (9 of 9; 2 of 2 held out), compared with 33%
   for the threshold alone. It no longer quotes the nearest but irrelevant passage.
-* **Its citations are right when it answers:** 56 of the 59 answered questions cite the expected
-  document (10 of 10 held out).
-* **The cost is some over-caution.** Gemini declines 8 of 67 answerable questions (11.9%),
+* **Its citations are right when it answers:** 59 of the 61 answered questions cite the expected
+  document (11 of 11 held out).
+* **The cost is some over-caution.** Gemini declines 6 of 67 answerable questions (9.0%),
   compared with 3 for the extractive writer.
 * **Why it declined, and the fix** (measured on the earlier 34-document index). On the dev split,
   I read each decline. Most were not Gemini
@@ -97,9 +100,9 @@ next chunk of the same document (`NEIGHBOR_CHUNKS=1`).
   all 76 questions, false refusals fell from 16.7% to 10.6%, and from 23.1% to 15.4% held out.
   The rest are retrieval misses (the placement policy is never retrieved for a CGPA question),
   which a better retriever has to fix, not the writer.
-* **Latency:** about 1.2–1.5 s median per answer on the free tier, against 0.15 s locally.
-* **What I tuned:** the threshold (0.48), the prompt wording and `NEIGHBOR_CHUNKS` were chosen on
-  the dev split only. One real bug turned up and was fixed: Gemini writes grouped citations like
+* **Latency:** about 1.3 s median per answer on the free tier, against 0.16 s locally.
+* **What I tuned:** the threshold (0.48), the prompt wording, `NEIGHBOR_CHUNKS` and hybrid search
+  were chosen on the dev split only. One real bug turned up and was fixed: Gemini writes grouped citations like
   `[1, 2]`, which the parser originally dropped.
 
 ### Growing the index from 34 to 86 documents
@@ -108,12 +111,23 @@ The second data pass added the 9 school pages, the leadership pages, a faculty d
 school, campus dining pages, exam forms and the April–May 2026 date sheet, and the anti-ragging and
 ICC office orders. The same 76 questions were re-run. What changed, all of it reported:
 
-* **One retrieval regression, on the held-out split.** For *"Whom should I contact for engineering
-  placements?"* the engineering school's faculty directory now outranks the placement-cell contact
-  page. The extractive writer still answers it but cites the wrong document. Gemini declines it.
-  That one question accounts for every held-out drop: hit@1 76.9% → 69.2%, hit@4 100% → 92.3%,
-  and Gemini's held-out false refusals 15.4% → 23.1% (its held-out citation correctness 84.6% →
-  76.9%). It was not tuned away, because it is a held-out question.
+* **One retrieval regression, on the held-out split, then a general fix.** For *"Whom should I
+  contact for engineering placements?"* the engineering faculty directory outranked the
+  placement-cell contact page, which dropped to rank 7 although it literally says "Engineering
+  Placements". The embedding model matches the word "engineering", which the directory repeats
+  on every line, and gives little weight to the exact phrase. That one question caused every
+  held-out drop: hit@1 76.9% → 69.2%, hit@4 100% → 92.3%, and Gemini's held-out false refusals
+  15.4% → 23.1%.
+* **The fix: hybrid search, decided on the dev split.** The top 20 vector candidates are re-ordered
+  by reciprocal rank fusion of their vector rank and their BM25 keyword rank (standard settings:
+  RRF k = 60, BM25 k1 = 1.5, b = 0.75; none tuned). The refusal threshold still uses the best raw
+  vector score, so refusals are unchanged. On **dev**, with Gemini: citation correctness 85.2% →
+  88.9%, false refusals 9.3% → 7.4%. Extractive on dev: hit@1 83.3% → 90.7%, MRR 0.884 → 0.926,
+  but one question (*"How many minutes before the exam should I be seated?"*) left the top 4
+  (hit@4 96.3% → 94.4%). Held out, Gemini is back to 84.6% citation correctness and 15.4% false
+  refusals, and now cites the placement-cell page for this question. The extractive writer still
+  quotes the faculty directory for it. Caveat: I knew about this held-out question when I chose
+  the fix, so its held-out gain is less independent than the rest.
 * **Three labels updated, because the new documents answer them.** *"Who is the current Dean of
   Academic Affairs?"* was an unanswerable question and is now answered by the leadership pages, so
   it is now answerable (hence 67 answerable and 9 unanswerable). The new Re-evaluation Form PDF and
@@ -141,7 +155,7 @@ flowchart LR
     G -- rejected --> R1[Polite refusal]
     G -- ok --> I[Intent classifier<br/>keyword or embedding<br/>academics · hostel · placements · policy · other]
     I --> S[(ChromaDB<br/>2,235 chunks<br/>86 documents)]
-    S -->|top-k = 4<br/>optional domain filter / boost| T{Top similarity<br/>≥ threshold?}
+    S -->|top 20 by vector, re-ranked<br/>with BM25 → top-k = 4| T{Best similarity<br/>≥ threshold?}
     T -- no --> R2["I couldn't find this in<br/>the official documents"]
     T -- yes --> A[Answer writer<br/>LLM: OpenAI / Gemini<br/>or extractive fallback]
     A --> C[Answer + inline citations 1, 2<br/>→ title · page · URL<br/>+ official PDFs the cited pages link to]
@@ -156,7 +170,7 @@ flowchart LR
 | Chunk | [`app/chunking.py`](app/chunking.py) | Recursive splitter, 700 chars / 120 overlap; each chunk is prefixed with its document title |
 | Guard | [`app/guard.py`](app/guard.py) | Rule-based checks for empty, abusive, prompt-injection and off-topic questions. Runs before any model call |
 | Intent | [`app/intent.py`](app/intent.py) | `keyword` (weighted rules) and `embedding` (kNN over hand-written seed questions) behind one interface |
-| Retrieve | [`app/retrieval.py`](app/retrieval.py) | Chroma cosine search. Routing is optional: a *hard* domain filter or a *soft* score boost |
+| Retrieve | [`app/retrieval.py`](app/retrieval.py) | Chroma cosine search, top 20 candidates re-ranked with BM25 by reciprocal rank fusion (`HYBRID_SEARCH`). Routing is optional: a *hard* domain filter or a *soft* score boost |
 | Answer | [`app/llm.py`](app/llm.py) | OpenAI / Gemini via LangChain, instructed to answer only from the passages, with citations. Offline fallback: an extractive answerer |
 | Cite | [`app/citations.py`](app/citations.py) | Maps `[n]` to title, page and URL, drops citation numbers that point at no passage, and uses the passage sentence that best supports each cited claim as the snippet (shown on hover and highlighted in the viewer) |
 | Official PDFs | [`app/related.py`](app/related.py) | For a cited web page, lists the indexed PDFs linked from its content (not the site footer), ranked by overlap with the question, so the answer offers the official form or notice instead of only a web link |
@@ -242,6 +256,10 @@ minutes the first time; `--offline` rebuilds from its cache), then `python scrip
 * **Title prefix on every chunk.** Short pages lost to long PDFs: *"Who is the Ombudsman?"* missed
   the Ombudsman page even with the right domain. Prepending the document title to each chunk before
   embedding fixed that class of miss (dev hit@4 with no routing rose from 92.5% to 96.2%).
+* **Hybrid re-ranking rather than a full hybrid index.** BM25 only re-orders the top 20 vector
+  candidates. Refusal therefore keeps one meaning (the best cosine similarity is below 0.48), and
+  the change can't make the system answer questions it used to refuse. Reciprocal rank fusion
+  needs no score calibration between BM25 and cosine, and its standard constants were used as-is.
 * **k = 4.** That fits a cheap LLM's context comfortably. On this corpus hit@4 is already 95.5%, so a
   larger k mostly adds distractors.
 * **Threshold 0.48, tuned on dev.** It is the highest value that keeps at least 98% of answerable
@@ -275,9 +293,12 @@ minutes the first time; `--offline` rebuilds from its cache), then `python scrip
   small sample for a 100%. Next: add 10–20 more unanswerable questions and a hybrid retriever
   (below).
 * **Embedding model.** MiniLM gives 0.41–0.46 similarity for paraphrases like *"Is it compulsory to
-  accept the first job offer?"*, below the threshold, even though the right page is retrieved. Next:
-  compare `text-embedding-3-small` or a stronger local model (e.g. `bge-small`) and add hybrid
-  BM25 + vector search.
+  accept the first job offer?"*, below the threshold, even though the right page is retrieved.
+  Hybrid re-ranking fixes ordering but not this, because refusal still uses the vector score.
+  Next: compare `text-embedding-3-small` or a stronger local model (e.g. `bge-small`).
+* **Hybrid only re-orders the vector top 20.** A chunk the embedding misses entirely cannot be
+  rescued by BM25. Searching BM25 over the whole index would need a refusal rule that does not
+  rely on the vector score.
 * **Routing.** Possible improvements: an LLM classifier with a fixed label set, multi-label intents
   (fees belong to both hostel and policy), or routing only when the classifier is confident.
 * **Coverage.** Thin public pages (the grievance portal) contain little text, and the hostel rules
@@ -291,8 +312,8 @@ minutes the first time; `--offline` rebuilds from its cache), then `python scrip
   It is only as current as those pages: 9 people sit outside the 9 schools (a centre, staff, or no
   school given), and departments are often blank.
 * **Bigger index, new distractors.** The faculty directories are long lists that can outrank a
-  short page (the engineering-placements question above). Next: add eval questions for the new
-  content and a hybrid BM25 + vector retriever.
+  short page. Hybrid search fixed the case the eval caught, but the extractive writer still quotes
+  the directory there. Next: add eval questions for the new content.
 * **OCR noise.** Some words in the scanned PDFs run together (`AttendanceRequirements`).
 * **Freshness.** Documents are dated by `fetched_at` in the manifest. Re-run `make fetch` each
   semester.

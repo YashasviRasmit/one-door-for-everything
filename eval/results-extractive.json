@@ -8,7 +8,9 @@
     "classifier": "keyword",
     "routing_mode": "soft",
     "chunk_size": 700,
-    "chunk_overlap": 120
+    "chunk_overlap": 120,
+    "hybrid_search": true,
+    "neighbor_chunks": 1
   },
   "held_out_test": {
     "n_questions": 15,
@@ -21,14 +23,14 @@
     "configs": {
       "no_routing": {
         "label": "No routing (search all domains)",
-        "hit_at_1": 69.2,
-        "hit_at_k": 92.3,
-        "mrr": 0.795,
+        "hit_at_1": 84.6,
+        "hit_at_k": 100.0,
+        "mrr": 0.897,
         "citation_correctness": 76.9,
         "refusal_accuracy": 0.0,
         "false_refusal_rate": 15.4,
-        "latency_ms_median": 124,
-        "latency_ms_p95": 364
+        "latency_ms_median": 125,
+        "latency_ms_p95": 203
       },
       "keyword_hard": {
         "label": "Keyword intent, hard filter",
@@ -38,8 +40,8 @@
         "citation_correctness": 76.9,
         "refusal_accuracy": 0.0,
         "false_refusal_rate": 15.4,
-        "latency_ms_median": 132,
-        "latency_ms_p95": 363
+        "latency_ms_median": 146,
+        "latency_ms_p95": 337
       },
       "embedding_hard": {
         "label": "Embedding intent, hard filter",
@@ -49,8 +51,8 @@
         "citation_correctness": 61.5,
         "refusal_accuracy": 0.0,
         "false_refusal_rate": 15.4,
-        "latency_ms_median": 156,
-        "latency_ms_p95": 378
+        "latency_ms_median": 154,
+        "latency_ms_p95": 353
       },
       "keyword_soft": {
         "label": "Keyword intent, soft boost",
@@ -60,8 +62,8 @@
         "citation_correctness": 76.9,
         "refusal_accuracy": 0.0,
         "false_refusal_rate": 15.4,
-        "latency_ms_median": 146,
-        "latency_ms_p95": 338
+        "latency_ms_median": 148,
+        "latency_ms_p95": 276
       },
       "embedding_soft": {
         "label": "Embedding intent, soft boost",
@@ -71,8 +73,8 @@
         "citation_correctness": 76.9,
         "refusal_accuracy": 0.0,
         "false_refusal_rate": 15.4,
-        "latency_ms_median": 166,
-        "latency_ms_p95": 385
+        "latency_ms_median": 157,
+        "latency_ms_p95": 352
       },
       "oracle_hard": {
         "label": "True domain, hard filter (upper bound)",
@@ -82,8 +84,8 @@
         "citation_correctness": 76.9,
         "refusal_accuracy": 0.0,
         "false_refusal_rate": 15.4,
-        "latency_ms_median": 139,
-        "latency_ms_p95": 353
+        "latency_ms_median": 140,
+        "latency_ms_p95": 373
       },
       "oracle_soft": {
         "label": "True domain, soft boost (upper bound)",
@@ -93,15 +95,15 @@
         "citation_correctness": 76.9,
         "refusal_accuracy": 0.0,
         "false_refusal_rate": 15.4,
-        "latency_ms_median": 155,
-        "latency_ms_p95": 378
+        "latency_ms_median": 156,
+        "latency_ms_p95": 351
       }
     },
     "headline_config": "keyword_soft",
     "ablation_with_minus_without": {
-      "hit_at_1": 0.0,
-      "hit_at_k": 0.0,
-      "mrr": 0.0,
+      "hit_at_1": -15.4,
+      "hit_at_k": -7.7,
+      "mrr": -0.102,
       "citation_correctness": 0.0,
       "refusal_accuracy": 0.0
     }
@@ -117,14 +119,14 @@
     "configs": {
       "no_routing": {
         "label": "No routing (search all domains)",
-        "hit_at_1": 83.3,
-        "hit_at_k": 96.3,
-        "mrr": 0.884,
-        "citation_correctness": 92.6,
+        "hit_at_1": 90.7,
+        "hit_at_k": 94.4,
+        "mrr": 0.926,
+        "citation_correctness": 90.7,
         "refusal_accuracy": 42.9,
         "false_refusal_rate": 1.9,
         "latency_ms_median": 165,
-        "latency_ms_p95": 291
+        "latency_ms_p95": 327
       },
       "keyword_hard": {
         "label": "Keyword intent, hard filter",
@@ -134,8 +136,8 @@
         "citation_correctness": 87.0,
         "refusal_accuracy": 57.1,
         "false_refusal_rate": 1.9,
-        "latency_ms_median": 164,
-        "latency_ms_p95": 313
+        "latency_ms_median": 165,
+        "latency_ms_p95": 306
       },
       "embedding_hard": {
         "label": "Embedding intent, hard filter",
@@ -145,8 +147,8 @@
         "citation_correctness": 81.5,
         "refusal_accuracy": 57.1,
         "false_refusal_rate": 5.6,
-        "latency_ms_median": 179,
-        "latency_ms_p95": 331
+        "latency_ms_median": 166,
+        "latency_ms_p95": 304
       },
       "keyword_soft": {
         "label": "Keyword intent, soft boost",
@@ -156,8 +158,8 @@
         "citation_correctness": 88.9,
         "refusal_accuracy": 42.9,
         "false_refusal_rate": 1.9,
-        "latency_ms_median": 190,
-        "latency_ms_p95": 324
+        "latency_ms_median": 180,
+        "latency_ms_p95": 316
       },
       "embedding_soft": {
         "label": "Embedding intent, soft boost",
@@ -167,8 +169,8 @@
         "citation_correctness": 88.9,
         "refusal_accuracy": 42.9,
         "false_refusal_rate": 1.9,
-        "latency_ms_median": 196,
-        "latency_ms_p95": 356
+        "latency_ms_median": 197,
+        "latency_ms_p95": 314
       },
       "oracle_hard": {
         "label": "True domain, hard filter (upper bound)",
@@ -178,8 +180,8 @@
         "citation_correctness": 92.6,
         "refusal_accuracy": 57.1,
         "false_refusal_rate": 1.9,
-        "latency_ms_median": 157,
-        "latency_ms_p95": 312
+        "latency_ms_median": 168,
+        "latency_ms_p95": 292
       },
       "oracle_soft": {
         "label": "True domain, soft boost (upper bound)",
@@ -189,16 +191,16 @@
         "citation_correctness": 92.6,
         "refusal_accuracy": 42.9,
         "false_refusal_rate": 1.9,
-        "latency_ms_median": 185,
-        "latency_ms_p95": 319
+        "latency_ms_median": 190,
+        "latency_ms_p95": 313
       }
     },
     "headline_config": "keyword_soft",
     "ablation_with_minus_without": {
-      "hit_at_1": 0.0,
-      "hit_at_k": -3.7,
-      "mrr": -0.011,
-      "citation_correctness": -3.7,
+      "hit_at_1": -7.4,
+      "hit_at_k": -1.8,
+      "mrr": -0.053,
+      "citation_correctness": -1.8,
       "refusal_accuracy": 0.0
     }
   },
@@ -213,14 +215,14 @@
     "configs": {
       "no_routing": {
         "label": "No routing (search all domains)",
-        "hit_at_1": 80.6,
+        "hit_at_1": 89.6,
         "hit_at_k": 95.5,
-        "mrr": 0.867,
-        "citation_correctness": 89.6,
+        "mrr": 0.92,
+        "citation_correctness": 88.1,
         "refusal_accuracy": 33.3,
         "false_refusal_rate": 4.5,
-        "latency_ms_median": 155,
-        "latency_ms_p95": 329
+        "latency_ms_median": 159,
+        "latency_ms_p95": 327
       },
       "keyword_hard": {
         "label": "Keyword intent, hard filter",
@@ -230,8 +232,8 @@
         "citation_correctness": 85.1,
         "refusal_accuracy": 44.4,
         "false_refusal_rate": 4.5,
-        "latency_ms_median": 157,
-        "latency_ms_p95": 319
+        "latency_ms_median": 158,
+        "latency_ms_p95": 307
       },
       "embedding_hard": {
         "label": "Embedding intent, hard filter",
@@ -241,8 +243,8 @@
         "citation_correctness": 77.6,
         "refusal_accuracy": 44.4,
         "false_refusal_rate": 7.5,
-        "latency_ms_median": 172,
-        "latency_ms_p95": 345
+        "latency_ms_median": 161,
+        "latency_ms_p95": 313
       },
       "keyword_soft": {
         "label": "Keyword intent, soft boost",
@@ -252,8 +254,8 @@
         "citation_correctness": 86.6,
         "refusal_accuracy": 33.3,
         "false_refusal_rate": 4.5,
-        "latency_ms_median": 178,
-        "latency_ms_p95": 329
+        "latency_ms_median": 171,
+        "latency_ms_p95": 316
       },
       "embedding_soft": {
         "label": "Embedding intent, soft boost",
@@ -263,8 +265,8 @@
         "citation_correctness": 86.6,
         "refusal_accuracy": 33.3,
         "false_refusal_rate": 4.5,
-        "latency_ms_median": 192,
-        "latency_ms_p95": 367
+        "latency_ms_median": 194,
+        "latency_ms_p95": 328
       },
       "oracle_hard": {
         "label": "True domain, hard filter (upper bound)",
@@ -274,7 +276,7 @@
         "citation_correctness": 89.6,
         "refusal_accuracy": 44.4,
         "false_refusal_rate": 4.5,
-        "latency_ms_median": 155,
+        "latency_ms_median": 160,
         "latency_ms_p95": 324
       },
       "oracle_soft": {
@@ -285,16 +287,16 @@
         "citation_correctness": 89.6,
         "refusal_accuracy": 33.3,
         "false_refusal_rate": 4.5,
-        "latency_ms_median": 180,
-        "latency_ms_p95": 330
+        "latency_ms_median": 183,
+        "latency_ms_p95": 338
       }
     },
     "headline_config": "keyword_soft",
     "ablation_with_minus_without": {
-      "hit_at_1": 0.0,
+      "hit_at_1": -9.0,
       "hit_at_k": -3.0,
-      "mrr": -0.009,
-      "citation_correctness": -3.0,
+      "mrr": -0.062,
+      "citation_correctness": -1.5,
       "refusal_accuracy": 0.0
     }
   },
@@ -390,7 +392,6 @@
       },
       "cited": {
         "no_routing": [
-          "lateral-entry-credit-transfer",
           "lateral-entry-credit-transfer"
         ],
         "keyword_hard": [
@@ -419,7 +420,7 @@
         ]
       },
       "top_score": {
-        "no_routing": 0.677,
+        "no_routing": 0.6766,
         "keyword_hard": 0.677,
         "embedding_hard": 0.677,
         "keyword_soft": 0.677,
@@ -458,7 +459,6 @@
       "cited": {
         "no_routing": [
           "lateral-entry-credit-transfer",
-          "lateral-entry-credit-transfer",
           "lateral-entry-credit-transfer"
         ],
         "keyword_hard": [
@@ -493,7 +493,7 @@
         ]
       },
       "top_score": {
-        "no_routing": 0.817,
+        "no_routing": 0.7931,
         "keyword_hard": 0.817,
         "embedding_hard": 0.817,
         "keyword_soft": 0.817,
@@ -592,7 +592,6 @@
       "cited": {
         "no_routing": [
           "examination-department",
-          "examination-department",
           "examination-department"
         ],
         "keyword_hard": [
@@ -627,7 +626,7 @@
         ]
       },
       "top_score": {
-        "no_routing": 0.6588,
+        "no_routing": 0.6554,
         "keyword_hard": 0.6588,
         "embedding_hard": 0.6588,
         "keyword_soft": 0.6588,
@@ -720,7 +719,7 @@
         "embedding": "academics"
       },
       "rank": {
-        "no_routing": 3,
+        "no_routing": 2,
         "keyword_hard": 3,
         "embedding_hard": 3,
         "keyword_soft": 3,
@@ -739,9 +738,7 @@
       },
       "cited": {
         "no_routing": [
-          "library",
-          "ordinance-amendment-2019",
-          "first-ordinance-2016"
+          "library"
         ],
         "keyword_hard": [
           "library",
@@ -873,6 +870,7 @@
       },
       "cited": {
         "no_routing": [
+          "ordinance-amendment-2019",
           "examination-manual-2024-25"
         ],
         "keyword_hard": [
@@ -1000,8 +998,8 @@
       },
       "cited": {
         "no_routing": [
-          "first-ordinance-2016",
-          "ordinance-amendment-2019"
+          "ordinance-amendment-2019",
+          "first-ordinance-2016"
         ],
         "keyword_hard": [
           "first-ordinance-2016",
@@ -1128,8 +1126,8 @@
       "cited": {
         "no_routing": [
           "examination-manual-2024-25",
-          "exam-re-evaluation-form",
-          "examination-manual-2024-25"
+          "examination-manual-2024-25",
+          "exam-re-evaluation-form"
         ],
         "keyword_hard": [
           "examination-manual-2024-25",
@@ -1163,7 +1161,7 @@
         ]
       },
       "top_score": {
-        "no_routing": 0.6339,
+        "no_routing": 0.6265,
         "keyword_hard": 0.6339,
         "embedding_hard": 0.6339,
         "keyword_soft": 0.6339,
@@ -1261,6 +1259,7 @@
       },
       "cited": {
         "no_routing": [
+          "examination-manual-2024-25",
           "examination-manual-2024-25"
         ],
         "keyword_hard": [
@@ -1350,7 +1349,7 @@
         ]
       },
       "top_score": {
-        "no_routing": 0.7817,
+        "no_routing": 0.7452,
         "keyword_hard": 0.7817,
         "embedding_hard": 0.7817,
         "keyword_soft": 0.7817,
@@ -1388,6 +1387,7 @@
       },
       "cited": {
         "no_routing": [
+          "examination-manual-2024-25",
           "examination-manual-2024-25"
         ],
         "keyword_hard": [
@@ -1449,8 +1449,7 @@
       "cited": {
         "no_routing": [
           "exam-general-instructions",
-          "examination-manual-2024-25",
-          "exam-general-instructions"
+          "examination-manual-2024-25"
         ],
         "keyword_hard": [
           "exam-general-instructions",
@@ -1503,7 +1502,7 @@
         "embedding": "academics"
       },
       "rank": {
-        "no_routing": 2,
+        "no_routing": null,
         "keyword_hard": 2,
         "embedding_hard": 2,
         "keyword_soft": 2,
@@ -1523,8 +1522,7 @@
       "cited": {
         "no_routing": [
           "exam-annual-report-2024-25",
-          "examination-manual-2024-25",
-          "exam-general-instructions"
+          "examination-manual-2024-25"
         ],
         "keyword_hard": [
           "exam-annual-report-2024-25",
@@ -1577,7 +1575,7 @@
         "embedding": "other"
       },
       "rank": {
-        "no_routing": 3,
+        "no_routing": 1,
         "keyword_hard": 3,
         "embedding_hard": 3,
         "keyword_soft": 3,
@@ -1618,7 +1616,7 @@
         ]
       },
       "top_score": {
-        "no_routing": 0.6439,
+        "no_routing": 0.6321,
         "keyword_hard": 0.6439,
         "embedding_hard": 0.6439,
         "keyword_soft": 0.6439,
@@ -1745,7 +1743,7 @@
         ]
       },
       "top_score": {
-        "no_routing": 0.5444,
+        "no_routing": 0.5214,
         "keyword_hard": 0.5444,
         "embedding_hard": 0.5444,
         "keyword_soft": 0.5444,
@@ -1857,7 +1855,7 @@
       },
       "cited": {
         "no_routing": [
-          "residential-facilities-overview"
+          "hostels-at-bu"
         ],
         "keyword_hard": [
           "residential-facilities-overview"
@@ -1879,7 +1877,7 @@
         ]
       },
       "top_score": {
-        "no_routing": 0.6092,
+        "no_routing": 0.5654,
         "keyword_hard": 0.6092,
         "embedding_hard": 0.6092,
         "keyword_soft": 0.6092,
@@ -2085,7 +2083,7 @@
         "embedding": "hostel"
       },
       "rank": {
-        "no_routing": 2,
+        "no_routing": 1,
         "keyword_hard": 2,
         "embedding_hard": 2,
         "keyword_soft": 2,
@@ -2126,7 +2124,7 @@
         ]
       },
       "top_score": {
-        "no_routing": 0.6188,
+        "no_routing": 0.5805,
         "keyword_hard": 0.6188,
         "embedding_hard": 0.6188,
         "keyword_soft": 0.6188,
@@ -2313,7 +2311,7 @@
         ]
       },
       "top_score": {
-        "no_routing": 0.813,
+        "no_routing": 0.7992,
         "keyword_hard": 0.813,
         "embedding_hard": 0.813,
         "keyword_soft": 0.813,
@@ -2412,8 +2410,7 @@
       "cited": {
         "no_routing": [
           "hostel-policy-2026-27",
-          "fee-refund-policy-2026-27",
-          "hostel-advance-fee-notice"
+          "fee-refund-policy-2026-27"
         ],
         "keyword_hard": [
           "hostel-policy-2026-27",
@@ -2669,7 +2666,6 @@
       },
       "cited": {
         "no_routing": [
-          "fee-structure-2026-27",
           "fee-structure-2026-27"
         ],
         "keyword_hard": [
@@ -2875,6 +2871,7 @@
       "cited": {
         "no_routing": [
           "examination-manual-2024-25",
+          "scholarships",
           "scholarships"
         ],
         "keyword_hard": [
@@ -3084,7 +3081,7 @@
         "oracle_soft": []
       },
       "top_score": {
-        "no_routing": 0.3002,
+        "no_routing": 0.2825,
         "keyword_hard": 0.3002,
         "embedding_hard": 0.3002,
         "keyword_soft": 0.3002,
@@ -3183,6 +3180,7 @@
       "cited": {
         "no_routing": [
           "placement-policy-2024-25",
+          "internship-policy-sol-2024-25",
           "internship-policy-sol-2024-25"
         ],
         "keyword_hard": [
@@ -3558,8 +3556,7 @@
       },
       "cited": {
         "no_routing": [
-          "internship-policy-2024-25",
-          "internship-policy-2024-25"
+          "internship-policy-sol-2024-25"
         ],
         "keyword_hard": [
           "internship-policy-2024-25",
@@ -3587,7 +3584,7 @@
         ]
       },
       "top_score": {
-        "no_routing": 0.4974,
+        "no_routing": 0.4592,
         "keyword_hard": 0.4974,
         "embedding_hard": 0.4974,
         "keyword_soft": 0.4974,
@@ -3666,7 +3663,7 @@
         "embedding": "placements"
       },
       "rank": {
-        "no_routing": null,
+        "no_routing": 3,
         "keyword_hard": 1,
         "embedding_hard": 1,
         "keyword_soft": null,
@@ -3781,7 +3778,7 @@
         ]
       },
       "top_score": {
-        "no_routing": 0.7367,
+        "no_routing": 0.7106,
         "keyword_hard": 0.7367,
         "embedding_hard": 0.7367,
         "keyword_soft": 0.7367,
@@ -3837,7 +3834,7 @@
         ]
       },
       "top_score": {
-        "no_routing": 0.5545,
+        "no_routing": 0.5039,
         "keyword_hard": 0.4778,
         "embedding_hard": 0.5186,
         "keyword_soft": 0.5545,
@@ -3876,8 +3873,7 @@
       "cited": {
         "no_routing": [
           "internship-policy-sol-2024-25",
-          "internship-policy-2024-25",
-          "internship-policy-2024-25"
+          "internship-policy-sol-2024-25"
         ],
         "keyword_hard": [
           "internship-policy-sol-2024-25",
@@ -3911,7 +3907,7 @@
         ]
       },
       "top_score": {
-        "no_routing": 0.5335,
+        "no_routing": 0.5092,
         "keyword_hard": 0.5335,
         "embedding_hard": 0.5335,
         "keyword_soft": 0.5335,
@@ -3949,8 +3945,8 @@
       },
       "cited": {
         "no_routing": [
-          "fee-refund-policy-2026-27",
-          "first-ordinance-2016"
+          "first-ordinance-2016",
+          "fee-refund-policy-2026-27"
         ],
         "keyword_hard": [
           "fee-refund-policy-2026-27"
@@ -4021,7 +4017,7 @@
         "oracle_soft": []
       },
       "top_score": {
-        "no_routing": 0.4614,
+        "no_routing": 0.4343,
         "keyword_hard": 0.4614,
         "embedding_hard": 0.4614,
         "keyword_soft": 0.4614,
@@ -4040,7 +4036,7 @@
         "embedding": "academics"
       },
       "rank": {
-        "no_routing": 4,
+        "no_routing": 1,
         "keyword_hard": null,
         "embedding_hard": null,
         "keyword_soft": null,
@@ -4060,7 +4056,7 @@
       "cited": {
         "no_routing": [
           "fee-structure-2026-27",
-          "examination-manual-2024-25"
+          "fee-structure-2026-27"
         ],
         "keyword_hard": [
           "examination-manual-2024-25",
@@ -4087,7 +4083,7 @@
         ]
       },
       "top_score": {
-        "no_routing": 0.6019,
+        "no_routing": 0.5787,
         "keyword_hard": 0.6019,
         "embedding_hard": 0.6019,
         "keyword_soft": 0.6019,
@@ -4106,7 +4102,7 @@
         "embedding": "academics"
       },
       "rank": {
-        "no_routing": 2,
+        "no_routing": 1,
         "keyword_hard": 2,
         "embedding_hard": null,
         "keyword_soft": 2,
@@ -4125,6 +4121,7 @@
       },
       "cited": {
         "no_routing": [
+          "fee-structure-2026-27",
           "fee-structure-2026-27"
         ],
         "keyword_hard": [
@@ -4147,7 +4144,7 @@
         ]
       },
       "top_score": {
-        "no_routing": 0.6648,
+        "no_routing": 0.66,
         "keyword_hard": 0.6648,
         "embedding_hard": 0.4978,
         "keyword_soft": 0.6648,
@@ -4166,7 +4163,7 @@
         "embedding": "hostel"
       },
       "rank": {
-        "no_routing": 3,
+        "no_routing": 1,
         "keyword_hard": null,
         "embedding_hard": null,
         "keyword_soft": null,
@@ -4212,7 +4209,7 @@
         ]
       },
       "top_score": {
-        "no_routing": 0.7163,
+        "no_routing": 0.6717,
         "keyword_hard": 0.7163,
         "embedding_hard": 0.7163,
         "keyword_soft": 0.7163,
@@ -4430,7 +4427,6 @@
       },
       "cited": {
         "no_routing": [
-          "scholarships",
           "scholarships"
         ],
         "keyword_hard": [
@@ -4459,7 +4455,7 @@
         ]
       },
       "top_score": {
-        "no_routing": 0.8101,
+        "no_routing": 0.7766,
         "keyword_hard": 0.8101,
         "embedding_hard": 0.5512,
         "keyword_soft": 0.8101,
@@ -4497,6 +4493,7 @@
       },
       "cited": {
         "no_routing": [
+          "privacy-policy",
           "privacy-policy",
           "privacy-policy"
         ],
@@ -4593,7 +4590,7 @@
         ]
       },
       "top_score": {
-        "no_routing": 0.6923,
+        "no_routing": 0.6643,
         "keyword_hard": 0.6923,
         "embedding_hard": 0.6923,
         "keyword_soft": 0.6923,
@@ -4653,7 +4650,7 @@
         ]
       },
       "top_score": {
-        "no_routing": 0.793,
+        "no_routing": 0.7599,
         "keyword_hard": 0.793,
         "embedding_hard": 0.793,
         "keyword_soft": 0.793,
@@ -4691,7 +4688,6 @@
       },
       "cited": {
         "no_routing": [
-          "privacy-policy",
           "privacy-policy",
           "privacy-policy"
         ],
@@ -4742,7 +4738,7 @@
         "embedding": "policy"
       },
       "rank": {
-        "no_routing": 2,
+        "no_routing": 1,
         "keyword_hard": 1,
         "embedding_hard": 1,
         "keyword_soft": 2,
@@ -4783,7 +4779,7 @@
         ]
       },
       "top_score": {
-        "no_routing": 0.5789,
+        "no_routing": 0.5588,
         "keyword_hard": 0.5588,
         "embedding_hard": 0.5588,
         "keyword_soft": 0.5789,
@@ -4843,7 +4839,7 @@
         ]
       },
       "top_score": {
-        "no_routing": 0.6495,
+        "no_routing": 0.6253,
         "keyword_hard": 0.6495,
         "embedding_hard": 0.6495,
         "keyword_soft": 0.6495,
@@ -4903,7 +4899,7 @@
         ]
       },
       "top_score": {
-        "no_routing": 0.5856,
+        "no_routing": 0.5531,
         "keyword_hard": 0.5856,
         "embedding_hard": 0.5856,
         "keyword_soft": 0.5856,
@@ -5005,7 +5001,8 @@
       },
       "cited": {
         "no_routing": [
-          "examination-manual-2024-25"
+          "examination-manual-2024-25",
+          "fee-structure-2026-27"
         ],
         "keyword_hard": [
           "fee-structure-2026-27",
@@ -5033,7 +5030,7 @@
         ]
       },
       "top_score": {
-        "no_routing": 0.5255,
+        "no_routing": 0.5162,
         "keyword_hard": 0.5255,
         "embedding_hard": 0.5255,
         "keyword_soft": 0.5255,
@@ -5103,7 +5100,7 @@
         ]
       },
       "top_score": {
-        "no_routing": 0.5081,
+        "no_routing": 0.4865,
         "keyword_hard": 0.5081,
         "embedding_hard": 0.3943,
         "keyword_soft": 0.5081,
