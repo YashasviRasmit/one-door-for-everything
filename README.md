@@ -4,8 +4,8 @@
 placements and policies, using only official university documents and citing the exact page.**
 
 Students hunt through dozens of PDFs and web pages for answers like *"what attendance do I need?"* or
-*"do I get my fee back if I withdraw?"*. One Door indexes 86 public university documents: the exam
-manual, ordinances, exam forms and date sheet, placement and internship policies, hostel notices,
+*"do I get my fee back if I withdraw?"*. One Door indexes 112 public university documents: the exam
+manual, ordinances, the programme structures (semester-wise course lists) of 26 degree programmes, exam forms and date sheet, placement and internship policies, hostel notices,
 fee and refund policies, committee orders, all 9 schools, the university leadership, campus dining,
 and a directory of 420 faculty built from their official profile pages. It retrieves the relevant
 passages and answers in a sentence or two with citations. A PDF citation opens the document inside
@@ -49,11 +49,11 @@ Intent accuracy: keyword **84.2%**, embedding **81.6%**
 
 | Configuration | hit@1 | hit@4 | MRR | Citation correct | Refusal acc. | False refusals | p50 / p95 latency |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| **No routing** (search all domains, hybrid): *shipped default* | **89.7%** | 95.6% | **0.922** | 86.8% | 25.0% | 5.9% | 162 / 337 ms |
-| Keyword intent → hard domain filter | 79.4% | 91.2% | 0.846 | 83.8% | 37.5% | 5.9% | 161 / 305 ms |
-| Embedding intent → hard domain filter | 75.0% | 83.8% | 0.787 | 76.5% | 37.5% | 8.8% | 178 / 348 ms |
-| Keyword intent → soft boost (+0.02) | 79.4% | 92.6% | 0.853 | 85.3% | 25.0% | 5.9% | 187 / 319 ms |
-| *True domain → hard filter (upper bound for routing)* | *83.8%* | *95.6%* | *0.890* | *88.2%* | *37.5%* | *5.9%* | 166 / 344 ms |
+| **No routing** (search all domains, hybrid): *shipped default* | **89.7%** | 95.6% | **0.922** | 86.8% | 25.0% | 5.9% | 286 / 507 ms |
+| Keyword intent → hard domain filter | 80.9% | 91.2% | 0.853 | 83.8% | 37.5% | 5.9% | 294 / 527 ms |
+| Embedding intent → hard domain filter | 76.5% | 83.8% | 0.794 | 76.5% | 37.5% | 8.8% | 314 / 590 ms |
+| Keyword intent → soft boost (+0.02) | 80.9% | 92.6% | 0.860 | 85.3% | 25.0% | 5.9% | 319 / 585 ms |
+| *True domain → hard filter (upper bound for routing)* | *85.3%* | *95.6%* | *0.897* | *88.2%* | *37.5%* | *5.9%* | 288 / 548 ms |
 
 ### What the ablation shows
 
@@ -81,17 +81,18 @@ next chunk of the same document (`NEIGHBOR_CHUNKS=1`).
 
 | Answer writer | Split | Citation correct | Refusal acc. | False refusals | p50 / p95 latency |
 |---|---|---:|---:|---:|---:|
-| Extractive (no LLM) | held-out (15) | 76.9% | 0.0% | 15.4% | 118 / 204 ms |
-| **Gemini** | held-out (15) | **92.3%** | **100.0%** | **7.7%** | 3218 / 5044 ms |
-| Extractive (no LLM) | all (76) | 86.8% | 25.0% | 5.9% | 162 / 337 ms |
-| **Gemini** | all (76) | **91.2%** | **100.0%** | 5.9% | 1324 / 4793 ms |
+| Extractive (no LLM) | held-out (15) | 76.9% | 0.0% | 15.4% | 224 / 379 ms |
+| **Gemini** | held-out (15) | **84.6%** | **100.0%** | 15.4% | 3534 / 5363 ms |
+| Extractive (no LLM) | all (76) | 86.8% | 25.0% | 5.9% | 286 / 507 ms |
+| **Gemini** | all (76) | **89.7%** | **87.5%** | 7.4% | 1354 / 5072 ms |
 
-* **Gemini refuses every unanswerable question** (8 of 8; 2 of 2 held out), compared with 25%
-  for the threshold alone. It no longer quotes the nearest but irrelevant passage.
-* **Its citations are right when it answers:** 62 of the 64 answered questions cite the expected
-  document (12 of 12 held out).
-* **The cost is some over-caution.** Gemini declines 4 of 68 answerable questions (5.9%), the
-  same number as the extractive writer. Before the question rewrite (below) it declined 7.
+* **Gemini refuses 7 of the 8 unanswerable questions** (2 of 2 held out), compared with 25%
+  for the threshold alone. The eighth is the syllabus question described under programme structures. It no longer quotes the nearest but irrelevant passage.
+* **Its citations are right when it answers:** 61 of the 63 answered questions cite the expected
+  document (11 of 11 held out).
+* **The cost is some over-caution.** Gemini declines 5 of 68 answerable questions (7.4%), one
+  more than the extractive writer (4) since the programme structures were added (below). Before the
+  question rewrite (below) it declined 7.
 * **Why it declined, and the fix** (measured on the earlier 34-document index). On the dev split,
   I read each decline. Most were not Gemini
   being strict: the chunk it got really did not contain the answer. It was cut mid-sentence just
@@ -189,6 +190,56 @@ Measured with Gemini, same retrieval otherwise, decided on the dev split:
   (hence 68 answerable and 8 unanswerable), and every number above uses the corrected label,
   including the "before" rows.
 
+### Programme structures: "how many subjects are in the first semester?"
+
+The index had no curriculum at all, so this was always "not found". Each programme page on
+bennett.edu.in links an official programme-structure PDF. The newest one for each of 26 programmes
+(B.Tech CSE, AI, ECE, Mechanical, Biotech, Engineering Physics, BCA, BBA, B.Com, BA JMC, B.Des, BA
+LLB, BBA LLB, MBA, MCA, M.Tech, LLM and others) is now indexed, fetched by the same script with
+`robots.txt` respected. The B.Des PDF is a scan and goes through the OCR step.
+
+* **Only the course tables of long books are indexed.** Some PDFs are books: the semester tables,
+  then a syllabus for every course. A new optional `max_page` in the manifest indexes only the
+  opening pages (8 to 25, chosen by reading each PDF) so the tables are not buried. The whole PDF
+  is still saved and opens in the viewer, and citations keep the real page numbers. The 508-page
+  B.Tech CSE 2025-29 syllabus booklet was left out; the programme structure for the 2026-30 batch
+  covers the same question.
+* **"First semester" vs "Semester I".** With the PDFs indexed, *"How many subjects are there in the
+  first semester?"* still retrieved Semester VII and VIII tables: MiniLM does not link "first" to
+  "I". The glossary now adds the curricula's wording for ordinal semesters (*first sem*, *1st
+  semester*, *sem 2*, *Semester III* become "Semester I, Semester 1, first semester" and so on),
+  for the search only, like the other shorthand.
+* **Spot checks, not eval questions:** *"What subjects are taught in the first semester of B.Tech
+  CSE?"* lists the 7 courses of the 2026-30 structure. *"How many subjects are there in the first
+  semester?"* answers per programme (for example BA LLB: 6 courses, checked against the PDF).
+  *"How many credits is the first semester of MBA?"* answers 22. No eval questions were added for
+  this.
+
+Re-run on the same 76 questions (Gemini, no routing):
+
+| Gemini, no routing | Split | Citation correct | Refusal acc. | False refusals | hit@1 |
+|---|---|---:|---:|---:|---:|
+| Before | dev (61) | 90.9% | 100.0% | 5.5% | 89.1% |
+| With programme structures | dev (61) | 90.9% | **83.3%** | 5.5% | 89.1% |
+| Before | held-out (15) | 92.3% | 100.0% | 7.7% | 84.6% |
+| With programme structures | held-out (15) | **84.6%** | 100.0% | **15.4%** | 84.6% |
+
+Each change is one question, and both are reported rather than tuned away:
+
+* **Dev, refusal 100% to 83.3%.** *"What is the exact syllabus of the Data Structures course in
+  B.Tech CSE?"* is labelled unanswerable. Gemini now answers that the course is "Data Structures
+  using C++", Semester 3, 4 credits, and says the documents do not cover its syllabus. That is
+  true, but it is not the refusal the label asks for, so it counts as a miss. The label stays.
+* **Held-out, one more false refusal.** *"What scholarship can a B.Tech CSE applicant get with a
+  JEE Main score of 92?"* still retrieves only the scholarships page, but a different set of its
+  chunks: 26 more documents change BM25's term statistics, and "B.Tech CSE" now appears in many of
+  them. Gemini declines with the new set. It is a held-out question, so nothing was changed for it.
+* **Extractive writer: no quality metric changed** on either split. Latency did: p50 158 to 286 ms
+  and p95 308 to 507 ms over all questions, re-measured on an idle machine (2,836 chunks instead
+  of 2,235).
+* **Tried and dropped:** a prompt rule telling the writer to answer per programme when the
+  question doesn't name one. The glossary alone fixed the question, so the rule was removed.
+
 Reproduce: `make ingest && make eval` (about 2 minutes on a laptop CPU without a key).
 `python -m eval.report [extractive|gemini]` prints these tables from the JSON.
 
@@ -201,7 +252,7 @@ flowchart LR
     Q[Student question] --> G{Guard<br/>empty · abuse ·<br/>prompt injection · off-topic}
     G -- rejected --> R1[Polite refusal]
     G -- ok --> I[Intent classifier<br/>keyword or embedding<br/>academics · hostel · placements · policy · other]
-    I --> S[(ChromaDB<br/>2,235 chunks<br/>86 documents)]
+    I --> S[(ChromaDB<br/>2,836 chunks<br/>112 documents)]
     S -->|top 20 by vector, re-ranked<br/>with BM25 → top-k = 4| T{Best similarity<br/>≥ threshold?}
     T -- no --> R2["No direct answer +<br/>closest official documents"]
     T -- yes --> A[Answer writer<br/>LLM: OpenAI / Gemini<br/>or extractive fallback]
@@ -335,7 +386,7 @@ minutes the first time; `--offline` rebuilds from its cache), then `python scrip
 * **Small eval set.** The held-out split has 13 answerable questions, so one question moves a metric
   by 7.7 pp. Read the all-questions table for trends and the held-out table for honesty.
 * **Refusals vs over-caution.** Without an LLM, only 25% of unanswerable questions are refused.
-  With Gemini, refusals reach 100% and 5.9% of answerable questions are declined. Also, 8
+  With Gemini, refusals reach 87.5% (7 of 8; see the syllabus question above) and 7.4% of answerable questions are declined. Also, 8
   unanswerable questions is a small sample for a 100%, and the eval has no questions written in
   student shorthand, so the glossary's effect is shown only by spot checks. Next: add 10–20 more
   unanswerable questions and a set of slang/abbreviation questions.
@@ -361,7 +412,16 @@ minutes the first time; `--offline` rebuilds from its cache), then `python scrip
 * **Bigger index, new distractors.** The faculty directories are long lists that can outrank a
   short page. Hybrid search fixed the case the eval caught, but the extractive writer still quotes
   the directory there. Next: add eval questions for the new content.
-* **OCR noise.** Some words in the scanned PDFs run together (`AttendanceRequirements`).
+* **OCR noise.** Some words in the scanned PDFs run together (`AttendanceRequirements`,
+  `DrawingforDesigners` in the B.Des curriculum).
+* **Curricula: gaps and page citations.** No programme-structure PDF was found for BCA, B.Sc, M.Sc
+  or MCA in AI, the integrated MBA or the 5-year integrated programmes, and most PDFs cover one
+  batch, so a student from another batch may have a different structure. A passage is extended
+  with the start of the next page, but its citation names only the first page, so a table that
+  runs onto the next page can be cited one page early. Next: cite both pages when a passage spans
+  two.
+* **Partial answers to unanswerable questions.** Asked for a syllabus that is not indexed, Gemini
+  states what the curriculum does say and that the syllabus is not covered, instead of refusing.
 * **Freshness.** Documents are dated by `fetched_at` in the manifest. Re-run `make fetch` each
   semester.
 

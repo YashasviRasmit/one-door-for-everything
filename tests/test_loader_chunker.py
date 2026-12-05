@@ -88,6 +88,32 @@ def test_load_pdf_keeps_page_numbers(tmp_path: Path) -> None:
     assert docs[1].metadata["url"] == "https://example.edu/doc1"
 
 
+def test_max_page_indexes_only_the_first_pages(tmp_path: Path) -> None:
+    (tmp_path / "book.pdf").write_bytes(
+        _minimal_pdf(
+            [
+                "Semester I has seven courses",
+                "Semester II has six courses",
+                "Syllabus of unit one in detail",
+            ]
+        )
+    )
+    src = SourceDoc("b", "Book", "academics", "https://example.edu/b", "book.pdf", "", max_page=2)
+    docs = load_document(src, tmp_path)
+    assert [d.metadata["page"] for d in docs] == [1, 2]
+
+
+def test_manifest_reads_max_page(tmp_path: Path) -> None:
+    m = tmp_path / "m.yaml"
+    m.write_text(
+        "documents:\n"
+        "  - {id: a, title: A, domain: academics, url: 'https://x', file: raw/a.pdf, max_page: 12}\n"
+        "  - {id: b, title: B, domain: academics, url: 'https://y', file: raw/b.pdf}\n",
+        encoding="utf-8",
+    )
+    assert [d.max_page for d in load_manifest(m)] == [12, None]
+
+
 def test_load_markdown(tmp_path: Path) -> None:
     (tmp_path / "x.md").write_text("# Title\n\nSome   rules   here.", encoding="utf-8")
     docs = load_document(_src("x.md"), tmp_path)

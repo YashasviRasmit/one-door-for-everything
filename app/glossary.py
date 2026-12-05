@@ -41,7 +41,46 @@ GLOSSARY: dict[str, str] = {
     "prof": "professor, faculty",
     "teacher": "faculty member, professor",
     "teachers": "faculty members, professors",
+    "sem": "semester",
+    "sems": "semesters",
 }
+
+# "first sem", "2nd semester", "sem 3", "semester three": curricula write "Semester I" or
+# "Semester 1", which a small embedding model does not link to "first".
+_ORDINALS = [
+    "first",
+    "second",
+    "third",
+    "fourth",
+    "fifth",
+    "sixth",
+    "seventh",
+    "eighth",
+    "ninth",
+    "tenth",
+]
+_NUMBER_WORDS = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"]
+_SUFFIXED = ["1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th", "9th", "10th"]
+_ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"]
+_NTH = {w: i + 1 for words in (_ORDINALS, _SUFFIXED) for i, w in enumerate(words)}
+_NUM = {w: i + 1 for i, w in enumerate(_NUMBER_WORDS)} | {str(i): i for i in range(1, 11)}
+_SEM = r"sem(?:ester)?s?"
+_SEMESTER_BEFORE = re.compile(rf"\b({'|'.join(_NTH)})[\s-]*{_SEM}\b", re.IGNORECASE)
+_SEMESTER_AFTER = re.compile(
+    rf"\b{_SEM}[\s-]*({'|'.join(sorted(_NUM, key=len, reverse=True))}|(?-i:[IVX]+))\b",
+    re.IGNORECASE,
+)
+
+
+def _semester_numbers(question: str) -> list[int]:
+    found = [_NTH[m.group(1).lower()] for m in _SEMESTER_BEFORE.finditer(question)]
+    for m in _SEMESTER_AFTER.finditer(question):
+        token = m.group(1).lower()
+        n = _NUM.get(token) or (_ROMAN.index(token.upper()) + 1 if token.upper() in _ROMAN else 0)
+        if n:
+            found.append(n)
+    return list(dict.fromkeys(found))
+
 
 _WORD = re.compile(r"[A-Za-z][A-Za-z\-]*")
 
@@ -56,4 +95,6 @@ def expand_query(question: str) -> str:
         # Skip expansions the question already spells out ("make-up examination").
         if expansion and expansion not in added and expansion.lower() not in lowered:
             added.append(expansion)
+    for n in _semester_numbers(question):
+        added.append(f"Semester {_ROMAN[n - 1]}, Semester {n}, {_ORDINALS[n - 1]} semester")
     return f"{question} ({'; '.join(added)})" if added else question

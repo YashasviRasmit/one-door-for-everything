@@ -101,6 +101,163 @@ SOURCES: list[tuple[str, str, str, str]] = [
         "academics",
         f"{SITE}/wp-content/uploads/2026/01/Annual-Report_AY-2024-25.pdf",
     ),
+    # --- curricula: the newest programme structure each programme page links to ---
+    (
+        "curriculum-btech-cse",
+        "B.Tech CSE Program Structure",
+        "academics",
+        f"{CDN}/BTech_CSE_Program_Structure.pdf",
+    ),
+    (
+        "curriculum-btech-ai",
+        "B.Tech AI Curriculum 2024-28",
+        "academics",
+        f"{SITE}/wp-content/uploads/2025/03/B.Tech-AI-Curriculum-%E2%80%93-AY-2024-28.pdf",
+    ),
+    (
+        "curriculum-btech-ece-computer",
+        "B.Tech Electronics and Computer Engineering Curriculum 2025-29",
+        "academics",
+        f"{CDN}/Revised_curriculum_2025_29_Electronics-and-Computer-Engineering.pdf",
+    ),
+    (
+        "curriculum-btech-ece",
+        "B.Tech Electronics and Communication Engineering Curriculum 2024-28",
+        "academics",
+        f"{SITE}/wp-content/uploads/2025/03/BTech-ECE-Curriculum-2024-28.pdf",
+    ),
+    (
+        "curriculum-btech-ep",
+        "B.Tech Engineering Physics Curriculum 2024-28",
+        "academics",
+        f"{SITE}/wp-content/uploads/2025/03/Curriculum_Template_EP_2024-28_V1.pdf",
+    ),
+    (
+        "curriculum-btech-me",
+        "B.Tech Mechanical Engineering Curriculum 2026-30",
+        "academics",
+        f"{CDN}/B.Tech-Mechanical-Engineering-2026-30-Curriculum.pdf",
+    ),
+    (
+        "curriculum-btech-biotech",
+        "B.Tech Biotechnology Curriculum 2025-29",
+        "academics",
+        f"{CDN}/B.-Tech-Biotech-Curriculum-AY-25-29_compressed.pdf",
+    ),
+    (
+        "curriculum-bca",
+        "BCA Program Structure",
+        "academics",
+        f"{CDN}/BCA_Program_Structure.pdf",
+    ),
+    (
+        "curriculum-bba",
+        "BBA Curriculum 2026",
+        "academics",
+        f"{CDN}/BBA-2026-CURRICULUM.pdf",
+    ),
+    (
+        "curriculum-bcom",
+        "B.Com (Hons) Finance and Accounting Curriculum",
+        "academics",
+        f"{CDN}/BCom_Honours_Curriculum-FINAL.pdf",
+    ),
+    (
+        "curriculum-bcom-acca",
+        "B.Com International Accounting and Finance (ACCA) Curriculum",
+        "academics",
+        f"{CDN}/BCom_ACCA_Curriculum-FINAL.pdf",
+    ),
+    (
+        "curriculum-ba-jmc",
+        "BA Journalism and Mass Communication Program Structure 2026-30",
+        "academics",
+        f"{CDN}/BAJMC-2026-30-Program-Structure_compressed.pdf",
+    ),
+    (
+        "curriculum-ba-ftw",
+        "BA Film, TV and Web Series Curriculum 2024-28",
+        "academics",
+        f"{SITE}/wp-content/uploads/2025/09/B.A-FTW-2024-28-Curriculum-ans-syllabus-file_compressed.pdf",
+    ),
+    (
+        "curriculum-ba-liberal-arts",
+        "BA (Hons) Liberal Arts Curriculum 2024-28",
+        "academics",
+        f"{SITE}/wp-content/uploads/2025/03/BA-hons-hons-with-research-Curriculum-2024-28.pdf",
+    ),
+    (
+        "curriculum-bdes",
+        "Bachelor of Design Curriculum",
+        "academics",
+        f"{SITE}/wp-content/uploads/2024/11/Curriculum_Bachelor-of-Design-B.-Des.pdf",
+    ),
+    (
+        "curriculum-ballb",
+        "BA LLB Programme Structure 2026-31",
+        "academics",
+        f"{CDN}/Programme-Structure_BALLB-2026-31.pdf",
+    ),
+    (
+        "curriculum-bballb",
+        "BBA LLB Programme Structure 2026-31",
+        "academics",
+        f"{CDN}/Programme-Structure_BBA-LLB-2026-31.pdf",
+    ),
+    (
+        "curriculum-bsc-physics",
+        "B.Sc Physics (Hons) with CSE Minor Curriculum 2023-26",
+        "academics",
+        f"{SITE}/wp-content/uploads/2024/07/B.Sc_Physics_Hons._with_CSE-Minor_Curriculum_2023-26.pdf",
+    ),
+    (
+        "curriculum-mba",
+        "MBA Curriculum 2026-28",
+        "academics",
+        f"{CDN}/MBA-Curriculum-2026-28.pdf",
+    ),
+    (
+        "curriculum-mca",
+        "MCA Program Structure",
+        "academics",
+        f"{CDN}/MCA_Program_Structure.pdf",
+    ),
+    (
+        "curriculum-mtech-cse",
+        "M.Tech CSE Program Structure",
+        "academics",
+        f"{CDN}/M.Tech-CSE_Program_Structure.pdf",
+    ),
+    (
+        "curriculum-mtech-ai",
+        "M.Tech AI Curriculum and Syllabus 2025-27",
+        "academics",
+        f"{SITE}/wp-content/uploads/2025/05/M.tech-AI-Curriculum_Syllabus_2025-27_V1.3.pdf",
+    ),
+    (
+        "curriculum-mtech-biotech",
+        "M.Tech Biotechnology Curriculum",
+        "academics",
+        f"{SITE}/wp-content/uploads/2025/12/M.Tech_.-Biotechnology-Curriculum_Updated.pdf",
+    ),
+    (
+        "curriculum-ma-jmc",
+        "MA Mass Communication Program Structure 2026-28",
+        "academics",
+        f"{CDN}/MAJMC-2026-28-Program-Structure_compressed.pdf",
+    ),
+    (
+        "curriculum-llm",
+        "LLM Program Structure 2026-27",
+        "academics",
+        f"{CDN}/Program-Structure_LLM_2026-27_28th-May-2026-1_compressed.pdf",
+    ),
+    (
+        "curriculum-pgd-tv",
+        "PG Diploma in TV and Digital Journalism Curriculum 2025-26",
+        "academics",
+        f"{CDN}/Post-Graduate-Diploma-in-TV-and-Digital-Journalism-Curriculum-2025-26_compressed.pdf",
+    ),
     # --- university, schools and leadership ---------------------------------
     ("about-overview", "About Bennett University", "academics", f"{SITE}/about-us/overview/"),
     ("contact-us", "Contact Us", "academics", f"{SITE}/contact-us/"),
@@ -392,6 +549,23 @@ def fetch(url: str) -> bytes:
         return r.read()
 
 
+# Long curriculum books: index only the opening pages that hold the semester-wise course tables.
+# The per-course syllabi that follow would bury those tables in retrieval. The whole PDF is
+# still saved and viewable, and citations keep the real page numbers.
+MAX_PAGES: dict[str, int] = {
+    "curriculum-btech-ai": 25,
+    "curriculum-btech-ece-computer": 13,
+    "curriculum-btech-biotech": 13,
+    "curriculum-ba-ftw": 11,
+    "curriculum-ba-liberal-arts": 9,
+    "curriculum-ballb": 10,
+    "curriculum-bballb": 11,
+    "curriculum-llm": 10,
+    "curriculum-mtech-ai": 13,
+    "curriculum-pgd-tv": 8,
+}
+
+
 def _existing_entries() -> dict[str, list[str]]:
     """Manifest entries by id, as their raw lines, so unchanged documents keep fetched_at."""
     entries: dict[str, list[str]] = {}
@@ -439,6 +613,8 @@ def main(argv: list[str] | None = None) -> int:
             f"    file: raw/{path.name}",
             f"    fetched_at: {fetched}",
         ]
+        if sid in MAX_PAGES:
+            lines.append(f"    max_page: {MAX_PAGES[sid]}")
         ok += 1
         print(f"OK   {sid} ({len(data) // 1024} KB)")
         time.sleep(1.0)  # be polite

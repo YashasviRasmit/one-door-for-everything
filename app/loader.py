@@ -30,6 +30,9 @@ class SourceDoc:
     url: str
     file: str
     fetched_at: str
+    # Index only pages 1..max_page of a PDF (long curriculum books: the semester tables come
+    # first, the course syllabi after). The whole PDF stays viewable; page numbers are unchanged.
+    max_page: int | None = None
 
 
 def load_manifest(path: Path) -> list[SourceDoc]:
@@ -44,6 +47,7 @@ def load_manifest(path: Path) -> list[SourceDoc]:
             url=str(item["url"]),
             file=str(item["file"]),
             fetched_at=str(item.get("fetched_at", "")),
+            max_page=int(item["max_page"]) if item.get("max_page") else None,
         )
         if doc.domain not in DOMAINS:
             raise ValueError(f"{doc.id}: unknown domain {doc.domain!r}")
@@ -153,6 +157,8 @@ def load_document(src: SourceDoc, data_dir: Path) -> list[Document]:
         ocr = _ocr_pages(path)
         out: list[Document] = []
         for i, page in enumerate(reader.pages, start=1):
+            if src.max_page is not None and i > src.max_page:
+                break
             text = clean_text(page.extract_text() or "")
             if len(text) < 20 and i <= len(ocr):  # scanned page: use the OCR sidecar
                 text = clean_text(ocr[i - 1])

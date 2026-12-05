@@ -29,8 +29,8 @@
         "citation_correctness": 76.9,
         "refusal_accuracy": 0.0,
         "false_refusal_rate": 15.4,
-        "latency_ms_median": 118,
-        "latency_ms_p95": 177
+        "latency_ms_median": 224,
+        "latency_ms_p95": 379
       },
       "keyword_hard": {
         "label": "Keyword intent, hard filter",
@@ -40,8 +40,8 @@
         "citation_correctness": 76.9,
         "refusal_accuracy": 0.0,
         "false_refusal_rate": 15.4,
-        "latency_ms_median": 144,
-        "latency_ms_p95": 296
+        "latency_ms_median": 235,
+        "latency_ms_p95": 515
       },
       "embedding_hard": {
         "label": "Embedding intent, hard filter",
@@ -51,8 +51,8 @@
         "citation_correctness": 61.5,
         "refusal_accuracy": 0.0,
         "false_refusal_rate": 15.4,
-        "latency_ms_median": 146,
-        "latency_ms_p95": 327
+        "latency_ms_median": 277,
+        "latency_ms_p95": 594
       },
       "keyword_soft": {
         "label": "Keyword intent, soft boost",
@@ -62,8 +62,8 @@
         "citation_correctness": 76.9,
         "refusal_accuracy": 0.0,
         "false_refusal_rate": 15.4,
-        "latency_ms_median": 144,
-        "latency_ms_p95": 289
+        "latency_ms_median": 266,
+        "latency_ms_p95": 502
       },
       "embedding_soft": {
         "label": "Embedding intent, soft boost",
@@ -73,8 +73,8 @@
         "citation_correctness": 76.9,
         "refusal_accuracy": 0.0,
         "false_refusal_rate": 15.4,
-        "latency_ms_median": 157,
-        "latency_ms_p95": 348
+        "latency_ms_median": 287,
+        "latency_ms_p95": 639
       },
       "oracle_hard": {
         "label": "True domain, hard filter (upper bound)",
@@ -84,8 +84,8 @@
         "citation_correctness": 76.9,
         "refusal_accuracy": 0.0,
         "false_refusal_rate": 15.4,
-        "latency_ms_median": 136,
-        "latency_ms_p95": 323
+        "latency_ms_median": 272,
+        "latency_ms_p95": 580
       },
       "oracle_soft": {
         "label": "True domain, soft boost (upper bound)",
@@ -95,8 +95,8 @@
         "citation_correctness": 76.9,
         "refusal_accuracy": 0.0,
         "false_refusal_rate": 15.4,
-        "latency_ms_median": 157,
-        "latency_ms_p95": 338
+        "latency_ms_median": 278,
+        "latency_ms_p95": 610
       }
     },
     "headline_config": "keyword_soft",
@@ -125,8 +125,8 @@
         "citation_correctness": 89.1,
         "refusal_accuracy": 33.3,
         "false_refusal_rate": 3.6,
-        "latency_ms_median": 160,
-        "latency_ms_p95": 308
+        "latency_ms_median": 290,
+        "latency_ms_p95": 507
       },
       "keyword_hard": {
         "label": "Keyword intent, hard filter",
@@ -136,8 +136,8 @@
         "citation_correctness": 85.5,
         "refusal_accuracy": 50.0,
         "false_refusal_rate": 3.6,
-        "latency_ms_median": 159,
-        "latency_ms_p95": 288
+        "latency_ms_median": 297,
+        "latency_ms_p95": 527
       },
       "embedding_hard": {
         "label": "Embedding intent, hard filter",
@@ -147,8 +147,8 @@
         "citation_correctness": 80.0,
         "refusal_accuracy": 50.0,
         "false_refusal_rate": 7.3,
-        "latency_ms_median": 166,
-        "latency_ms_p95": 309
+        "latency_ms_median": 314,
+        "latency_ms_p95": 579
       },
       "keyword_soft": {
         "label": "Keyword intent, soft boost",
@@ -158,8 +158,8 @@
         "citation_correctness": 87.3,
         "refusal_accuracy": 33.3,
         "false_refusal_rate": 3.6,
-        "latency_ms_median": 181,
-        "latency_ms_p95": 292
+        "latency_ms_median": 320,
+        "latency_ms_p95": 585
       },
       "embedding_soft": {
         "label": "Embedding intent, soft boost",
@@ -169,8 +169,8 @@
         "citation_correctness": 87.3,
         "refusal_accuracy": 33.3,
         "false_refusal_rate": 3.6,
-        "latency_ms_median": 196,
-        "latency_ms_p95": 309
+        "latency_ms_median": 350,
+        "latency_ms_p95": 606
       },
       "oracle_hard": {
         "label": "True domain, hard filter (upper bound)",
@@ -180,8 +180,8 @@
         "citation_correctness": 90.9,
         "refusal_accuracy": 50.0,
         "false_refusal_rate": 3.6,
-        "latency_ms_median": 165,
-        "latency_ms_p95": 278
+        "latency_ms_median": 291,
+        "latency_ms_p95": 533
       },
       "oracle_soft": {
         "label": "True domain, soft boost (upper bound)",
@@ -191,8 +191,8 @@
         "citation_correctness": 90.9,
         "refusal_accuracy": 33.3,
         "false_refusal_rate": 3.6,
-        "latency_ms_median": 181,
-        "latency_ms_p95": 313
+        "latency_ms_median": 347,
+        "latency_ms_p95": 564
       }
     },
     "headline_config": "keyword_soft",
@@ -221,8 +221,8 @@
         "citation_correctness": 86.8,
         "refusal_accuracy": 25.0,
         "false_refusal_rate": 5.9,
-        "latency_ms_median": 158,
-        "latency_ms_p95": 308
+        "latency_ms_median": 286,
+        "latency_ms_p95": 507
       },
       "keyword_hard": {
         "label": "Keyword intent, hard filter",
@@ -232,8 +232,8 @@
         "citation_correctness": 83.8,
         "refusal_accuracy": 37.5,
         "false_refusal_rate": 5.9,
-        "latency_ms_median": 154,
-        "latency_ms_p95": 295
+        "latency_ms_median": 294,
+        "latency_ms_p95": 527
       },
       "embedding_hard": {
         "label": "Embedding intent, hard filter",
@@ -243,8 +243,8 @@
         "citation_correctness": 76.5,
         "refusal_accuracy": 37.5,
         "false_refusal_rate": 8.8,
-        "latency_ms_median": 158,
-        "latency_ms_p95": 317
+        "latency_ms_median": 314,
+        "latency_ms_p95": 590
       },
       "keyword_soft": {
         "label": "Keyword intent, soft boost",
@@ -254,8 +254,8 @@
         "citation_correctness": 85.3,
         "refusal_accuracy": 25.0,
         "false_refusal_rate": 5.9,
-        "latency_ms_median": 174,
-        "latency_ms_p95": 292
+        "latency_ms_median": 319,
+        "latency_ms_p95": 585
       },
       "embedding_soft": {
         "label": "Embedding intent, soft boost",
@@ -265,8 +265,8 @@
         "citation_correctness": 85.3,
         "refusal_accuracy": 25.0,
         "false_refusal_rate": 5.9,
-        "latency_ms_median": 187,
-        "latency_ms_p95": 317
+        "latency_ms_median": 345,
+        "latency_ms_p95": 634
       },
       "oracle_hard": {
         "label": "True domain, hard filter (upper bound)",
@@ -276,8 +276,8 @@
         "citation_correctness": 88.2,
         "refusal_accuracy": 37.5,
         "false_refusal_rate": 5.9,
-        "latency_ms_median": 150,
-        "latency_ms_p95": 297
+        "latency_ms_median": 288,
+        "latency_ms_p95": 548
       },
       "oracle_soft": {
         "label": "True domain, soft boost (upper bound)",
@@ -287,8 +287,8 @@
         "citation_correctness": 88.2,
         "refusal_accuracy": 25.0,
         "false_refusal_rate": 5.9,
-        "latency_ms_median": 176,
-        "latency_ms_p95": 325
+        "latency_ms_median": 343,
+        "latency_ms_p95": 582
       }
     },
     "headline_config": "keyword_soft",
@@ -1654,35 +1654,36 @@
       },
       "cited": {
         "no_routing": [
-          "school-scset"
+          "school-scset",
+          "curriculum-btech-cse"
         ],
         "keyword_hard": [
-          "school-scset"
+          "curriculum-btech-cse"
         ],
         "embedding_hard": [
-          "school-scset"
+          "curriculum-btech-cse"
         ],
         "keyword_soft": [
-          "school-scset"
+          "curriculum-btech-cse"
         ],
         "embedding_soft": [
-          "school-scset"
+          "curriculum-btech-cse"
         ],
         "oracle_hard": [
-          "school-scset"
+          "curriculum-btech-cse"
         ],
         "oracle_soft": [
-          "school-scset"
+          "curriculum-btech-cse"
         ]
       },
       "top_score": {
-        "no_routing": 0.6505,
-        "keyword_hard": 0.6505,
-        "embedding_hard": 0.6505,
-        "keyword_soft": 0.6505,
-        "embedding_soft": 0.6505,
-        "oracle_hard": 0.6505,
-        "oracle_soft": 0.6505
+        "no_routing": 0.6649,
+        "keyword_hard": 0.6649,
+        "embedding_hard": 0.6649,
+        "keyword_soft": 0.6649,
+        "embedding_soft": 0.6649,
+        "oracle_hard": 0.6649,
+        "oracle_soft": 0.6649
       }
     },
     {
@@ -1714,8 +1715,7 @@
       },
       "cited": {
         "no_routing": [
-          "exam-annual-report-2024-25",
-          "examination-manual-2024-25"
+          "curriculum-bsc-physics"
         ],
         "keyword_hard": [
           "exam-annual-report-2024-25",
@@ -1743,7 +1743,7 @@
         ]
       },
       "top_score": {
-        "no_routing": 0.5214,
+        "no_routing": 0.482,
         "keyword_hard": 0.5444,
         "embedding_hard": 0.5444,
         "keyword_soft": 0.5444,
@@ -2832,10 +2832,10 @@
         "oracle_soft": []
       },
       "top_score": {
-        "no_routing": 0.3868,
-        "keyword_hard": 0.3868,
+        "no_routing": 0.4452,
+        "keyword_hard": 0.4452,
         "embedding_hard": 0.4452,
-        "keyword_soft": 0.3868,
+        "keyword_soft": 0.4452,
         "embedding_soft": 0.4452,
         "oracle_hard": 0.4452,
         "oracle_soft": 0.4452
@@ -3173,9 +3173,8 @@
       },
       "cited": {
         "no_routing": [
-          "placement-policy-2024-25",
-          "internship-policy-sol-2024-25",
-          "internship-policy-sol-2024-25"
+          "first-ordinance-2016",
+          "placement-policy-2024-25"
         ],
         "keyword_hard": [
           "placement-policy-2024-25",
@@ -3965,7 +3964,7 @@
         ]
       },
       "top_score": {
-        "no_routing": 0.5139,
+        "no_routing": 0.4167,
         "keyword_hard": 0.5139,
         "embedding_hard": 0.5139,
         "keyword_soft": 0.5139,
@@ -4122,7 +4121,8 @@
           "fee-structure-2026-27"
         ],
         "embedding_hard": [
-          "school-scset"
+          "curriculum-btech-cse",
+          "curriculum-btech-me"
         ],
         "keyword_soft": [
           "fee-structure-2026-27"
@@ -4140,7 +4140,7 @@
       "top_score": {
         "no_routing": 0.66,
         "keyword_hard": 0.6648,
-        "embedding_hard": 0.4978,
+        "embedding_hard": 0.5127,
         "keyword_soft": 0.6648,
         "embedding_soft": 0.6648,
         "oracle_hard": 0.6648,
@@ -4421,6 +4421,7 @@
       },
       "cited": {
         "no_routing": [
+          "scholarships",
           "scholarships"
         ],
         "keyword_hard": [
@@ -4428,8 +4429,7 @@
           "scholarships"
         ],
         "embedding_hard": [
-          "examination-manual-2024-25",
-          "schools-overview"
+          "curriculum-bsc-physics"
         ],
         "keyword_soft": [
           "scholarships",
@@ -4449,7 +4449,7 @@
         ]
       },
       "top_score": {
-        "no_routing": 0.7766,
+        "no_routing": 0.7792,
         "keyword_hard": 0.8101,
         "embedding_hard": 0.5512,
         "keyword_soft": 0.8101,

@@ -78,6 +78,172 @@ documents:
     url: https://www.bennett.edu.in/wp-content/uploads/2026/01/Annual-Report_AY-2024-25.pdf
     file: raw/exam-annual-report-2024-25.pdf
     fetched_at: 2026-12-04T19:47:40Z
+  - id: curriculum-btech-cse
+    title: "B.Tech CSE Program Structure"
+    domain: academics
+    url: https://d2xwywryb7yxbo.cloudfront.net/s3bucket-images/BTech_CSE_Program_Structure.pdf
+    file: raw/curriculum-btech-cse.pdf
+    fetched_at: 2026-12-04T22:08:38Z
+  - id: curriculum-btech-ai
+    title: "B.Tech AI Curriculum 2024-28"
+    domain: academics
+    url: https://www.bennett.edu.in/wp-content/uploads/2025/03/B.Tech-AI-Curriculum-%E2%80%93-AY-2024-28.pdf
+    file: raw/curriculum-btech-ai.pdf
+    fetched_at: 2026-12-04T22:08:40Z
+    max_page: 25
+  - id: curriculum-btech-ece-computer
+    title: "B.Tech Electronics and Computer Engineering Curriculum 2025-29"
+    domain: academics
+    url: https://d2xwywryb7yxbo.cloudfront.net/s3bucket-images/Revised_curriculum_2025_29_Electronics-and-Computer-Engineering.pdf
+    file: raw/curriculum-btech-ece-computer.pdf
+    fetched_at: 2026-12-04T22:08:42Z
+    max_page: 13
+  - id: curriculum-btech-ece
+    title: "B.Tech Electronics and Communication Engineering Curriculum 2024-28"
+    domain: academics
+    url: https://www.bennett.edu.in/wp-content/uploads/2025/03/BTech-ECE-Curriculum-2024-28.pdf
+    file: raw/curriculum-btech-ece.pdf
+    fetched_at: 2026-12-04T22:08:43Z
+  - id: curriculum-btech-ep
+    title: "B.Tech Engineering Physics Curriculum 2024-28"
+    domain: academics
+    url: https://www.bennett.edu.in/wp-content/uploads/2025/03/Curriculum_Template_EP_2024-28_V1.pdf
+    file: raw/curriculum-btech-ep.pdf
+    fetched_at: 2026-12-04T22:08:45Z
+  - id: curriculum-btech-me
+    title: "B.Tech Mechanical Engineering Curriculum 2026-30"
+    domain: academics
+    url: https://d2xwywryb7yxbo.cloudfront.net/s3bucket-images/B.Tech-Mechanical-Engineering-2026-30-Curriculum.pdf
+    file: raw/curriculum-btech-me.pdf
+    fetched_at: 2026-12-04T22:08:47Z
+  - id: curriculum-btech-biotech
+    title: "B.Tech Biotechnology Curriculum 2025-29"
+    domain: academics
+    url: https://d2xwywryb7yxbo.cloudfront.net/s3bucket-images/B.-Tech-Biotech-Curriculum-AY-25-29_compressed.pdf
+    file: raw/curriculum-btech-biotech.pdf
+    fetched_at: 2026-12-04T22:08:49Z
+    max_page: 13
+  - id: curriculum-bca
+    title: "BCA Program Structure"
+    domain: academics
+    url: https://d2xwywryb7yxbo.cloudfront.net/s3bucket-images/BCA_Program_Structure.pdf
+    file: raw/curriculum-bca.pdf
+    fetched_at: 2026-12-04T22:08:51Z
+  - id: curriculum-bba
+    title: "BBA Curriculum 2026"
+    domain: academics
+    url: https://d2xwywryb7yxbo.cloudfront.net/s3bucket-images/BBA-2026-CURRICULUM.pdf
+    file: raw/curriculum-bba.pdf
+    fetched_at: 2026-12-04T22:08:53Z
+  - id: curriculum-bcom
+    title: "B.Com (Hons) Finance and Accounting Curriculum"
+    domain: academics
+    url: https://d2xwywryb7yxbo.cloudfront.net/s3bucket-images/BCom_Honours_Curriculum-FINAL.pdf
+    file: raw/curriculum-bcom.pdf
+    fetched_at: 2026-12-04T22:08:55Z
+  - id: curriculum-bcom-acca
+    title: "B.Com International Accounting and Finance (ACCA) Curriculum"
+    domain: academics
+    url: https://d2xwywryb7yxbo.cloudfront.net/s3bucket-images/BCom_ACCA_Curriculum-FINAL.pdf
+    file: raw/curriculum-bcom-acca.pdf
+    fetched_at: 2026-12-04T22:08:57Z
+  - id: curriculum-ba-jmc
+    title: "BA Journalism and Mass Communication Program Structure 2026-30"
+    domain: academics
+    url: https://d2xwywryb7yxbo.cloudfront.net/s3bucket-images/BAJMC-2026-30-Program-Structure_compressed.pdf
+    file: raw/curriculum-ba-jmc.pdf
+    fetched_at: 2026-12-04T22:08:59Z
+  - id: curriculum-ba-ftw
+    title: "BA Film, TV and Web Series Curriculum 2024-28"
+    domain: academics
+    url: https://www.bennett.edu.in/wp-content/uploads/2025/09/B.A-FTW-2024-28-Curriculum-ans-syllabus-file_compressed.pdf
+    file: raw/curriculum-ba-ftw.pdf
+    fetched_at: 2026-12-04T22:09:00Z
+    max_page: 11
+  - id: curriculum-ba-liberal-arts
+    title: "BA (Hons) Liberal Arts Curriculum 2024-28"
+    domain: academics
+    url: https://www.bennett.edu.in/wp-content/uploads/2025/03/BA-hons-hons-with-research-Curriculum-2024-28.pdf
+    file: raw/curriculum-ba-liberal-arts.pdf
+    fetched_at: 2026-12-04T22:09:01Z
+    max_page: 9
+  - id: curriculum-bdes
+    title: "Bachelor of Design Curriculum"
+    domain: academics
+    url: https://www.bennett.edu.in/wp-content/uploads/2024/11/Curriculum_Bachelor-of-Design-B.-Des.pdf
+    file: raw/curriculum-bdes.pdf
+    fetched_at: 2026-12-04T22:09:03Z
+  - id: curriculum-ballb
+    title: "BA LLB Programme Structure 2026-31"
+    domain: academics
+    url: https://d2xwywryb7yxbo.cloudfront.net/s3bucket-images/Programme-Structure_BALLB-2026-31.pdf
+    file: raw/curriculum-ballb.pdf
+    fetched_at: 2026-12-04T22:09:05Z
+    max_page: 10
+  - id: curriculum-bballb
+    title: "BBA LLB Programme Structure 2026-31"
+    domain: academics
+    url: https://d2xwywryb7yxbo.cloudfront.net/s3bucket-images/Programme-Structure_BBA-LLB-2026-31.pdf
+    file: raw/curriculum-bballb.pdf
+    fetched_at: 2026-12-04T22:09:07Z
+    max_page: 11
+  - id: curriculum-bsc-physics
+    title: "B.Sc Physics (Hons) with CSE Minor Curriculum 2023-26"
+    domain: academics
+    url: https://www.bennett.edu.in/wp-content/uploads/2024/07/B.Sc_Physics_Hons._with_CSE-Minor_Curriculum_2023-26.pdf
+    file: raw/curriculum-bsc-physics.pdf
+    fetched_at: 2026-12-04T22:09:08Z
+  - id: curriculum-mba
+    title: "MBA Curriculum 2026-28"
+    domain: academics
+    url: https://d2xwywryb7yxbo.cloudfront.net/s3bucket-images/MBA-Curriculum-2026-28.pdf
+    file: raw/curriculum-mba.pdf
+    fetched_at: 2026-12-04T22:09:10Z
+  - id: curriculum-mca
+    title: "MCA Program Structure"
+    domain: academics
+    url: https://d2xwywryb7yxbo.cloudfront.net/s3bucket-images/MCA_Program_Structure.pdf
+    file: raw/curriculum-mca.pdf
+    fetched_at: 2026-12-04T22:09:12Z
+  - id: curriculum-mtech-cse
+    title: "M.Tech CSE Program Structure"
+    domain: academics
+    url: https://d2xwywryb7yxbo.cloudfront.net/s3bucket-images/M.Tech-CSE_Program_Structure.pdf
+    file: raw/curriculum-mtech-cse.pdf
+    fetched_at: 2026-12-04T22:09:14Z
+  - id: curriculum-mtech-ai
+    title: "M.Tech AI Curriculum and Syllabus 2025-27"
+    domain: academics
+    url: https://www.bennett.edu.in/wp-content/uploads/2025/05/M.tech-AI-Curriculum_Syllabus_2025-27_V1.3.pdf
+    file: raw/curriculum-mtech-ai.pdf
+    fetched_at: 2026-12-04T22:09:15Z
+    max_page: 13
+  - id: curriculum-mtech-biotech
+    title: "M.Tech Biotechnology Curriculum"
+    domain: academics
+    url: https://www.bennett.edu.in/wp-content/uploads/2025/12/M.Tech_.-Biotechnology-Curriculum_Updated.pdf
+    file: raw/curriculum-mtech-biotech.pdf
+    fetched_at: 2026-12-04T22:09:17Z
+  - id: curriculum-ma-jmc
+    title: "MA Mass Communication Program Structure 2026-28"
+    domain: academics
+    url: https://d2xwywryb7yxbo.cloudfront.net/s3bucket-images/MAJMC-2026-28-Program-Structure_compressed.pdf
+    file: raw/curriculum-ma-jmc.pdf
+    fetched_at: 2026-12-04T22:09:18Z
+  - id: curriculum-llm
+    title: "LLM Program Structure 2026-27"
+    domain: academics
+    url: https://d2xwywryb7yxbo.cloudfront.net/s3bucket-images/Program-Structure_LLM_2026-27_28th-May-2026-1_compressed.pdf
+    file: raw/curriculum-llm.pdf
+    fetched_at: 2026-12-04T22:09:21Z
+    max_page: 10
+  - id: curriculum-pgd-tv
+    title: "PG Diploma in TV and Digital Journalism Curriculum 2025-26"
+    domain: academics
+    url: https://d2xwywryb7yxbo.cloudfront.net/s3bucket-images/Post-Graduate-Diploma-in-TV-and-Digital-Journalism-Curriculum-2025-26_compressed.pdf
+    file: raw/curriculum-pgd-tv.pdf
+    fetched_at: 2026-12-04T22:09:22Z
+    max_page: 8
   - id: about-overview
     title: "About Bennett University"
     domain: academics
