@@ -41,6 +41,8 @@ GLOSSARY: dict[str, str] = {
     "prof": "professor, faculty",
     "teacher": "faculty member, professor",
     "teachers": "faculty members, professors",
+    "pyq": "previous year question papers, past exam papers",
+    "pyqs": "previous year question papers, past exam papers",
     "sem": "semester",
     "sems": "semesters",
 }

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <!-- seo: tools/prerender.mjs rewrites this block for every page -->
+  <title>Bennett University PYQs: B.Tech CSE Past Papers | bupyqs</title>
+  <meta name="description" content="Free previous year question papers for Bennett University B.Tech CSE: 73 mid and end semester papers across 28 subjects, sorted by year, semester and subject." />
+  <link rel="canonical" href="https://bupyqs.vercel.app/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="bupyqs" />
+  <meta property="og:title" content="Bennett University PYQs: B.Tech CSE Past Papers | bupyqs" />
+  <meta property="og:description" content="Free previous year question papers for Bennett University B.Tech CSE: 73 mid and end semester papers across 28 subjects, sorted by year, semester and subject." />
+  <meta property="og:url" content="https://bupyqs.vercel.app/" />
+  <meta property="og:image" content="https://bupyqs.vercel.app/icons/og.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"bupyqs","alternateName":["BU PYQs","Bennett University previous year question papers"],"url":"https://bupyqs.vercel.app/","description":"Free previous year question papers for Bennett University B.Tech CSE: 73 mid and end semester papers across 28 subjects, sorted by year, semester and subject.","inLanguage":"en"}</script>
+  <!-- /seo -->
+  <meta name="theme-color" content="#0b0a0f" />
+  <!-- Bennett University crest, used with permission -->
+  <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png?v=1" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png?v=1" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png?v=1" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Geist:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css" />
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css" />
+  <link rel="stylesheet" href="/styles.css?v=8" />
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="glow" aria-hidden="true"></div>
+
+  <header class="nav">
+    <a class="brand" href="/" data-nav aria-label="bupyqs home">
+      <svg class="brand-orb" data-orb="idle" data-size="22" aria-hidden="true"></svg>
+      <span>bupyqs</span>
+    </a>
+    <button class="search-btn" id="openSearch" type="button">
+      <i class="ph ph-magnifying-glass" aria-hidden="true"></i>
+      <span>Search subjects</span><kbd>/</kbd>
+    </button>
+  </header>
+
+  <!-- HOME -->
+  <main id="home" class="home">
+    <section class="stage" id="stage">
+      <div class="gridfloor" aria-hidden="true"></div>
+      <div class="center">
+        <svg class="hero-orb" data-orb="reasoning" data-size="200" aria-hidden="true"></svg>
+        <h1 class="kawaii" data-text="question papers">question papers</h1>
+        <p class="sub">Pick your year. Every past paper, sorted by semester and subject.</p>
+        <p class="stats" id="stats"></p>
+      </div>
+      <div class="cards" id="yearCards"></div>
+    </section>
+
+    <div class="marquee" aria-label="All subjects"><div class="track" id="marquee"><a href="/year/1/sem/1/CSET101" data-nav style="--c:var(--y1)"><b>CSET101</b>Computational Thinking And Programming</a><a href="/year/1/sem/1/EMAT101L" data-nav style="--c:var(--y1)"><b>EMAT101L</b>Engineering Calculus</a><a href="/year/1/sem/1/EPHY105L" data-nav style="--c:var(--y1)"><b>EPHY105L</b>Electromagnetics</a><a href="/year/1/sem/1/EPHY108L" data-nav style="--c:var(--y1)"><b>EPHY108L</b>Mechanics</a><a href="/year/1/sem/1/UVAC1003" data-nav style="--c:var(--y1)"><b>UVAC1003</b>Environment And Sustainability</a><a href="/year/1/sem/2/CSET102" data-nav style="--c:var(--y1)"><b>CSET102</b>Introduction To Electrical And Electronics Engineering</a><a href="/year/1/sem/2/CSET103" data-nav style="--c:var(--y1)"><b>CSET103</b>New Age Life Skills</a><a href="/year/1/sem/2/CSET105" data-nav style="--c:var(--y1)"><b>CSET105</b>Digital Design</a><a href="/year/1/sem/2/CSET106" data-nav style="--c:var(--y1)"><b>CSET106</b>Discrete Mathematical Structures</a><a href="/year/1/sem/2/CSET109" data-nav style="--c:var(--y1)"><b>CSET109</b>Object Oriented Programming Using Java</a><a href="/year/1/sem/2/EMAT102L" data-nav style="--c:var(--y1)"><b>EMAT102L</b>Linear Algebra And Odes</a><a href="/year/2/sem/3/CSET201" data-nav style="--c:var(--y2)"><b>CSET201</b>Information Management System</a><a href="/year/2/sem/3/CSET202" data-nav style="--c:var(--y2)"><b>CSET202</b>Data Structures Using C++</a><a href="/year/2/sem/3/CSET205" data-nav style="--c:var(--y2)"><b>CSET205</b>Software Engineering</a><a href="/year/2/sem/3/CSET211" data-nav style="--c:var(--y2)"><b>CSET211</b>Statistical Machine Learning</a><a href="/year/2/sem/3/CSET213" data-nav style="--c:var(--y2)"><b>CSET213</b>Linux And Shell Programming</a><a href="/year/2/sem/3/CSET240" data-nav style="--c:var(--y2)"><b>CSET240</b>Probability And Statistics</a><a href="/year/2/sem/4/CSET203" data-nav style="--c:var(--y2)"><b>CSET203</b>Microprocessor And Computer Architecture</a><a href="/year/2/sem/4/CSET206" data-nav style="--c:var(--y2)"><b>CSET206</b>Design And Analysis Of Algorithms</a><a href="/year/2/sem/4/CSET207" data-nav style="--c:var(--y2)"><b>CSET207</b>Computer Networks</a><a href="/year/2/sem/4/CSET209" data-nav style="--c:var(--y2)"><b>CSET209</b>Operating Systems</a><a href="/year/2/sem/4/CSET225" data-nav style="--c:var(--y2)"><b>CSET225</b>Intelligent Model Design Using Ai</a><a href="/year/3/sem/5/CSET301" data-nav style="--c:var(--y3)"><b>CSET301</b>Artificial Intelligence And Machine Learning</a><a href="/year/3/sem/5/CSET302" data-nav style="--c:var(--y3)"><b>CSET302</b>Automata Theory And Computability</a><a href="/year/3/sem/5/CSET305" data-nav style="--c:var(--y3)"><b>CSET305</b>High Performance Computing</a><a href="/year/3/sem/6/CSET326" data-nav style="--c:var(--y3)"><b>CSET326</b>Soft Computing</a><a href="/year/3/sem/6/CSET346" data-nav style="--c:var(--y3)"><b>CSET346</b>Natural Language Processing</a><a href="/year/3/sem/6/CSET365" data-nav style="--c:var(--y3)"><b>CSET365</b>Web Security</a></div></div>
+
+    <section class="maker" id="about">
+      <svg class="maker-orb" data-orb="using" data-size="64" aria-hidden="true"></svg>
+      <span class="made-for">made for</span>
+      <h2 class="kawaii small" data-text="bennett university">bennett university</h2>
+      <div class="socials" id="socials"></div>
+    </section>
+  </main>
+
+  <!-- YEAR / SEM / SUBJECT VIEW -->
+  <section id="view" class="view" hidden>
+    <div class="view-inner">
+      <nav class="crumbs" id="crumbs" aria-label="Breadcrumb"></nav>
+      <div class="view-head">
+        <svg class="view-orb" id="viewOrb" aria-hidden="true"></svg>
+        <div>
+          <h1 class="kawaii small" id="viewTitle"></h1>
+          <p class="view-sub" id="viewSub"></p>
+        </div>
+      </div>
+      <div class="tabs" id="semTabs" role="tablist"></div>
+      <div class="subjects" id="subjects"></div>
+    </div>
+  </section>
+
+  <!-- PDF viewer -->
+  <div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-labelledby="viewerTitle" hidden>
+    <div class="viewer-bar">
+      <div class="viewer-title" id="viewerTitle"></div>
+      <div class="viewer-actions">
+        <a id="viewerDownload" class="pill" download><i class="ph ph-download-simple" aria-hidden="true"></i>Download</a>
+        <a id="viewerOpen" class="pill ghost" target="_blank" rel="noopener"><i class="ph ph-arrow-square-out" aria-hidden="true"></i>New tab</a>
+        <button id="viewerClose" class="pill ghost icon" type="button" aria-label="Close"><i class="ph ph-x" aria-hidden="true"></i></button>
+      </div>
+    </div>
+    <div class="viewer-body">
+      <div class="viewer-loading" id="viewerLoading">
+        <svg id="loadingOrb" aria-hidden="true"></svg>
+        <span>Opening paper</span>
+      </div>
+      <iframe id="viewerFrame" title="Question paper"></iframe>
+    </div>
+  </div>
+
+  <!-- Search -->
+  <div class="search" id="search" role="dialog" aria-modal="true" aria-label="Search subjects" hidden>
+    <div class="search-box">
+      <label class="search-field">
+        <i class="ph ph-magnifying-glass" aria-hidden="true"></i>
+        <span class="sr">Subject name or code</span>
+        <input id="searchInput" type="search" placeholder="Subject name or code, e.g. CSET207 or networks" autocomplete="off" />
+      </label>
+      <ul id="searchResults"></ul>
+    </div>
+  </div>
+
+  <footer class="foot">
+    <p>Free previous year question papers for Bennett University B.Tech CSE students. An independent student project, not run by the university.</p>
+  </footer>
+
+  <script src="/data.js?v=4"></script>
+  <script type="module" src="/app.js?v=8"></script>
+  <!-- Vercel Web Analytics (cookie-free visitor counts) -->
+  <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</body>
+</html>

@@ -101,6 +101,13 @@ SOURCES: list[tuple[str, str, str, str]] = [
         "academics",
         f"{SITE}/wp-content/uploads/2026/01/Annual-Report_AY-2024-25.pdf",
     ),
+    # --- student-run, unofficial: added on request; labelled as such in its title ----------
+    (
+        "bupyqs",
+        "BU PYQs (student-run, unofficial): B.Tech CSE previous year question papers",
+        "academics",
+        "https://bupyqs.vercel.app/",
+    ),
     # --- curricula: the newest programme structure each programme page links to ---
     (
         "curriculum-btech-cse",

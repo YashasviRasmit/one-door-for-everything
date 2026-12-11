@@ -4,7 +4,7 @@
 placements and policies, using only official university documents and citing the exact page.**
 
 Students hunt through dozens of PDFs and web pages for answers like *"what attendance do I need?"* or
-*"do I get my fee back if I withdraw?"*. One Door indexes 112 public university documents: the exam
+*"do I get my fee back if I withdraw?"*. One Door indexes 112 public university documents (plus one student-run index of past papers): the exam
 manual, ordinances, the programme structures (semester-wise course lists) of 26 degree programmes, exam forms and date sheet, placement and internship policies, hostel notices,
 fee and refund policies, committee orders, all 9 schools, the university leadership, campus dining,
 and a directory of 420 faculty built from their official profile pages. It retrieves the relevant
@@ -19,7 +19,9 @@ with free local models. An OpenAI or Gemini key turns on an LLM writer.
 ![Chat screenshot](docs/screenshot-chat.jpg)
 
 > Unofficial student project. Not affiliated with or endorsed by Bennett University. Every
-> document is a public page or PDF from bennett.edu.in, fetched with `robots.txt` respected.
+> document is a public page or PDF from bennett.edu.in, fetched with `robots.txt` respected. The one
+> exception is [bupyqs.vercel.app](https://bupyqs.vercel.app/), a student-run index of B.Tech CSE
+> previous year question papers, added so PYQ questions link there; its title marks it unofficial.
 
 ---
 
@@ -252,7 +254,7 @@ flowchart LR
     Q[Student question] --> G{Guard<br/>empty · abuse ·<br/>prompt injection · off-topic}
     G -- rejected --> R1[Polite refusal]
     G -- ok --> I[Intent classifier<br/>keyword or embedding<br/>academics · hostel · placements · policy · other]
-    I --> S[(ChromaDB<br/>2,836 chunks<br/>112 documents)]
+    I --> S[(ChromaDB<br/>2,840 chunks<br/>113 documents)]
     S -->|top 20 by vector, re-ranked<br/>with BM25 → top-k = 4| T{Best similarity<br/>≥ threshold?}
     T -- no --> R2["No direct answer +<br/>closest official documents"]
     T -- yes --> A[Answer writer<br/>LLM: OpenAI / Gemini<br/>or extractive fallback]

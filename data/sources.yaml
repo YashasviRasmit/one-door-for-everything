@@ -78,6 +78,12 @@ documents:
     url: https://www.bennett.edu.in/wp-content/uploads/2026/01/Annual-Report_AY-2024-25.pdf
     file: raw/exam-annual-report-2024-25.pdf
     fetched_at: 2026-12-04T19:47:40Z
+  - id: bupyqs
+    title: "BU PYQs (student-run, unofficial): B.Tech CSE previous year question papers"
+    domain: academics
+    url: https://bupyqs.vercel.app/
+    file: raw/bupyqs.html
+    fetched_at: 2026-12-11T15:51:16Z
   - id: curriculum-btech-cse
     title: "B.Tech CSE Program Structure"
     domain: academics
