@@ -10,6 +10,9 @@ Two routing modes:
 Optional hybrid re-ranking (`HYBRID_SEARCH=true`): the top vector candidates are re-ordered by
 reciprocal rank fusion of their vector rank and their BM25 keyword rank. Embeddings blur exact
 phrases ("engineering placements" vs pages that repeat "engineering" in every line); BM25 does not.
+
+Optional cross-encoder re-ranking (`RERANKER_MODEL`): a model that reads the question and each
+candidate passage together scores the pool, and that score orders the final top k.
 """
 
 from __future__ import annotations
@@ -17,6 +20,7 @@ from __future__ import annotations
 import math
 import re
 from collections import Counter
+from collections.abc import Callable
 from dataclasses import dataclass, replace
 
 from langchain_chroma import Chroma
@@ -34,6 +38,7 @@ class Passage:
     domain: str
     score: float  # cosine similarity, higher is better (the raw score, before any bonus)
     chunk_id: str = ""
+    rerank_score: float | None = None  # cross-encoder relevance, when a reranker is on
 
 
 def domain_filter(domain: str | None) -> dict[str, str] | None:
@@ -119,9 +124,14 @@ def merge_overlap(a: str, b: str, max_overlap: int = 400) -> str:
     return a + "\n" + b
 
 
+# (question, passages) -> one relevance score per passage, higher is better.
+Reranker = Callable[[str, list[str]], list[float]]
+
+
 class Retriever:
-    def __init__(self, store: Chroma) -> None:
+    def __init__(self, store: Chroma, reranker: Reranker | None = None) -> None:
         self.store = store
+        self.reranker = reranker
         self._bm25: BM25 | None = None
 
     def _keyword_index(self) -> BM25:
@@ -142,7 +152,14 @@ class Retriever:
         by_id = {p.chunk_id: p for p in candidates}
         vector_rank = list(by_id)
         keyword_rank = sorted(vector_rank, key=lambda i: -bm25.score(question, i))
-        return [by_id[i] for i in rrf_fuse([vector_rank, keyword_rank])[:k]]
+        fused = rrf_fuse([vector_rank, keyword_rank])
+        if self.reranker is not None:
+            scores = self.reranker(question, [by_id[i].text for i in fused])
+            for i, sc in zip(fused, scores, strict=True):
+                by_id[i] = replace(by_id[i], rerank_score=round(sc, 4))
+            order = sorted(range(len(fused)), key=lambda j: -scores[j])
+            fused = [fused[j] for j in order]
+        return [by_id[i] for i in fused[:k]]
 
     def _query(self, question: str, k: int, where: dict[str, str] | None) -> list[Passage]:
         results = self.store.similarity_search_with_score(question, k=k, filter=where)

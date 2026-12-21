@@ -27,7 +27,7 @@ def client(monkeypatch, settings, store, embeddings):
 def test_health(client) -> None:
     body = client.get("/api/health").json()
     assert body["status"] == "index_missing"  # the temp settings have no index stats file
-    assert body["embedding_model"].endswith("all-MiniLM-L6-v2")
+    assert body["embedding_model"].endswith("bge-small-en-v1.5")
     assert body["llm"] == "extractive (no LLM)"
 
 

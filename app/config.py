@@ -28,7 +28,16 @@ class Settings(BaseSettings):
     # Embeddings: "auto" -> OpenAI if OPENAI_API_KEY is set, else local sentence-transformers
     embedding_provider: Literal["auto", "openai", "local"] = "auto"
     openai_embedding_model: str = "text-embedding-3-small"
-    local_embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
+    # BGE-small replaced all-MiniLM-L6-v2 (Dec 2026). Dev split, hybrid, extractive, 143 docs:
+    # hit@4 92.7% -> 96.4%, MRR 0.874 -> 0.897; with the reranker below: 98.2% and 0.929.
+    local_embedding_model: str = "BAAI/bge-small-en-v1.5"
+    # Instruction put in front of search queries (BGE/E5 models are trained with one).
+    query_prefix: str = "Represent this sentence for searching relevant passages: "
+    # Local cross-encoder that re-orders the hybrid candidates; empty = off.
+    reranker_model: str = "cross-encoder/ms-marco-MiniLM-L-6-v2"
+    # With a reranker, refuse when the best cross-encoder score is below this. Chosen on the dev
+    # split: midway between the lowest answerable (-0.82) and the next unanswerable (-3.75) score.
+    rerank_threshold: float = -2.0
 
     # LLM: "auto" -> openai if key, else gemini if key, else the extractive (no-LLM) fallback
     llm_provider: Literal["auto", "openai", "gemini", "extractive"] = "auto"
@@ -47,10 +56,11 @@ class Settings(BaseSettings):
     # Retrieval
     top_k: int = 4
     # Tuned on the dev split only (python -m eval.run --tune); see README "Design decisions".
-    score_threshold: float = 0.48  # top cosine similarity below this -> "not found"
-    # Gate for the LLM path. Swept on dev (0.48/0.40/0.30): lower values cut false refusals but
-    # let an unanswerable dev question through, so it stays at 0.48.
-    llm_score_threshold: float = 0.48
+    # Top cosine similarity below this -> "not found". Used only with the reranker off; for
+    # BGE-small, 0.62 keeps every answerable dev question (it was 0.48 for MiniLM).
+    score_threshold: float = 0.62
+    # Gate for the LLM path when the reranker is off (the LLM can still decline on its own).
+    llm_score_threshold: float = 0.62
     classifier: Literal["keyword", "embedding"] = "keyword"
     # Routing on/off. Off by default: on the dev split every routing variant lowered retrieval
     # quality slightly (eval/results-*.json). The intent is still predicted and shown in the UI.
