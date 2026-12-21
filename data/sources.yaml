@@ -634,6 +634,168 @@ documents:
     url: https://www.bennett.edu.in/privacy-policy/
     file: raw/privacy-policy.html
     fetched_at: 2026-12-03T19:07:33Z
+  - id: academic-calendar-2026-27
+    title: "Academic Calendar AY 2026-27"
+    domain: academics
+    url: https://d2xwywryb7yxbo.cloudfront.net/s3bucket-images/Academic-Calendar-2026-27.pdf
+    file: raw/academic-calendar-2026-27.pdf
+    fetched_at: 2026-12-21T10:44:32Z
+  - id: attendance-notification-2022
+    title: "Notification - Minimum Attendance for Students (2022)"
+    domain: academics
+    url: https://www.bennett.edu.in/wp-content/uploads/2022/09/Notification-for-Minimum-Attendance-for-Students.pdf
+    file: raw/attendance-notification-2022.pdf
+    fetched_at: 2026-12-21T10:44:45Z
+  - id: freshers-orientation
+    title: "Freshers Orientation (Deeksharambh 2024)"
+    domain: academics
+    url: https://www.bennett.edu.in/admission/freshers-orientation/
+    file: raw/freshers-orientation.html
+    fetched_at: 2026-12-21T10:44:46Z
+  - id: lateral-entry-migration
+    title: "Lateral Entry and Migration Admissions"
+    domain: academics
+    url: https://www.bennett.edu.in/admission/lateral-entry-and-migration-admissions/
+    file: raw/lateral-entry-migration.html
+    fetched_at: 2026-12-21T10:44:48Z
+  - id: international-office
+    title: "International Office (exchange and study abroad)"
+    domain: academics
+    url: https://www.bennett.edu.in/international-office/
+    file: raw/international-office.html
+    fetched_at: 2026-12-21T10:44:49Z
+  - id: programme-btech-cse
+    title: "B.Tech CSE Programme Page"
+    domain: academics
+    url: https://www.bennett.edu.in/programs/btech-cse/
+    file: raw/programme-btech-cse.html
+    fetched_at: 2026-12-21T10:44:51Z
+  - id: programme-btech-ai
+    title: "B.Tech Artificial Intelligence Programme Page"
+    domain: academics
+    url: https://www.bennett.edu.in/programs/b-tech-artificial-intelligence/
+    file: raw/programme-btech-ai.html
+    fetched_at: 2026-12-21T10:44:52Z
+  - id: programme-bca
+    title: "BCA Programme Page"
+    domain: academics
+    url: https://www.bennett.edu.in/programs/bca/
+    file: raw/programme-bca.html
+    fetched_at: 2026-12-21T10:44:54Z
+  - id: programme-bba
+    title: "BBA Programme Page"
+    domain: academics
+    url: https://www.bennett.edu.in/programs/bba/
+    file: raw/programme-bba.html
+    fetched_at: 2026-12-21T10:44:56Z
+  - id: programme-mba
+    title: "MBA Programme Page"
+    domain: academics
+    url: https://www.bennett.edu.in/programs/mba/
+    file: raw/programme-mba.html
+    fetched_at: 2026-12-21T10:44:57Z
+  - id: transport-bus-routes
+    title: "Transportation Facility - Bus Routes and Charges"
+    domain: hostel
+    url: https://www.bennett.edu.in/bennett-life/student-services/transportation-facility/
+    file: raw/transport-bus-routes.html
+    fetched_at: 2026-12-21T10:44:59Z
+  - id: clubs-and-societies
+    title: "Clubs and Societies"
+    domain: hostel
+    url: https://www.bennett.edu.in/bennett-life/life-at-campus/club-and-societies/
+    file: raw/clubs-and-societies.html
+    fetched_at: 2026-12-21T10:45:00Z
+  - id: sports
+    title: "Sports at Bennett"
+    domain: hostel
+    url: https://www.bennett.edu.in/bennett-life/sports/
+    file: raw/sports.html
+    fetched_at: 2026-12-21T10:45:01Z
+  - id: sports-gymnasium
+    title: "Gymnasium"
+    domain: hostel
+    url: https://www.bennett.edu.in/bennett-life/sports/sports-at-bennett/gymnasium-2/
+    file: raw/sports-gymnasium.html
+    fetched_at: 2026-12-21T10:45:03Z
+  - id: sports-swimming-pool
+    title: "Swimming Pool"
+    domain: hostel
+    url: https://www.bennett.edu.in/bennett-life/sports/sports-at-bennett/swimming-pool/
+    file: raw/sports-swimming-pool.html
+    fetched_at: 2026-12-21T10:45:04Z
+  - id: placements-across-programs
+    title: "Placements Across Programmes (highest packages and recruiters)"
+    domain: placements
+    url: https://www.bennett.edu.in/placements/placements-across-programs/
+    file: raw/placements-across-programs.html
+    fetched_at: 2026-12-21T10:45:06Z
+  - id: placement-highlights
+    title: "Placement Highlights"
+    domain: placements
+    url: https://www.bennett.edu.in/placement-highlights/
+    file: raw/placement-highlights.html
+    fetched_at: 2026-12-21T10:45:07Z
+  - id: scholarship-policy-2026-27
+    title: "Scholarship Policy 2026-27"
+    domain: policy
+    url: https://d2xwywryb7yxbo.cloudfront.net/s3bucket-images/Scholarship-Policy-26-27_compressed.pdf
+    file: raw/scholarship-policy-2026-27.pdf
+    fetched_at: 2026-12-21T10:45:09Z
+  - id: fee-payment-notice
+    title: "Notice - Fee Payment and Online Registration"
+    domain: policy
+    url: https://d2xwywryb7yxbo.cloudfront.net/s3bucket-images/NOTICE-REGARDING-FEE-PAYMENT-AND-ONLINE-REGISTRATION-FOR-1.pdf
+    file: raw/fee-payment-notice.pdf
+    fetched_at: 2026-12-21T10:45:11Z
+  - id: fee-payment-user-guide
+    title: "Fee Payment User Guide (Even Semester AY 2026-27)"
+    domain: policy
+    url: https://d2xwywryb7yxbo.cloudfront.net/s3bucket-images/Bennett-University-Fee-Payment_User-Guide_Even-Sem-AY-26-27_Final-Autosaved_compressed.pdf
+    file: raw/fee-payment-user-guide.pdf
+    fetched_at: 2026-12-21T10:45:13Z
+  - id: fee-payment
+    title: "Fee Payment"
+    domain: policy
+    url: https://www.bennett.edu.in/fee-payment/
+    file: raw/fee-payment.html
+    fetched_at: 2026-12-21T10:45:15Z
+  - id: admission-faqs
+    title: "Admission FAQs"
+    domain: policy
+    url: https://www.bennett.edu.in/admission/faqs/
+    file: raw/admission-faqs.html
+    fetched_at: 2026-12-21T10:45:18Z
+  - id: admission-eligibility
+    title: "Eligibility and Selection Criteria"
+    domain: policy
+    url: https://www.bennett.edu.in/admission/eligibility-and-selection-criteria/
+    file: raw/admission-eligibility.html
+    fetched_at: 2026-12-21T10:45:19Z
+  - id: admission-process
+    title: "Admission Process"
+    domain: policy
+    url: https://www.bennett.edu.in/admission/admission-process/
+    file: raw/admission-process.html
+    fetched_at: 2026-12-21T10:45:21Z
+  - id: education-loan
+    title: "Education Loan Partners"
+    domain: policy
+    url: https://www.bennett.edu.in/admission/education-loan-partner/
+    file: raw/education-loan.html
+    fetched_at: 2026-12-21T10:45:22Z
+  - id: international-fee-structure
+    title: "International Fee Structure"
+    domain: policy
+    url: https://www.bennett.edu.in/admission/international-fee-structure/
+    file: raw/international-fee-structure.html
+    fetched_at: 2026-12-21T10:45:24Z
+  - id: first-statutes-2016
+    title: "Bennett University First Statutes 2016"
+    domain: policy
+    url: https://www.bennett.edu.in/wp-content/uploads/2024/05/BU-First-Statutes-2016-.pdf
+    file: raw/first-statutes-2016.pdf
+    fetched_at: 2026-12-21T10:45:25Z
   - id: faculty-sai
     title: "Faculty directory - School of Artificial Intelligence"
     domain: academics
