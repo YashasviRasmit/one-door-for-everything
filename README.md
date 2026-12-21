@@ -4,9 +4,9 @@
 placements and policies, using only official university documents and citing the exact page.**
 
 Students hunt through dozens of PDFs and web pages for answers like *"what attendance do I need?"* or
-*"do I get my fee back if I withdraw?"*. One Door indexes 112 public university documents (plus one student-run index of past papers): the exam
-manual, ordinances, the programme structures (semester-wise course lists) of 26 degree programmes, exam forms and date sheet, placement and internship policies, hostel notices,
-fee and refund policies, committee orders, all 9 schools, the university leadership, campus dining,
+*"do I get my fee back if I withdraw?"*. One Door indexes 139 public university documents (plus one student-run index of past papers): the exam
+manual, ordinances, the academic calendar, the programme structures (semester-wise course lists) of 26 degree programmes, exam forms and date sheet, placement and internship policies, placement statistics, hostel notices,
+fee, refund and scholarship policies, the admissions FAQ, committee orders, all 9 schools, the university leadership, campus dining, transport, sports and clubs,
 and a directory of 420 faculty built from their official profile pages. It retrieves the relevant
 passages and answers in a sentence or two with citations. A PDF citation opens the document inside
 the app, at the cited page, with the supporting sentence highlighted. When an answer cites a web
@@ -32,69 +32,75 @@ domain). Each question lists the document that answers it. 15 questions (20%, st
 **held out**: every setting (threshold, boost, classifier, hybrid search, query rephrasing) was chosen on the other 61
 (the *dev* split).
 
-**Configuration:** local `all-MiniLM-L6-v2` embeddings with BM25 hybrid re-ranking, the extractive
-answerer (no LLM), k = 4, threshold 0.48. Hybrid re-ranking applies to the unrouted search only, so
-the routed rows below are plain vector search.
+**Configuration:** local `BAAI/bge-small-en-v1.5` embeddings, the top 20 vector candidates re-ordered
+by BM25 (hybrid) and then by a local cross-encoder (`cross-encoder/ms-marco-MiniLM-L-6-v2`), which
+also decides refusals (best cross-encoder score below −2.0). Extractive answerer (no LLM), k = 4.
+Hybrid search and the cross-encoder apply to the unrouted search only, so the routed rows below are
+plain vector search with a cosine threshold of 0.62.
 
 **Held-out test (15 questions: 13 answerable, 2 unanswerable)**
-Intent accuracy: keyword **93.3%**, embedding **80.0%**
+Intent accuracy: keyword **93.3%**, embedding **93.3%**
 
 | Configuration | hit@1 | hit@4 | MRR | Citation correct | Refusal acc. | False refusals |
 |---|---:|---:|---:|---:|---:|---:|
-| **No routing** (search all domains, hybrid): *shipped default* | 84.6% | 100.0% | 0.897 | 76.9% | 0.0% | 15.4% |
-| Keyword intent → hard domain filter | 84.6% | 100.0% | 0.910 | 76.9% | 0.0% | 15.4% |
-| Embedding intent → hard domain filter | 76.9% | 84.6% | 0.795 | 61.5% | 0.0% | 15.4% |
-| Keyword intent → soft boost | 69.2% | 92.3% | 0.795 | 76.9% | 0.0% | 15.4% |
+| **No routing** (search all domains, hybrid + reranker): *shipped default* | 92.3% | 100.0% | 0.962 | 92.3% | 100.0% | 7.7% |
+| Keyword intent → hard domain filter | 100.0% | 100.0% | 1.000 | 100.0% | 0.0% | 0.0% |
+| Embedding intent → hard domain filter | 100.0% | 100.0% | 1.000 | 100.0% | 0.0% | 0.0% |
+| Keyword intent → soft boost | 100.0% | 100.0% | 1.000 | 100.0% | 0.0% | 0.0% |
 
 **All 76 questions** (larger sample; includes the dev questions used for tuning)
-Intent accuracy: keyword **84.2%**, embedding **81.6%**
+Intent accuracy: keyword **84.2%**, embedding **88.2%**
 
 | Configuration | hit@1 | hit@4 | MRR | Citation correct | Refusal acc. | False refusals | p50 / p95 latency |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| **No routing** (search all domains, hybrid): *shipped default* | **89.7%** | 95.6% | **0.922** | 86.8% | 25.0% | 5.9% | 286 / 507 ms |
-| Keyword intent → hard domain filter | 80.9% | 91.2% | 0.853 | 83.8% | 37.5% | 5.9% | 294 / 527 ms |
-| Embedding intent → hard domain filter | 76.5% | 83.8% | 0.794 | 76.5% | 37.5% | 8.8% | 314 / 590 ms |
-| Keyword intent → soft boost (+0.02) | 80.9% | 92.6% | 0.860 | 85.3% | 25.0% | 5.9% | 319 / 585 ms |
-| *True domain → hard filter (upper bound for routing)* | *85.3%* | *95.6%* | *0.897* | *88.2%* | *37.5%* | *5.9%* | 288 / 548 ms |
+| **No routing** (search all domains, hybrid + reranker): *shipped default* | **89.7%** | **97.1%** | **0.931** | 91.2% | **62.5%** | 2.9% | 829 / 1341 ms |
+| Keyword intent → hard domain filter | 82.4% | 91.2% | 0.859 | 89.7% | 12.5% | 0.0% | 394 / 753 ms |
+| Embedding intent → hard domain filter | 80.9% | 86.8% | 0.833 | 86.8% | 25.0% | 0.0% | 403 / 799 ms |
+| Keyword intent → soft boost (+0.02) | 86.8% | 97.1% | 0.911 | 92.6% | 12.5% | 0.0% | 406 / 796 ms |
+| *True domain → hard filter (upper bound for routing)* | *86.8%* | *94.1%* | *0.896* | *92.6%* | *25.0%* | *0.0%* | 379 / 756 ms |
 
 ### What the ablation shows
 
-* **Routing by a predicted intent did not help.** On all 76 questions, filtering to the keyword
-  classifier's domain gives lower hit@1 (79.4% vs 89.7%), hit@4 (91.2% vs 95.6%) and citation
-  correctness (83.8% vs 86.8%) than searching everything with hybrid re-ranking. On the held-out
-  split the two tie on hit@1 and citation correctness.
+* **Routing by a predicted intent did not help overall.** On all 76 questions, filtering to the keyword
+  classifier's domain gives lower hit@1 (82.4% vs 89.7%), hit@4 (91.2% vs 97.1%) and citation
+  correctness (89.7% vs 91.2%) than searching everything with hybrid re-ranking. On the 13 held-out
+  answerable questions the routed rows win hit@1 by one question (100% vs 92.3%): the unrouted
+  search ranks the international fee page above the domestic one for a hostel-fee question.
 * **Hybrid search beats even perfect routing on ranking.** Filtering by the *true* domain (plain
-  vector search) reaches 83.8% hit@1; hybrid search over every domain reaches 89.7%. Routing on
+  vector search) reaches 86.8% hit@1; hybrid search over every domain reaches 89.7%. Routing on
   its own was worth up to 6 pp hit@1 over plain vector search, but the classifiers lose that gain
   because they are 82–84% accurate and the four domains overlap. For example, *"What is the hostel fee?"* is a hostel question, but the answer is on the
   fee-structure page, which is filed under policy.
 * **So the shipped default searches every domain.** The intent classifier still runs: it labels each
   answer in the UI and can be switched on with `USE_INTENT_FILTER=true`.
-* **Refusal is the weak spot without an LLM.** A similarity threshold refuses only 25% of
-  unanswerable questions (2 of 8) while keeping false refusals at 5.9%, because unanswerable questions score
-  about as high as answerable ones. The LLM run below fixes this.
+* **Refusal without an LLM is now usable.** The cross-encoder score refuses 62.5% of unanswerable
+  questions (5 of 8) with 2.9% false refusals. The old cosine threshold refused 25% with 5.9% false
+  refusals, because unanswerable questions score about as high as answerable ones on similarity.
+  The LLM run below closes the rest of the gap.
 
 ### With an LLM writer: extractive vs Gemini
 
-Same retrieval (no routing, hybrid, k = 4, threshold 0.48), so hit@k is unchanged. Only the answer
-writer differs. Gemini is `gemini-3.5-flash-lite` at temperature 0, on the free tier. It may reply
+Same retrieval (no routing, hybrid + reranker, k = 4). Only the answer writer differs, plus the
+question rewrite, which runs only with an LLM. Gemini is `gemini-3.5-flash-lite` at temperature 0, on the free tier. It may reply
 `NOT_FOUND` when the passages don't answer the question. Each passage it sees is extended with the
 next chunk of the same document (`NEIGHBOR_CHUNKS=1`).
 
 | Answer writer | Split | Citation correct | Refusal acc. | False refusals | p50 / p95 latency |
 |---|---|---:|---:|---:|---:|
-| Extractive (no LLM) | held-out (15) | 76.9% | 0.0% | 15.4% | 224 / 379 ms |
-| **Gemini** | held-out (15) | **84.6%** | **100.0%** | 15.4% | 3534 / 5363 ms |
-| Extractive (no LLM) | all (76) | 86.8% | 25.0% | 5.9% | 286 / 507 ms |
-| **Gemini** | all (76) | **89.7%** | **87.5%** | 7.4% | 1354 / 5072 ms |
+| Extractive (no LLM) | held-out (15) | 92.3% | 100.0% | 7.7% | 740 / 1066 ms |
+| **Gemini** | held-out (15) | **100.0%** | **100.0%** | **0.0%** | 3772 / 5267 ms |
+| Extractive (no LLM) | all (76) | 91.2% | 62.5% | 2.9% | 829 / 1341 ms |
+| **Gemini** | all (76) | **95.6%** | **100.0%** | **2.9%** | 1873 / 6859 ms |
 
-* **Gemini refuses 7 of the 8 unanswerable questions** (2 of 2 held out), compared with 25%
-  for the threshold alone. The eighth is the syllabus question described under programme structures. It no longer quotes the nearest but irrelevant passage.
-* **Its citations are right when it answers:** 61 of the 63 answered questions cite the expected
-  document (11 of 11 held out).
-* **The cost is some over-caution.** Gemini declines 5 of 68 answerable questions (7.4%), one
-  more than the extractive writer (4) since the programme structures were added (below). Before the
-  question rewrite (below) it declined 7.
+* **Gemini refuses all 8 unanswerable questions** (2 of 2 held out). Before the reranker it
+  refused 7 of 8.
+* **Its citations are right:** 65 of the 68 answerable questions are answered citing the expected
+  document (13 of 13 held out).
+* **Over-caution is down to 2 of 68** answerable questions (2.9%), from 5 (7.4%) before the third
+  data pass below.
+* **If Gemini fails** (the free tier allows 15 requests a minute), the API now answers with the
+  extractive writer from the same passages instead of returning an error. The evaluation turns
+  this fallback off, so every Gemini number above is a real Gemini answer.
 * **Why it declined, and the fix** (measured on the earlier 34-document index). On the dev split,
   I read each decline. Most were not Gemini
   being strict: the chunk it got really did not contain the answer. It was cut mid-sentence just
@@ -104,10 +110,49 @@ next chunk of the same document (`NEIGHBOR_CHUNKS=1`).
   all 76 questions, false refusals fell from 16.7% to 10.6%, and from 23.1% to 15.4% held out.
   The rest are retrieval misses (the placement policy is never retrieved for a CGPA question),
   which a better retriever has to fix, not the writer.
-* **Latency:** about 1.3 s median per answer on the free tier, against 0.16 s locally.
+* **Latency:** about 1.9 s median per answer on the free tier, against 0.8 s locally (the
+  cross-encoder costs about 0.5 s on a laptop CPU).
 * **What I tuned:** the threshold (0.48), the prompt wording, `NEIGHBOR_CHUNKS` and hybrid search
   were chosen on the dev split only. One real bug turned up and was fixed: Gemini writes grouped citations like
   `[1, 2]`, which the parser originally dropped.
+
+### Third pass: 140 documents, BGE embeddings and a reranker (Dec 2026)
+
+Spot checks with everyday questions (*"what is the highest package?"*, *"what are the bus
+timings?"*, *"when does the next semester start?"*) showed two problems: the answers were not in
+the index, and when the Gemini free tier hit its rate limit the API returned an error, so the chat
+showed no answer at all. The changes, all chosen on the dev split:
+
+* **27 more official documents** ([`scripts/fetch_sources.py`](scripts/fetch_sources.py), second
+  pass): the Academic Calendar 2026-27, the Scholarship Policy 2026-27, fee-payment notices and
+  guide, the admissions FAQ, eligibility and admission process, placement statistics across
+  programmes, the bus-route page, sports, gym, pool, clubs, the international office and five
+  programme pages. Two are scanned and were OCR'd.
+* **Tried and dropped: the per-school rulebooks (2017–2022).** With nine of them indexed, dev hit@1
+  fell from 90.9% to 76.4%: they outranked the Examination Manual 2024-25 for general questions and
+  would have answered a B.Tech student with one programme's (or an outdated) rule.
+* **`bge-small-en-v1.5` instead of `all-MiniLM-L6-v2`**, same size class, run locally with its
+  query instruction. Dev, extractive, same 143-document index: hit@4 92.7% → 96.4%, MRR 0.874 →
+  0.897.
+* **A cross-encoder reranker** over the 20 hybrid candidates: dev hit@1 83.6% → 89.1%, hit@4
+  96.4% → 98.2%, MRR 0.897 → 0.929 (on the final 140 documents: 90.9%, 98.2%, 0.942). A larger
+  reranker (`bge-reranker-base`, 1.1 GB) was not tried: its download kept failing.
+* **The cross-encoder decides refusals.** On dev, every answerable question scores at least −0.82
+  and three of the six unanswerable ones score −3.75 or lower, while cosine similarity overlaps
+  completely (0.63 vs 0.61). The threshold −2.0 sits between the two. Six unanswerable dev
+  questions is a small sample.
+
+| Shipped default, all 76 questions | Citation correct | Refusal acc. | False refusals | hit@1 | hit@4 |
+|---|---:|---:|---:|---:|---:|
+| Extractive, before (113 docs, MiniLM) | 86.8% | 25.0% | 5.9% | 89.7% | 95.6% |
+| Extractive, after (140 docs, BGE + reranker) | 91.2% | 62.5% | 2.9% | 89.7% | 97.1% |
+| Gemini, before | 89.7% | 87.5% | 7.4% | 88.2% | 95.6% |
+| Gemini, after | 95.6% | 100.0% | 2.9% | 91.2% | 98.5% |
+
+Held out (15), Gemini: citation correctness 84.6% → 100%, false refusals 15.4% → 0%. A spot-check
+set of 48 everyday questions (not part of the eval, so not a tuning target) went from 41 to 46
+answered with the extractive writer. *"Can I change my branch?"* and *"Can I go home on weekends?"*
+stay unanswered or vague because no public document covers them.
 
 ### Growing the index from 34 to 86 documents
 
@@ -254,8 +299,8 @@ flowchart LR
     Q[Student question] --> G{Guard<br/>empty · abuse ·<br/>prompt injection · off-topic}
     G -- rejected --> R1[Polite refusal]
     G -- ok --> I[Intent classifier<br/>keyword or embedding<br/>academics · hostel · placements · policy · other]
-    I --> S[(ChromaDB<br/>2,840 chunks<br/>113 documents)]
-    S -->|top 20 by vector, re-ranked<br/>with BM25 → top-k = 4| T{Best similarity<br/>≥ threshold?}
+    I --> S[(ChromaDB<br/>3,738 chunks<br/>140 documents)]
+    S -->|top 20 by vector, re-ranked<br/>with BM25, then a cross-encoder → top-k = 4| T{Best cross-encoder<br/>score ≥ threshold?}
     T -- no --> R2["No direct answer +<br/>closest official documents"]
     T -- yes --> A[Answer writer<br/>LLM: OpenAI / Gemini<br/>or extractive fallback]
     A --> C[Answer + inline citations 1, 2<br/>→ title · page · URL<br/>+ official PDFs the cited pages link to]
@@ -263,15 +308,15 @@ flowchart LR
 
 | Step | Where | What it does |
 |---|---|---|
-| Fetch | [`scripts/fetch_sources.py`](scripts/fetch_sources.py) | Downloads 77 public pages/PDFs and checks `robots.txt` before each one. Writes [`data/sources.yaml`](data/sources.yaml). `--only-missing` fetches new entries and leaves the rest untouched |
+| Fetch | [`scripts/fetch_sources.py`](scripts/fetch_sources.py) | Downloads 131 public pages/PDFs and checks `robots.txt` before each one. Writes [`data/sources.yaml`](data/sources.yaml). `--only-missing` fetches new entries and leaves the rest untouched |
 | Faculty | [`scripts/fetch_people.py`](scripts/fetch_people.py) | Reads the site's faculty sitemap, fetches all 420 profile pages (`robots.txt` checked, one request a second, cached) and writes one Markdown directory per school: name, designation, department, research areas and profile link, with deans and HoDs listed first. Personal emails are left out |
-| OCR | [`scripts/ocr_pdfs.py`](scripts/ocr_pdfs.py) | 7 PDFs are scanned images. They are OCR'd locally (RapidOCR) into `*.ocr.json` sidecars, so page numbers are kept |
+| OCR | [`scripts/ocr_pdfs.py`](scripts/ocr_pdfs.py) | 10 PDFs are scanned images. They are OCR'd locally (RapidOCR) into `*.ocr.json` sidecars, so page numbers are kept |
 | Load | [`app/loader.py`](app/loader.py) | PDF (per page), HTML (main content only; the whole page when `<main>` is a stub), Markdown. Strips repeated letterheads and site menus |
 | Chunk | [`app/chunking.py`](app/chunking.py) | Recursive splitter, 700 chars / 120 overlap; each chunk is prefixed with its document title |
 | Guard | [`app/guard.py`](app/guard.py) | Rule-based checks for empty, abusive, prompt-injection and off-topic questions. Runs before any model call |
 | Intent | [`app/intent.py`](app/intent.py) | `keyword` (weighted rules) and `embedding` (kNN over hand-written seed questions) behind one interface |
-| Retrieve | [`app/retrieval.py`](app/retrieval.py) | Chroma cosine search, top 20 candidates re-ranked with BM25 by reciprocal rank fusion (`HYBRID_SEARCH`). Routing is optional: a *hard* domain filter or a *soft* score boost |
-| Answer | [`app/llm.py`](app/llm.py) | OpenAI / Gemini via LangChain, instructed to answer only from the passages, with citations. Offline fallback: an extractive answerer |
+| Retrieve | [`app/retrieval.py`](app/retrieval.py) | Chroma cosine search (BGE-small), top 20 candidates re-ranked with BM25 by reciprocal rank fusion (`HYBRID_SEARCH`), then by a local cross-encoder (`RERANKER_MODEL`) whose score also gates refusals. Routing is optional: a *hard* domain filter or a *soft* score boost |
+| Answer | [`app/llm.py`](app/llm.py) | OpenAI / Gemini via LangChain, instructed to answer only from the passages, with citations. Offline fallback: an extractive answerer, used with no key and whenever an LLM call fails |
 | Cite | [`app/citations.py`](app/citations.py) | Maps `[n]` to title, page and URL, drops citation numbers that point at no passage, and uses the passage sentence that best supports each cited claim as the snippet (shown on hover and highlighted in the viewer) |
 | Official PDFs | [`app/related.py`](app/related.py) | For a cited web page, lists the indexed PDFs linked from its content (not the site footer), ranked by overlap with the question, so the answer offers the official form or notice instead of only a web link |
 | API | [`app/main.py`](app/main.py) | FastAPI: `/api/ask`, `/api/health`, `/api/domains`, `/api/sources`, `/api/sources/{id}/pdf` (stored copy of a PDF, for the viewer), docs at `/docs`. Per-IP rate limit, body-size limit |
@@ -293,7 +338,7 @@ pip install torch --index-url https://download.pytorch.org/whl/cpu   # small CPU
 pip install -r requirements-dev.txt
 cd frontend && npm ci && cd ..
 
-make ingest   # build the Chroma index (downloads the 90 MB MiniLM model on first run)
+make ingest   # build the Chroma index (downloads the BGE-small and reranker models, ~220 MB, on first run)
 make dev      # API on http://localhost:8000 (docs at /docs), web app on http://localhost:5173
 make test     # pytest + vitest
 make eval     # writes eval/results-<llm>.json
@@ -325,7 +370,7 @@ that use `npm run dev`, `npm run test` and `npm run eval`.
   whole console, which stopped both servers. `api:watch` therefore runs in its own terminal,
   never inside `npm run dev`.
 
-**Without an API key** (default): local `all-MiniLM-L6-v2` embeddings plus the extractive answerer,
+**Without an API key** (default): local `bge-small-en-v1.5` embeddings and cross-encoder plus the extractive answerer,
 which quotes the most relevant sentences with citations. Free and offline, and it produced every
 number above.
 
@@ -356,16 +401,16 @@ minutes the first time; `--offline` rebuilds from its cache), then `python scrip
 * **Title prefix on every chunk.** Short pages lost to long PDFs: *"Who is the Ombudsman?"* missed
   the Ombudsman page even with the right domain. Prepending the document title to each chunk before
   embedding fixed that class of miss (dev hit@4 with no routing rose from 92.5% to 96.2%).
-* **Hybrid re-ranking rather than a full hybrid index.** BM25 only re-orders the top 20 vector
-  candidates. Refusal therefore keeps one meaning (the best cosine similarity is below 0.48), and
-  the change can't make the system answer questions it used to refuse. Reciprocal rank fusion
+* **Hybrid re-ranking rather than a full hybrid index.** BM25 and the cross-encoder only re-order
+  the top 20 vector candidates, so a refusal always means the same thing: nothing among those 20
+  scores above the cross-encoder threshold. Reciprocal rank fusion
   needs no score calibration between BM25 and cosine, and its standard constants were used as-is.
 * **k = 4.** That fits a cheap LLM's context comfortably. On this corpus hit@4 is already 95.5%, so a
   larger k mostly adds distractors.
-* **Threshold 0.48, tuned on dev.** It is the highest value that keeps at least 98% of answerable
-  dev questions, and when it was tuned it refused 37.5% of unanswerable dev questions. On the held-out split it
-  falsely refused 2 of 13. A raw similarity score is a weak signal for "is this answerable?", so
-  with an LLM the threshold only filters obvious misses, and the model's `NOT_FOUND` does the rest.
+* **Refusal threshold, tuned on dev.** The cross-encoder threshold (−2.0) sits between the lowest
+  answerable dev score and the next unanswerable one. With the reranker off, a cosine threshold
+  (0.62 for BGE-small, 0.48 for MiniLM) is used instead; it is a weak signal for "is this
+  answerable?". With an LLM, the model's `NOT_FOUND` catches what the threshold lets through.
 * **`gemini-3.5-flash-lite` as the Gemini default.** It answered in about 1–2 s.
   `gemini-3.8-flash` took 10–26 s per call, too slow for chat. `gemini-2.0-flash` has been retired.
 * **Why domain routing was built, and why it's off by default.** The hypothesis was that searching
@@ -387,15 +432,15 @@ minutes the first time; `--offline` rebuilds from its cache), then `python scrip
 
 * **Small eval set.** The held-out split has 13 answerable questions, so one question moves a metric
   by 7.7 pp. Read the all-questions table for trends and the held-out table for honesty.
-* **Refusals vs over-caution.** Without an LLM, only 25% of unanswerable questions are refused.
-  With Gemini, refusals reach 87.5% (7 of 8; see the syllabus question above) and 7.4% of answerable questions are declined. Also, 8
+* **Refusals vs over-caution.** Without an LLM, 62.5% of unanswerable questions are refused.
+  With Gemini, all 8 are refused and 2.9% of answerable questions are declined. Also, 8
   unanswerable questions is a small sample for a 100%, and the eval has no questions written in
   student shorthand, so the glossary's effect is shown only by spot checks. Next: add 10–20 more
   unanswerable questions and a set of slang/abbreviation questions.
-* **Embedding model.** MiniLM gives 0.41–0.46 similarity for paraphrases like *"Is it compulsory to
-  accept the first job offer?"*, below the threshold, even though the right page is retrieved.
-  Hybrid re-ranking fixes ordering but not this, because refusal still uses the vector score.
-  Next: compare `text-embedding-3-small` or a stronger local model (e.g. `bge-small`).
+* **Latency.** The cross-encoder adds about 0.5 s per question on a laptop CPU (p50 0.3 s → 0.8 s
+  without an LLM). Next: score fewer candidates, or an ONNX build of the reranker.
+* **Free-tier rate limit.** Gemini's free tier allows 15 requests a minute; past that, answers
+  fall back to quotes. A paid key or a second provider would remove this.
 * **Hybrid only re-orders the vector top 20.** A chunk the embedding misses entirely cannot be
   rescued by BM25. Searching BM25 over the whole index would need a refusal rule that does not
   rely on the vector score.

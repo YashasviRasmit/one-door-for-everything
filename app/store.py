@@ -12,17 +12,54 @@ from langchain_core.documents import Document
 from langchain_core.embeddings import Embeddings
 
 from app.config import Settings
+from app.retrieval import Reranker
 
 # Telemetry is off (anonymized_telemetry=False), but chromadb still logs "Failed to send telemetry
 # event" because of a posthog version mismatch. Silence that harmless noise.
 logging.getLogger("chromadb.telemetry.product.posthog").setLevel(logging.CRITICAL)
 
 
+class QueryPrefixed(Embeddings):
+    """Adds the instruction some retrieval models (BGE, E5) expect in front of search queries."""
+
+    def __init__(self, inner: Embeddings, prefix: str) -> None:
+        self.inner = inner
+        self.prefix = prefix
+
+    def embed_documents(self, texts: list[str]) -> list[list[float]]:
+        return self.inner.embed_documents(texts)
+
+    def embed_query(self, text: str) -> list[float]:
+        return self.inner.embed_query(self.prefix + text)
+
+
 @lru_cache(maxsize=4)
-def _local_embeddings(model: str) -> Embeddings:
+def _local_embeddings(model: str, query_prefix: str = "") -> Embeddings:
     from langchain_huggingface import HuggingFaceEmbeddings
 
-    return HuggingFaceEmbeddings(model_name=model, encode_kwargs={"normalize_embeddings": True})
+    emb = HuggingFaceEmbeddings(model_name=model, encode_kwargs={"normalize_embeddings": True})
+    return QueryPrefixed(emb, query_prefix) if query_prefix else emb
+
+
+@lru_cache(maxsize=2)
+def _cross_encoder(model: str):  # noqa: ANN202 - sentence_transformers is imported lazily
+    from sentence_transformers import CrossEncoder
+
+    return CrossEncoder(model, max_length=512)
+
+
+def get_reranker(settings: Settings) -> Reranker | None:
+    """A local cross-encoder scoring (question, passage) pairs, or None when switched off."""
+    if not settings.reranker_model:
+        return None
+    model = _cross_encoder(settings.reranker_model)
+
+    def score(question: str, texts: list[str]) -> list[float]:
+        if not texts:
+            return []
+        return [float(x) for x in model.predict([(question, t) for t in texts])]
+
+    return score
 
 
 def get_embeddings(settings: Settings) -> Embeddings:
@@ -30,7 +67,7 @@ def get_embeddings(settings: Settings) -> Embeddings:
         from langchain_openai import OpenAIEmbeddings
 
         return OpenAIEmbeddings(model=settings.openai_embedding_model, api_key=settings.openai_key)
-    return _local_embeddings(settings.local_embedding_model)
+    return _local_embeddings(settings.local_embedding_model, settings.query_prefix)
 
 
 def collection_name(settings: Settings) -> str:

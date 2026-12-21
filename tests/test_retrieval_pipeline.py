@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import pytest
+
 from app.citations import build_citations, cited_numbers, snippet, strip_invalid_markers
 from app.intent import KeywordClassifier
 from app.llm import NOT_FOUND, ExtractiveAnswerer, format_passages
@@ -334,3 +336,47 @@ def test_failed_rewrite_falls_back_to_not_found(settings, store, embeddings) -> 
     a = Assistant(settings, Retriever(store), embeddings, KeywordClassifier(), llm)
     assert a.ask("zorp blick quandle?").status == "not_found"
     assert llm.rewrites == ["zorp blick quandle?"]
+
+
+class _FailingLLM:
+    """Stub LLM whose every call fails, like a quota error from the provider."""
+
+    name = "stub"
+
+    def answer(self, question: str, passages: list[Passage]) -> str:  # noqa: ARG002
+        raise RuntimeError("429 quota exceeded")
+
+    def rewrite(self, question: str) -> str | None:  # noqa: ARG002
+        raise RuntimeError("429 quota exceeded")
+
+
+def test_llm_failure_falls_back_to_the_extractive_answer(settings, store, embeddings) -> None:
+    a = Assistant(settings, Retriever(store), embeddings, KeywordClassifier(), _FailingLLM())
+    res = a.ask("What attendance is needed for the examination?")
+    assert res.status == "answered"
+    assert res.citations and res.citations[0].source_id == "exam"
+
+
+def test_llm_failure_raises_when_the_fallback_is_off(settings, store, embeddings) -> None:
+    a = Assistant(settings, Retriever(store), embeddings, KeywordClassifier(), _FailingLLM(), False)
+    with pytest.raises(RuntimeError):
+        a.ask("What attendance is needed for the examination?")
+
+
+def test_reranker_orders_the_final_passages(store) -> None:
+    def prefer_laundry(question: str, texts: list[str]) -> list[float]:  # noqa: ARG001
+        return [1.0 if "laundry" in t.lower() else 0.0 for t in texts]
+
+    hits = Retriever(store, prefer_laundry).hybrid_search("attendance examination", k=2)
+    assert "laundry" in hits[0].text.lower()
+
+
+def test_cross_encoder_score_decides_refusal(settings, store, embeddings) -> None:
+    def scorer(score: float):
+        return lambda question, texts: [score] * len(texts)  # noqa: ARG005
+
+    q = "What attendance is needed for the examination?"
+    low = Assistant(settings, Retriever(store, scorer(-5.0)), embeddings, KeywordClassifier())
+    high = Assistant(settings, Retriever(store, scorer(3.0)), embeddings, KeywordClassifier())
+    assert low.ask(q).status == "not_found"
+    assert high.ask(q).status == "answered"

@@ -24,7 +24,7 @@ from app.loader import SourceDoc, load_manifest
 from app.pipeline import Assistant
 from app.related import rank, related_pdfs
 from app.retrieval import Retriever
-from app.store import get_embeddings, get_store
+from app.store import get_embeddings, get_reranker, get_store
 
 log = logging.getLogger("onedoor")
 
@@ -95,7 +95,9 @@ class SourceOut(BaseModel):
 def get_assistant() -> Assistant:
     settings = get_settings()
     embeddings = get_embeddings(settings)
-    return Assistant(settings, Retriever(get_store(settings, embeddings)), embeddings)
+    return Assistant(
+        settings, Retriever(get_store(settings, embeddings), get_reranker(settings)), embeddings
+    )
 
 
 def _index_stats(settings: Settings) -> dict[str, object]:

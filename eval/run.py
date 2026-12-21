@@ -31,7 +31,7 @@ from app.intent import EmbeddingClassifier, IntentClassifier, KeywordClassifier
 from app.llm import Answerer, make_answerer
 from app.pipeline import Assistant
 from app.retrieval import Retriever
-from app.store import get_embeddings, get_store
+from app.store import get_embeddings, get_reranker, get_store
 
 HERE = Path(__file__).resolve().parent
 QUESTIONS = HERE / "questions.jsonl"
@@ -172,7 +172,7 @@ def first_hit(ids: list[str], expected: list[str]) -> int | None:
 
 def build(settings: Settings) -> tuple[dict[str, IntentClassifier], dict[str, Assistant], Oracle]:
     emb = get_embeddings(settings)
-    retriever = Retriever(get_store(settings, emb))
+    retriever = Retriever(get_store(settings, emb), get_reranker(settings))
     answerer = make_eval_answerer(settings, emb)
     oracle = Oracle()
     classifiers: dict[str, IntentClassifier] = {
@@ -183,8 +183,14 @@ def build(settings: Settings) -> tuple[dict[str, IntentClassifier], dict[str, As
     assistants: dict[str, Assistant] = {}
     for cfg, (_, clf, mode) in CONFIGS.items():
         s = settings.model_copy(update={"routing_mode": mode})
+        # No silent extractive fallback here: an LLM failure must not count as an LLM answer.
         assistants[cfg] = Assistant(
-            s, retriever, emb, classifier=classifiers[clf or "keyword"], answerer=answerer
+            s,
+            retriever,
+            emb,
+            classifier=classifiers[clf or "keyword"],
+            answerer=answerer,
+            llm_fallback=False,
         )
     return classifiers, assistants, oracle
 
@@ -264,7 +270,7 @@ def tune(questions: list[Q], settings: Settings) -> None:
     ans = [q for q in dev if q.answerable]
     unans = [q for q in dev if not q.answerable]
     emb = get_embeddings(settings)
-    retriever = Retriever(get_store(settings, emb))
+    retriever = Retriever(get_store(settings, emb), get_reranker(settings))
     clfs = {"keyword": KeywordClassifier(), "embedding": EmbeddingClassifier(emb)}
     k = settings.top_k
     print(f"Tuning on {len(dev)} dev questions ({len(ans)} answerable, {len(unans)} unanswerable)")
@@ -291,7 +297,9 @@ def tune(questions: list[Q], settings: Settings) -> None:
     if settings.resolved_llm_provider != "extractive":
         print(f"\nAsking {settings.llm_model_name} each dev question once (threshold off)...")
         s0 = settings.model_copy(update={"score_threshold": 0.0})
-        a = Assistant(s0, retriever, emb, KeywordClassifier(), make_eval_answerer(settings, emb))
+        a = Assistant(
+            s0, retriever, emb, KeywordClassifier(), make_eval_answerer(settings, emb), False
+        )
         for q in dev:
             llm_declines[q.id] = a.ask(q.question, use_filter=False).status != "answered"
 

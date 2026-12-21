@@ -530,6 +530,137 @@ SOURCES: list[tuple[str, str, str, str]] = [
     ),
     ("ombudsman", "Ombudsman", "policy", f"{SITE}/ombudsman/"),
     ("privacy-policy", "Privacy Policy", "policy", f"{SITE}/privacy-policy/"),
+    # --- second pass (Dec 2026): academic calendar, admissions FAQ, placements, campus life ----
+    # The per-school rulebooks (2017-2022) are left out on purpose: the Examination Manual 2024-25
+    # and the ordinances apply university-wide, and indexing the rulebooks put one programme's
+    # (or an outdated) rule above the current university rule (dev split hit@1 fell).
+    (
+        "academic-calendar-2026-27",
+        "Academic Calendar AY 2026-27",
+        "academics",
+        f"{CDN}/Academic-Calendar-2026-27.pdf",
+    ),
+    (
+        "attendance-notification-2022",
+        "Notification - Minimum Attendance for Students (2022)",
+        "academics",
+        f"{SITE}/wp-content/uploads/2022/09/Notification-for-Minimum-Attendance-for-Students.pdf",
+    ),
+    (
+        "freshers-orientation",
+        "Freshers Orientation (Deeksharambh 2024)",
+        "academics",
+        f"{SITE}/admission/freshers-orientation/",
+    ),
+    (
+        "lateral-entry-migration",
+        "Lateral Entry and Migration Admissions",
+        "academics",
+        f"{SITE}/admission/lateral-entry-and-migration-admissions/",
+    ),
+    (
+        "international-office",
+        "International Office (exchange and study abroad)",
+        "academics",
+        f"{SITE}/international-office/",
+    ),
+    (
+        "programme-btech-cse",
+        "B.Tech CSE Programme Page",
+        "academics",
+        f"{SITE}/programs/btech-cse/",
+    ),
+    (
+        "programme-btech-ai",
+        "B.Tech Artificial Intelligence Programme Page",
+        "academics",
+        f"{SITE}/programs/b-tech-artificial-intelligence/",
+    ),
+    ("programme-bca", "BCA Programme Page", "academics", f"{SITE}/programs/bca/"),
+    ("programme-bba", "BBA Programme Page", "academics", f"{SITE}/programs/bba/"),
+    ("programme-mba", "MBA Programme Page", "academics", f"{SITE}/programs/mba/"),
+    (
+        "transport-bus-routes",
+        "Transportation Facility - Bus Routes and Charges",
+        "hostel",
+        f"{SITE}/bennett-life/student-services/transportation-facility/",
+    ),
+    (
+        "clubs-and-societies",
+        "Clubs and Societies",
+        "hostel",
+        f"{SITE}/bennett-life/life-at-campus/club-and-societies/",
+    ),
+    ("sports", "Sports at Bennett", "hostel", f"{SITE}/bennett-life/sports/"),
+    (
+        "sports-gymnasium",
+        "Gymnasium",
+        "hostel",
+        f"{SITE}/bennett-life/sports/sports-at-bennett/gymnasium-2/",
+    ),
+    (
+        "sports-swimming-pool",
+        "Swimming Pool",
+        "hostel",
+        f"{SITE}/bennett-life/sports/sports-at-bennett/swimming-pool/",
+    ),
+    (
+        "placements-across-programs",
+        "Placements Across Programmes (highest packages and recruiters)",
+        "placements",
+        f"{SITE}/placements/placements-across-programs/",
+    ),
+    ("placement-highlights", "Placement Highlights", "placements", f"{SITE}/placement-highlights/"),
+    (
+        "scholarship-policy-2026-27",
+        "Scholarship Policy 2026-27",
+        "policy",
+        f"{CDN}/Scholarship-Policy-26-27_compressed.pdf",
+    ),
+    (
+        "fee-payment-notice",
+        "Notice - Fee Payment and Online Registration",
+        "policy",
+        f"{CDN}/NOTICE-REGARDING-FEE-PAYMENT-AND-ONLINE-REGISTRATION-FOR-1.pdf",
+    ),
+    (
+        "fee-payment-user-guide",
+        "Fee Payment User Guide (Even Semester AY 2026-27)",
+        "policy",
+        f"{CDN}/Bennett-University-Fee-Payment_User-Guide_Even-Sem-AY-26-27_Final-Autosaved_compressed.pdf",
+    ),
+    ("fee-payment", "Fee Payment", "policy", f"{SITE}/fee-payment/"),
+    ("admission-faqs", "Admission FAQs", "policy", f"{SITE}/admission/faqs/"),
+    (
+        "admission-eligibility",
+        "Eligibility and Selection Criteria",
+        "policy",
+        f"{SITE}/admission/eligibility-and-selection-criteria/",
+    ),
+    (
+        "admission-process",
+        "Admission Process",
+        "policy",
+        f"{SITE}/admission/admission-process/",
+    ),
+    (
+        "education-loan",
+        "Education Loan Partners",
+        "policy",
+        f"{SITE}/admission/education-loan-partner/",
+    ),
+    (
+        "international-fee-structure",
+        "International Fee Structure",
+        "policy",
+        f"{SITE}/admission/international-fee-structure/",
+    ),
+    (
+        "first-statutes-2016",
+        "Bennett University First Statutes 2016",
+        "policy",
+        f"{SITE}/wp-content/uploads/2024/05/BU-First-Statutes-2016-.pdf",
+    ),
 ]
 
 _robots: dict[str, urllib.robotparser.RobotFileParser] = {}
